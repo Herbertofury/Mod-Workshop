@@ -1,0 +1,49 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="slr_shared_mana"
+version="${version}"
+displayName="SLR Shared Mana"
+authors="Bert"
+description='''
+A clean Forge 1.20.1 shared-mana bridge for Solo Leveling: Reawakening and Iron's Spells 'n Spellbooks.
+Classic shared SLR MP remains the default; an opt-in separate-pools mode lets SLR borrow only real shortages from Iron.
+Iron's Botany remains the owner of Botania/ISS routing modes. Designed without server tick scanning or continuous mirror packets.
+'''
+
+[[dependencies.slr_shared_mana]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.slr_shared_mana]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.slr_shared_mana]]
+modId="sololeveling"
+mandatory=true
+versionRange="[1.0.3,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.slr_shared_mana]]
+modId="irons_spellbooks"
+mandatory=true
+versionRange="[1.20.1-3.16.3,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.slr_shared_mana]]
+modId="ironsbotany"
+mandatory=false
+versionRange="[2.0.1,)"
+ordering="AFTER"
+side="BOTH"

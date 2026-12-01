@@ -12,6 +12,8 @@ pub enum CatalogAction {
     Items { #[arg(long)] query:Option<String>, #[arg(long="import")] import_file:Option<std::path::PathBuf> },
     /// Search historical version observations (not current release qualification).
     Versions { #[arg(long)] query:Option<String>, #[arg(long)] metadata:bool },
+    /// Search historical resource-pack recommendations and compatibility lanes.
+    Packs { #[arg(long)] query:Option<String> },
     /// Search historical repair observations; never executes repairs.
     Repairs { #[arg(long)] query:Option<String> },
     /// Report actual research coverage; no live marketplace claims.
@@ -66,6 +68,7 @@ fn output(action:CatalogAction)->Result<Value> {
         CatalogAction::Items{query,import_file} => Ok(knowledge::catalog_items(query.as_deref(),import_file.as_deref())?),
         CatalogAction::Versions{query,metadata} => Ok(knowledge::version_observations(query.as_deref(),metadata)?),
         CatalogAction::Repairs{query} => Ok(knowledge::repair_observations(query.as_deref())?),
+        CatalogAction::Packs{query} => Ok(knowledge::resource_pack_observations(query.as_deref())?),
         CatalogAction::Status => Ok(base),
         CatalogAction::Sources{query,category,cost,status,game,kind}=>{
             let rows:Vec<&Value>=providers.iter().filter(|v|query_match(v,query.as_deref())&&field_match(v,"category",category.as_deref())&&field_match(v,"cost_model_hint",cost.as_deref())&&field_match(v,"evidence_status",status.as_deref())&&array_match(v,"game_scopes",game.as_deref())&&array_match(v,"asset_kinds",kind.as_deref())).collect();

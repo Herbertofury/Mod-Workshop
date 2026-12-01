@@ -23,4 +23,5 @@ jobs:
       - run: cargo run -p mw -- catalog items --query shader
       - run: cargo run -p mw -- catalog versions --query 26.3
       - run: cargo run -p mw -- catalog repairs --query mixin
+      - run: cargo run -p mw -- catalog packs --query Excalibur
       - run: cargo run -p mw -- tools list --query "Historical evidence"

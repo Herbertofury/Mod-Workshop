@@ -5,6 +5,7 @@ use std::{collections::HashSet, fs, io, path::Path};
 const CREATORS: &str = include_str!("../../../data/catalog/minecraft/creators.json");
 const ATLAS: &str = include_str!("../../../data/knowledge/minecraft/version-atlas.json");
 const REPAIRS: &str = include_str!("../../../data/knowledge/minecraft/repair-patterns.json");
+const RESOURCE_PACKS: &str = include_str!("../../../data/catalog/minecraft/resource-pack-observations.json");
 fn invalid(message: impl Into<String>) -> io::Error { io::Error::new(io::ErrorKind::InvalidData, message.into()) }
 fn decode(s: &str) -> io::Result<Value> { serde_json::from_str(s).map_err(|e| invalid(e.to_string())) }
 fn array<'a>(v: &'a Value, key: &str) -> io::Result<&'a Vec<Value>> {
@@ -84,9 +85,23 @@ pub fn repair_observations(query: Option<&str>) -> io::Result<Value> {
     let matches: Vec<&Value> = groups.iter().filter(|v| text_match(v,&q)).collect();
     Ok(json!({"catalog":"historical-repair-knowledge","total_groups":groups.len(),"total_observations":groups.iter().map(|v| v["observations"].as_array().map_or(0,Vec::len)).sum::<usize>(),"total_matches":matches.len(),"automated_repair_authorized":false,"records":matches}))
 }
+/// Exact historical resource-pack recommendation and conversion-lane observations.
+pub fn resource_pack_observations(query: Option<&str>) -> io::Result<Value> {
+    let packs = decode(RESOURCE_PACKS)?;
+    let records = array(&packs, "records")?;
+    let q = query.unwrap_or_default().trim().to_lowercase();
+    let matches: Vec<&Value> = records.iter().filter(|v| text_match(v, &q)).collect();
+    Ok(json!({"catalog":"historical-resource-pack-observations","source":packs["provenance"],"total_observations":records.len(),"total_matches":matches.len(),"current_compatibility_qualified":false,"acquisition_authorized":false,"records":matches}))
+}
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn resource_pack_lanes_and_urls_are_complete() {
+        let p=resource_pack_observations(None).unwrap();assert_eq!(p["total_matches"],110);
+        assert!(p["records"].as_array().unwrap().iter().all(|x|x["source_url"].as_str().is_some_and(|u|u.starts_with("https://"))));
+        assert!(resource_pack_observations(Some("Excalibur")).unwrap()["total_matches"].as_u64().unwrap()>1);
+        assert_eq!(resource_pack_observations(Some("unmatched-xyz-999")).unwrap()["total_matches"],0);
+    }
     #[test] fn every_public_observation_is_queryable() {
         let all=catalog_items(None,None).unwrap();
         assert_eq!(all["creator_bundles"],4);assert_eq!(all["videos"],11);assert_eq!(all["creator_observations"],93);assert_eq!(all["total_matches"],93);

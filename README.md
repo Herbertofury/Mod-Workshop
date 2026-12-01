@@ -59,3 +59,5 @@ mw catalog versions --query 26.3
 mw catalog repairs --query mixin
 mw testgrid validate manifest.json
 ```
+
+Active [Minecraft project collection](projects/minecraft/README.md) includes SLR Shared Mana with exact original source. `mw catalog packs --query Excalibur` searches 110 historical resource-pack observations; current compatibility is not qualified.

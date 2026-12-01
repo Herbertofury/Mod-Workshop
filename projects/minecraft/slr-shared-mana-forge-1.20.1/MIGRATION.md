@@ -1,0 +1,3 @@
+# Canonical project relocation
+
+SLR Shared Mana v1.1.0, original MIT license and all tracked project source at Minecraft-Mod-Vault commit 52e8a4f79c298c0f9197a520ad9269dfc3eea74c. This is active project source under Workshop's Minecraft projects, not an archive of the legacy application. Old release's QA-REPORT and hash receipt are historical evidence; a fresh build and real exact-dependency Minecraft runtime are still required. Use Java 17, Forge 1.20.1-47.4.23, ForgeGradle 6.0.54 and the existing Enderloom Dev Kit. The relative offline-maven directory is an optional existing dependency cache, not a bundled vendor tree. No current redistributable binary or newly qualified runtime is claimed. Do not auto-run Gradle or include proprietary mod binaries in source.
