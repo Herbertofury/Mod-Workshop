@@ -8,6 +8,8 @@ Universal native Rust mod development studio, with game-specific workspaces for 
 | --- | --- |
 | **Bethesda Workshop** | Creation Kit / xEdit parity, plugin authoring, assets, live game testing |
 | **Sims 4 Workshop** | DBPF, CAS/CC, tuning, meshes, script and patch-day authoring |
+| **Minecraft Workshop** | Java and Bedrock mods, addons, models, world and server authoring (target) |
+| **Hytale Workshop** | Official creator workflows, models, prefabs and server plugins (target) |
 | **Asset Discovery** | Unified free/paid asset marketplace, agent acquisition and source browser (target); offline source directory is implemented |
 | **App Studio** | Shared design assets, application authoring and supported modification (target) |
 | **Asset Library** | Immutable full-quality masters, provenance, non-destructive target variants |
@@ -39,4 +41,8 @@ Run `cargo run -p mw -- catalog status` and `cargo run -p mw -- catalog sources 
 
 [Start here: Project Compass](docs/wiki/Project-Compass.md) · [Tool Lab](docs/wiki/Tool-Lab.md) · [Release Doctor](docs/wiki/Release-Doctor.md) · [Source registry](spec/tool-registry.json) · [Offline interactive Tool Lab](docs/tool-lab.html)
 
-183 research source records, 81 source-confirmed, 102 open verification; 26 P0 references. Source observations are not verified installations or benchmark victories. One registry, one IIS, one evidence ledger. Query the Rust CLI with `cargo run -p mw -- tools status`, `cargo run -p mw -- tools list --priority P0`, `cargo run -p mw -- tools show TOOL-143` or `cargo run -p mw -- tools compare TOOL-143 TOOL-144`.
+245 research source records, 125 source-confirmed, 120 open verification; 57 P0 references. Source observations are not verified installations or benchmark victories. One registry, one IIS, one evidence ledger. Query the Rust CLI with `cargo run -p mw -- tools status`, `cargo run -p mw -- tools list --priority P0`, `cargo run -p mw -- tools show TOOL-143` or `cargo run -p mw -- tools compare TOOL-143 TOOL-144`.
+
+## Block-game development
+
+[Block-game research](spec/BLOCK-GAME-RESEARCH.md) · [Minecraft & Hytale](docs/wiki/Block-Game-Studio.md) · [Enderloom provider crosswalk](spec/enderloom-provider-crosswalk.json). The 12 stable native profile identities include Minecraft Java, Bedrock and Hytale. Query all matching source records with `mw catalog sources --game minecraft-java`, `mw catalog sources --game hytale`, and `--kind "Models & animation"`. These are directory facets, not connected marketplaces or working game runtimes.

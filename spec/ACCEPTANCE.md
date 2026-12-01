@@ -489,3 +489,53 @@ Generated from MASTER-SPEC.md. This is not a test result.
 ## R-0114 Useful, beautiful and synchronized engineering documentation
 - [ ] Verify README/Wiki/Tool Lab source links, direct actions, no broken navigation, exact status and evidence, versioned old links and native compactness/accessibility. Confirm actual live Wiki update or record publication blocker.
 - [ ] Demonstrate a newcomer can find, run and validate a supported operation and a research agent can discover/inspect the canonical source entry, exact requirement and next test without reading duplicate catalog files.
+
+## R-0115 Minecraft Workshop: full Java, Bedrock and server authoring
+- [ ] Select each new profile through the same studio, CLI and agent APIs; keep old profile IDs and all existing asset/variant records readable and exportable; real authoring routes report qualified/unsupported per target, not pretend a profile enum proves full support.
+- [ ] Build, stage, run, edit and export real current Java mod, Paper plugin, Bedrock add-on and historical compatible fixture with exact pinned source/toolchain and native client/server acceptance; prove source code, registrations, assets and behavior survive visual/code round trip.
+- [ ] Independently compare arbitrary code and visual generation, data and resource schemas, packaging and creator steps to current MCreator/Misode and loader-native tools; document gaps, no fixed-template ceiling or Workshop runtime dependency.
+
+## R-0116 Hytale Workshop: asset editor, game mechanics, server and world development
+- [ ] Pin and inspect actual stable and opt-in pre-release schema/API, server and client compatibility; round-trip real authorized asset definitions including inheritance and unknown fields and compare official editor behavior.
+- [ ] Author and deploy an original Hytale model/texture/animation, gameplay asset and Java server plugin, verify client/server behavior, world/prefab placement and reopen, package into ordinary target outputs and verify on clean environment.
+- [ ] Verify meaningful graph and property editing parity-plus, failure handling, preview, version-specific reloading and exact tool/runtime diagnostics; retain unqualified capabilities as active work.
+
+## R-0117 Enderloom reuse, shared development infrastructure and ownership
+- [ ] Resolve concrete shared source/service paths, versions, licenses, capabilities and actual test evidence for each Enderloom reuse candidate; every retained/missing operation has a disposition, same stable IDs and next test.
+- [ ] Execute one end-to-end shared Enderloom instance launch and creator project transfer using authorized source, no second launcher/download subsystem; prove version and dependency closure, restart and failure recovery, CLI/GUI/agent same actions.
+- [ ] Reuse real port/conversion/Variant Foundry implementation and receipts through one contract; verify Workshop and Enderloom exchange editable assets without losing namespace, registration, animation/texture data or permissions; generic improvements returned upstream.
+
+## R-0118 Dockable Blockbench, Blender and external creator tools
+- [ ] Actual Blockbench and Blender launched from selected project, docked/split/undocked and normal window with correct focus/keyboard, multi-monitor/DPI and saved layout; verify original features, native screenshots and process lifecycle including failure/close/reopen.
+- [ ] Real .bbmodel/.blockymodel and .blend edit round trips with material, texture, rig/animation, UV, transforms and correct source references; CLI/agent invoke same operations; no original overwrite or silent lost edits.
+- [ ] Verify authorized Hytale Bridge and game-specific format plugin against exact versions, scoped endpoint and supported reload; Blender automated export receives real receipt, no arbitrary script execution from an asset download. Qualify each tool mode separately.
+
+## R-0119 Unified block-game Asset Discovery collections and provider identity
+- [ ] Browse all source records and every matching filtered collection, exact counts, live search and keyboard, source alias and direct link, unknown facet and reset; verify Minecraft/Hytale source distinctions and target selection is separate from source ecosystem; test source directory via CLI/GUI/agent.
+- [ ] Verify exact authorized real source metadata, item version/license/offer identity, API terms, purchase/manual approval, owned entitlement, safe staged download and source-specific failure for each qualified provider operation; preserve unresolved records, no guessing or bypass.
+- [ ] Demonstrate Minecraft/Hytale model, texture pack, map, schematic and plugin listings in unified library with source-specific preview, dependency and rights evidence, and rights-aware cross-project use; no duplicate catalogs, browser or scraper.
+
+## R-0120 Block asset interchange, semantic preservation and reusable masters
+- [ ] Original-byte hash and full metadata round-trip, independently verified derived outputs for Minecraft ↔ Hytale ↔ general art/game pipeline using authorized representative sources; compare visual geometry/UV/material/animation and semantic coverage; unsupported fields explicit and recoverable.
+- [ ] Test cross-target reference/dependency graph, missing textures, namespace collisions, animated texture, high-resolution source, rig pivot transforms, rights ambiguity/denied redistribution and approved export; preserve master and existing asset vault behavior.
+- [ ] Compare with actual Blockbench/Blender and Enderloom model compiler, glTF validation and render fixtures; demonstrate no unapproved quality degradation, no hidden unsupported fields and no duplicate derivative when recipe unchanged.
+
+## R-0121 World, schematic, prefab, terrain and structure workspaces
+- [ ] Import and edit complete version-pinned Java, Bedrock and supported Hytale world/prefab/structure fixtures; compare counts, block states, metadata, entities and placement against native tools and actual reopened game world; original unaffected.
+- [ ] Verify large world selection, schematic clipboard transforms, missing/malformed resources, modded block unknowns, atomic backup/undo, export/reimport and reusable mesh preview; benchmark matched workload, no silent loss.
+- [ ] Real native client/server placement and restart persistence with correct dimension/coordinates/permissions, explicit unsupported target formats and receipt of derived art versus native world state.
+
+## R-0122 Server plugin/model-pack and gameplay conversion
+- [ ] Real authorized premium or original synthetic model-pack and plugin fixture census, source rights and dependency closure, visual/model-runtime/gameplay coverage ledger; unknown fields explicitly unresolved, no hidden omission.
+- [ ] Reproduce animated model/skills/furniture/items/entity interactions, client/server sync and persistence in original and target installed runtime, compare complete outcomes and performance; export native target outputs without Workshop dependency.
+- [ ] Test malicious archive/path traversal, unknown plugins, executable trust review, failed dependency, unsupported semantics, rights denial, safe staging, undo and source preservation; no production server mutation without scope approval.
+
+## R-0123 Live block-game sessions, A/B comparison, acceleration and clean release
+- [ ] Launch real owned Java, Bedrock and Hytale current targets; demonstrate window docking and one actual supported live update with native logs, screenshots, saved world reopen; test restart-required or unsupported cases honestly, no fake game surface.
+- [ ] Run A/B native client comparison and correct dedicated/integrated server proof, distinct process/instance IDs, registry/dependency/content counts, interactions and visual fidelity; measure equal-work launch/edit latency and preserve complete work.
+- [ ] Produce and independently install each target-native release in clean environment with Workshop absent; verify game loads, behavior, permissions and no developer-only bridge; retain exact hashes and proof receipts.
+
+## R-0124 Block-game Project Compass, Tool Lab and Academy evidence
+- [ ] Validate all prior IDs and records preserved, source and alias identity, new profile routing, registry and Wiki navigation, evidence quality, searchable complete filtered views and explicit current checkpoint/next step.
+- [ ] Test selected current competition on same complete authorized inputs, independently compare official tools for authoring, asset browse and interchange, real native client/server, UI/UX and runtime performance; no claims until evidence.
+- [ ] Execute one full real Academy recipe per new profile, direct tool links and current instructions from actual target; update shared evidence and acceptance receipts without duplicating upstream Enderloom/Athena/Noxviola work.

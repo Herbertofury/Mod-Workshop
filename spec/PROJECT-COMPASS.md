@@ -48,3 +48,14 @@ A compact Home/Start Here links directly to Tool Lab, Project Compass, Asset Dis
 ## Current known checkpoint
 
 Mod Workshop r005 source commit `8a68a89e88131b84c9af1e3ffc6e953f16f40698`; [Windows/Ubuntu Rust CI](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46550602884) completed successfully; [Wiki sync](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46550602952) passed. The new r006 research adds 41 rows to the earlier 142 and refreshes six existing observations. No competitor binaries, CK, game installation or live adapter executed in this research pass. Continue from the exact next ready implementation requirement, not from a new discovery project.
+
+## Revision 7 workspace routing (current)
+
+| Workspace view | Owner / direct authority |
+|---|---|
+| Minecraft Workshop | R-0115, R-0117–R-0124; Enderloom owns instance/launch/Dev Kit services; Workshop owns creator authoring/asset UX. |
+| Hytale Workshop | R-0116, R-0118–R-0124; versioned Hytale-specific assets, plugins and world/runtime adapters. |
+| Block-game collections | R-0119–R-0122; existing Asset Discovery, immutable vault, source registry and Enderloom provider crosswalk. No duplicate catalog. |
+| External creation tools | R-0118; existing dockable studio and shared asset transaction contract. |
+
+[Current research and reuse map](block-game-research.md). The r006 canonical source commit `95ce91d5a90838a870f8822b988a743aadf4d4b2` passed [Rust CI](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552299010) and [Wiki sync](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552298990). Current r007 next: register the three profiles, qualify source facets, then real Enderloom service integration and actual Blockbench/Blender transaction/native game proof. No separate launcher or new repo; no background monitoring. Source-confirmed records are not executed tools.

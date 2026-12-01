@@ -7,6 +7,7 @@
 
 - [Asset Discovery](Asset-Discovery)
 - [Asset Library](Asset-Library)
+- [Minecraft & Hytale](Block-Game-Studio)
 - [Studio & Runtime](Studio-and-Runtime)
 - [Noxviola Browser](Noxviola-Browser)
 - [Game Development](Game-Development)

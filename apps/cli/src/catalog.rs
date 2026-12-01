@@ -16,6 +16,8 @@ pub enum CatalogAction {
         #[arg(long)] category: Option<String>,
         #[arg(long)] cost: Option<String>,
         #[arg(long)] status: Option<String>,
+        #[arg(long)] game: Option<String>,
+        #[arg(long)] kind: Option<String>,
     },
     /// List every pinned upstream catalog record (metadata import pending).
     Leads {
@@ -41,6 +43,9 @@ fn load() -> Result<Value> {
 fn field_match(v:&Value,k:&str,filter:Option<&str>)->bool {
     filter.is_none_or(|f|v[k].as_str().is_some_and(|s|s.eq_ignore_ascii_case(f)))
 }
+fn array_match(v:&Value,k:&str,filter:Option<&str>)->bool {
+    filter.is_none_or(|f|v[k].as_array().is_some_and(|a|a.iter().any(|x|x.as_str().is_some_and(|s|s.eq_ignore_ascii_case(f)))))
+}
 fn query_match(v:&Value,q:Option<&str>)->bool {
     q.is_none_or(|s|v.to_string().to_lowercase().contains(&s.to_lowercase()))
 }
@@ -52,8 +57,8 @@ fn output(action:CatalogAction)->Result<Value> {
     let base=json!({"mode":"offline_source_research_directory","live_adapters":0,"as_of":r["as_of"],"provider_total":providers.len(),"documented_sources":documented,"upstream_record_total":upstream.len(),"upstream_metadata_imported":false});
     match action {
         CatalogAction::Status => Ok(base),
-        CatalogAction::Sources{query,category,cost,status}=>{
-            let rows:Vec<&Value>=providers.iter().filter(|v|query_match(v,query.as_deref())&&field_match(v,"category",category.as_deref())&&field_match(v,"cost_model_hint",cost.as_deref())&&field_match(v,"evidence_status",status.as_deref())).collect();
+        CatalogAction::Sources{query,category,cost,status,game,kind}=>{
+            let rows:Vec<&Value>=providers.iter().filter(|v|query_match(v,query.as_deref())&&field_match(v,"category",category.as_deref())&&field_match(v,"cost_model_hint",cost.as_deref())&&field_match(v,"evidence_status",status.as_deref())&&array_match(v,"game_scopes",game.as_deref())&&array_match(v,"asset_kinds",kind.as_deref())).collect();
             Ok(json!({"directory":base,"total":rows.len(),"complete":true,"records":rows}))
         },
         CatalogAction::Leads{query,category}=>{
@@ -73,19 +78,28 @@ mod tests {
     #[test]
     fn complete_directory_and_evidence() {
         let a=output(CatalogAction::Status).unwrap();
-        assert_eq!(a["provider_total"],232);
-        assert_eq!(a["documented_sources"],46);
+        assert_eq!(a["provider_total"],265);
+        assert_eq!(a["documented_sources"],72);
         assert_eq!(a["upstream_record_total"],463);
         assert_eq!(a["live_adapters"],0);
-        let all=output(CatalogAction::Sources{query:None,category:None,cost:None,status:None}).unwrap();
-        assert_eq!(all["records"].as_array().unwrap().len(),232);
+        let all=output(CatalogAction::Sources{query:None,category:None,cost:None,status:None,game:None,kind:None}).unwrap();
+        assert_eq!(all["records"].as_array().unwrap().len(),265);
         assert!(all["records"].as_array().unwrap().iter().all(|r|r["adapter_status"]=="unimplemented"));
         let leads=output(CatalogAction::Leads{query:None,category:None}).unwrap();
         assert_eq!(leads["records"].as_array().unwrap().len(),463);
     }
     #[test]
+    fn block_game_facets_preserve_all_matching_sources() {
+        let a=output(CatalogAction::Sources{query:None,category:None,cost:None,status:None,game:Some("minecraft-java".into()),kind:None}).unwrap();
+        assert_eq!(a["total"],40);
+        let b=output(CatalogAction::Sources{query:None,category:None,cost:None,status:None,game:Some("hytale".into()),kind:None}).unwrap();
+        assert_eq!(b["total"],16);
+        let c=output(CatalogAction::Sources{query:None,category:None,cost:None,status:None,game:Some("minecraft-bedrock".into()),kind:None}).unwrap();
+        assert_eq!(c["total"],15);
+    }
+    #[test]
     fn filters_and_empty_result() {
-        let a=output(CatalogAction::Sources{query:Some("Poly Haven".into()),category:None,cost:Some("free".into()),status:None}).unwrap();
+        let a=output(CatalogAction::Sources{query:Some("Poly Haven".into()),category:None,cost:Some("free".into()),status:None,game:None,kind:None}).unwrap();
         assert!(a["records"].as_array().unwrap().iter().any(|r|r["id"]=="poly-haven"));
         let a=output(CatalogAction::Leads{query:Some("nonexistent-8dd393a".into()),category:None}).unwrap();
         assert_eq!(a["total"],0);

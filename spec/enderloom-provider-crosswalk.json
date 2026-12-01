@@ -1,0 +1,125 @@
+{
+  "upstream_repo": "Herbertofury/Enderloom",
+  "source_commit": "81ebd349872d9eabc6e468ec8d1f45f3f3c98ffc",
+  "source_page": "docs/knowledge/Site-Adapters.md",
+  "expected": 23,
+  "mapped": 22,
+  "unresolved": 1,
+  "routes": [
+    {
+      "enderloom_site_id": "SITE-curseforge",
+      "workshop_provider_id": "curseforge",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-modrinth",
+      "workshop_provider_id": "modrinth",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-github",
+      "workshop_provider_id": "github",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-gitlab",
+      "workshop_provider_id": "gitlab",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-hangar",
+      "workshop_provider_id": "hangar",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-spigotmc",
+      "workshop_provider_id": "spigotmc",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-bukkit",
+      "workshop_provider_id": "bukkit",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-builtbybit",
+      "workshop_provider_id": "builtbybit",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-nexus-mods",
+      "workshop_provider_id": "nexus",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-moddb",
+      "workshop_provider_id": "moddb",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-polymart",
+      "workshop_provider_id": "polymart",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-planet-minecraft",
+      "workshop_provider_id": "planet-minecraft",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-mcpedl",
+      "workshop_provider_id": "mcpedl",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-modbay",
+      "workshop_provider_id": "modbay",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-afdian",
+      "workshop_provider_id": "afdian",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-patreon",
+      "workshop_provider_id": "patreon",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-minecraft-marketplace",
+      "workshop_provider_id": "minecraft-marketplace",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-booth",
+      "workshop_provider_id": "booth",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-fourthwall",
+      "workshop_provider_id": "fourthwall",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-ko-fi",
+      "workshop_provider_id": "kofi",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-itch-io",
+      "workshop_provider_id": "itch",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-gumroad",
+      "workshop_provider_id": "gumroad",
+      "proof_status": "research mapping only; individual operations unqualified"
+    },
+    {
+      "enderloom_site_id": "SITE-alltheysm",
+      "workshop_provider_id": null,
+      "proof_status": "unresolved exact URL and authorized scope"
+    }
+  ]
+}
