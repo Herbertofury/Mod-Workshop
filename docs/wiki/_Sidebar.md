@@ -13,6 +13,10 @@
 
 **Engineering**
 
+- [Project Compass](Project-Compass)
+- [Tool Lab](Tool-Lab)
+- [Release Doctor](Release-Doctor)
+
 - [Migration](Migration)
 - [Development Status](Development-Status)
 - [Source repository](https://github.com/Herbertofury/Mod-Workshop)

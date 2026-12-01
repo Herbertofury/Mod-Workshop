@@ -34,3 +34,9 @@ The [Noxviola integration](docs/wiki/Noxviola-Browser.md) is the sole browser pa
 [Discovery documentation](docs/wiki/Asset-Discovery.md) · [Public source registry](spec/asset-source-registry.json) · [Offline design prototype](docs/asset-discovery.html)
 
 Run `cargo run -p mw -- catalog status` and `cargo run -p mw -- catalog sources --query "Poly Haven"`. The source directory contains research records, not live offers or qualified marketplace integrations. All actual acquisition will reuse Noxviola and the shared Athena provider/transfer lane.
+
+## Project Compass & Tool Lab
+
+[Start here: Project Compass](docs/wiki/Project-Compass.md) · [Tool Lab](docs/wiki/Tool-Lab.md) · [Release Doctor](docs/wiki/Release-Doctor.md) · [Source registry](spec/tool-registry.json) · [Offline interactive Tool Lab](docs/tool-lab.html)
+
+183 research source records, 81 source-confirmed, 102 open verification; 26 P0 references. Source observations are not verified installations or benchmark victories. One registry, one IIS, one evidence ledger. Query the Rust CLI with `cargo run -p mw -- tools status`, `cargo run -p mw -- tools list --priority P0`, `cargo run -p mw -- tools show TOOL-143` or `cargo run -p mw -- tools compare TOOL-143 TOOL-144`.

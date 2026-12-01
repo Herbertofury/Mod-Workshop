@@ -452,3 +452,40 @@ Generated from MASTER-SPEC.md. This is not a test result.
 ## R-0107 Source registry semantics and implementation-grade interface contracts
 - [ ] Validate schema, unique IDs, complete source inventory, exact links/evidence dates, unimplemented status and machine-readable results; reject invalid or duplicate identity, bad origin and overclaimed unsupported actions.
 - [ ] Verify normalized service contracts across CLI/MCP/GUI and persistence/upgrade migrations; run adversarial fixtures and explicit provider capability/quote/rights/receipt gates before activation, with no hidden data loss.
+
+## R-0108 Project Compass, single-source organization and zero-loss continuity
+- [ ] Demonstrate a creator and a coding agent can find the exact current supported workflow, source, evidence, next step and relevant requirement within a compact searchable entrypoint; verify links, stable IDs, shared state and real status.
+- [ ] Interrupt/resume with changed source or a failing test; retain all scope, exact commit/build/job, completed and open items and next action, no rediscovery or duplicate plan. Reopen invalidated evidence without dropping history.
+- [ ] Verify all 107 prior requirements are retained; no competing production repository, independent browser/crawler, or duplicate canonical catalog; validate generated Wiki navigation and review status against actual proof.
+
+## R-0109 Canonical Tool Lab and continuous comparative research
+- [ ] Validate canonical registry identities, unique IDs, historical observations, source/evidence fields, full query counts and all reachable results. Verify all prior 142 records survive and new records resolve or carry exact unresolved next actions. Direct source links, unknown version, no-result, filters and comparison behave correctly.
+- [ ] Complete a representative on-demand research pass with source/alias reconciliation, freshness, release/branch selection, rights review, disposition and a concrete ready implementation task; document exact remaining source coverage and failed routes, not an internet-wide completeness claim.
+- [ ] Exercise native Tool Lab and CLI/MCP on same source records, accessibility, compactness, no stale filter state, persistent preferences, full result visibility and no-regression performance. Verify that an untested source never appears as installed or accepted.
+
+## R-0110 Release Doctor and SkyrimModToolkit parity-plus
+- [ ] Run same owned/synthetic release-project corpus against exact upstream release and Workshop; compare all four feature modules, known seeded findings, false positives, report traceability, no source writes and full output coverage. Record unresolved exact upstream schema or unavailable binary explicitly.
+- [ ] Prove Papyrus encoding, duplicate declaration, property and lifecycle rules against compiler/record/runtime fixtures; no unsafe repair, no source bytes changed, preserve unknown diagnostics, correct findings and direct navigation.
+- [ ] Prove dialogue graph, line/voice versioning, translation and output manifests with original/authorized voices; generate supported game-native voice/lip outputs, run real dialogue in game and preserve missing/unconfigured status.
+- [ ] Validate construction plan/blueprint schema, invalid references, transforms, dependency failure, dry-run and rollback with real CK/runtime fixture; complete approved staged changes with re-opened data and ordinary clean game-native export.
+
+## R-0111 Runtime inspection, asset preview, save diagnostics and load acceleration challengers
+- [ ] Real game selects mesh parts/terrain/characters and shows accurate winning provenance and transforms; verify native studio ↔ runtime selection and CLI evidence against exact upstream inspector; staged edit and compatible live refresh without unrelated mutation.
+- [ ] Compare full asset/file/archive corpus, rig/animation/material preview, search and direct actions against qualified viewer; test cold/warm index, delta/delete/overwrite, no locks after operations and no missing results.
+- [ ] Compare save round-trip bytes, co-saves, diagnostics and new-output repair with exact supported save fixture; load new save in real game; original unchanged and rollback proven.
+- [ ] Repeated controlled same-profile start/load test, measured full-load improvement with unchanged content/runtime, p50/p95, CPU/GPU/RAM/IO, stale invalidation and no material regression. Keep an experimental backend unpromoted until proof.
+
+## R-0112 Contemporary authoring rivals, Sims 4, app and game workflow parity
+- [ ] Compare one full real Bethesda mod authoring/build/test/export per supported current profile against qualified tools with exact source/versions, inputs, records and game output. Use CLI, GUI and agent through same operations; preserve clean mod dependencies and rollback.
+- [ ] Compare Sims DBPF, CAS/animation/rig/lot and script/tuning workflows against actual installed Studio and new authoring candidates; native output loads in real game; preserve original assets and no loss of unknown data.
+- [ ] Demonstrate original game and app creator workflow with same shared asset vault, scene/UI, native build/test/export; compare full task steps, quality and performance against selected editor references. No duplicate game engine or browser.
+- [ ] Verify authorized publishing draft, exact files, rights and attribution, current AI disclosure and approval; source identity retained, no unattended actual upload or hidden purchase.
+
+## R-0113 Competitive benchmark receipts and release qualification
+- [ ] Execute independent comparable runs on same pinned fixtures for release diagnosis, live inspection, asset indexing, startup, package/mesh edits and build/export. Record correct counts, fidelity and actual user experience; reject regressions and document unqualified cases.
+- [ ] Invalidate and rerun a changed dependency/source fixture while preserving earlier benchmark history. Show exact ready next task; no silent scope loss, duplicated evidence or unverified checked-off gates.
+- [ ] Verify final release uses all applicable prior requirements and real runtime proof, exact source and artifact identity, license/provenance, GitHub/Drive/Wiki and standalone exports. Keep unresolved work open rather than claim parity from research.
+
+## R-0114 Useful, beautiful and synchronized engineering documentation
+- [ ] Verify README/Wiki/Tool Lab source links, direct actions, no broken navigation, exact status and evidence, versioned old links and native compactness/accessibility. Confirm actual live Wiki update or record publication blocker.
+- [ ] Demonstrate a newcomer can find, run and validate a supported operation and a research agent can discover/inspect the canonical source entry, exact requirement and next test without reading duplicate catalog files.

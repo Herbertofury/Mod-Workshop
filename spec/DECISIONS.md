@@ -31,3 +31,10 @@
 ## 2026-11-30 — Revision 5 Asset Discovery
 
 Owner accepts a flagship unified online asset discovery/acquisition workspace, full application creation and supported app modification in addition to mod/game authoring. Keep name Mod Workshop, native shared asset vault, Noxviola canonical browser and existing Athena provider/shared acquisition lane. User/agent paid purchase review, exact original source and rights, mature-rated content controls, no competing scraper, and complete source coverage ledger are binding. Initial public directory is research, not live adapters. 232 named sources plus 463 pinned upstream source records (including tools and overlaps); verify remaining leads and import full upstream feed. Default human-controlled checkout and manual refresh, no background monitoring. Full native app/real purchase/runtime evidence remains open. Private bookmark image stays in private IIS, not public GitHub.
+
+## r006 decisions (2026-11-30)
+
+- Accepted: one organized Project Compass, one canonical tool registry, Tool Lab, explicit competitive proof and Release Doctor, not additional repositories or redundant project plans. Preserve all original scope and source IDs.
+- Accepted: use owner-selected SkyrimModToolkit as direct four-module comparator; current source observations are not runtime proof. Research candidates extend existing Bethesda/Sims/app/game lanes and native/shared owners.
+- Design decision: P0/P1/P2 prioritize work, not superiority or automatic adoption. Source confirmation, license audit, build, runtime and measured improvement remain distinct. Keep on-demand refresh default.
+- Exact r005 Rust CI and Wiki sync succeeded. r006 tool directory and prototype are research/checkpoint deliverables, not native competitor adoption or full studio release.
