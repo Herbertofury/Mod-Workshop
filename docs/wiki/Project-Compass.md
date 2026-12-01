@@ -13,6 +13,8 @@
 | Shared browser | [Noxviola Browser](Noxviola-Browser) |
 | Source migration | [Migration](Migration), [Development Status](Development-Status) |
 
-[Full organization and evidence contract](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/PROJECT-COMPASS.md) · [r007 complete package](https://drive.google.com/file/d/11wkNbN4mgwqNQmrI_h34QZ1lVPPln-dt/view).
+[Full organization and evidence contract](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/PROJECT-COMPASS.md) · [r008 complete package](https://drive.google.com/file/d/1RpORog81kSIJ4IPv5pUhMhy9hLg-Pv32/view).
 
-The r006 Windows/Ubuntu CI [passed](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552299010); [Wiki sync passed](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552298990). The r007 profile/catalog changes and real game authoring must be tested independently.
+The r006 Windows/Ubuntu CI [passed](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552299010); [Wiki sync passed](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552298990). The r007 native profile/catalog CI and Wiki both passed. Real game authoring remains open.
+
+[Vault consolidation and retirement](Minecraft-Vault-Consolidation): R-0125–R-0132. Shared vault, catalog, Release Doctor, TestGrid and Enderloom owners; no duplicate product. Retirement blocked pending complete parity, source/project disposition, data and runtime evidence.

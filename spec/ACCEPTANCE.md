@@ -539,3 +539,42 @@ Generated from MASTER-SPEC.md. This is not a test result.
 - [ ] Validate all prior IDs and records preserved, source and alias identity, new profile routing, registry and Wiki navigation, evidence quality, searchable complete filtered views and explicit current checkpoint/next step.
 - [ ] Test selected current competition on same complete authorized inputs, independently compare official tools for authoring, asset browse and interchange, real native client/server, UI/UX and runtime performance; no claims until evidence.
 - [ ] Execute one full real Academy recipe per new profile, direct tool links and current instructions from actual target; update shared evidence and acceptance receipts without duplicating upstream Enderloom/Athena/Noxviola work.
+
+## R-0125 — One useful home, no repository landfill
+- [ ] Each tracked source capability has a destination owner, implementation disposition, proof link and remaining blocker; use the current migration reference and canonical R-ID ledger, not parallel competing backlogs.
+- [ ] Qualify actual replacement workflows and remove operational reliance on Minecraft-Mod-Vault; do not mistake copied source, documentation, release ZIP, or temporary adapter for finished migration.
+- [ ] Preserve current Workshop and Enderloom features, direct actions, native performance and user data; review actual differences and run equivalent-work tests.
+
+## R-0126 — Unified artifact identity, archive inventory and OmniManager behavior
+- [ ] Run old Go hash oracle versus Rust for empty, whitespace, binary, boundary and large inputs; detect changed-source mismatch; preserve entire archive inventory and unknown metadata with explicit malformed/unsafe findings.
+- [ ] Qualify exact provider identity, mismatched versions, custom builds, Bedrock manifests/world linkage and safe install/enable/disable/update/rollback in real isolated instances.
+- [ ] Prove uncapped results, full data equivalence and performance on representative large inputs; preserve provider provenance and manual conflict resolution.
+
+## R-0127 — Creator Vault, Recommendations and historical evidence in Asset Discovery
+- [ ] Import and validate exact row count and identities, preserve full values and provenance, query all records without caps, never expose private imports in public builds, reports or CI.
+- [ ] Reconcile aliases, exact provider IDs, timestamps and source evidence; prove creator/channel/video/import/collection workflows and user-controlled update on current source.
+- [ ] Keep public and owner-local records separate; provenance, download rights and verified adapter status must remain visible and honest.
+
+## R-0128 — Mod Doctor, Compatibility Brain, Repair Lab and Porting Lab
+- [ ] Query complete historical version and repair evidence; merge historical tool observations into the existing registry with exact identities or explicit unresolved aliases.
+- [ ] Verify actual compatibility and porting against exact current versions and direct old fixtures; test repair mutation in an isolated copy, preserve original and unrelated entries, compare game behavior and performance.
+- [ ] Qualify all legacy compatibility/repair/port workflows, including unique newer orchestrator and planner functionality; replace stale pins only after current authoritative evidence and real tests.
+
+## R-0129 — One shared TestGrid and live-runtime evidence contract
+- [ ] Validate legacy manifest structures and required fields; reject unsupported finite execution before process starts; test approvals, paths, logs, hashes, timeout, failure, and captured artifacts on supported Windows/Linux.
+- [ ] Reproduce full old TestGrid self-test and all runtime adapters against actual servers and clients; prove cancellation and process-tree cleanup, secure credential redaction, persisted runs, JUnit/HTML and API compatibility.
+- [ ] Use this same test engine in Release Doctor and Live Studio; no parallel runner or fake runtime acceptance.
+
+## R-0130 — WorldForge and OmniBridge as shared authoring, not duplicate tools
+- [ ] Compare the old WorldForge/OmniBridge workflow corpus and real Java/Bedrock world outputs, including malformed/corrupt data and unknown registry handling.
+- [ ] Prove reversible staged repair, original restoration, no missing chunks/fields and actual game load/save/restart in exact supported versions.
+- [ ] Integrate conversion progress/diagnostics, preview and undo into the existing Workshop UI and CLI; retain full-resolution original assets and permitted licensing.
+
+## R-0131 — Individual projects, branches, pull requests and research disposition
+- [ ] Reconcile every source ref, open PR, main tree path group and release asset against destination source and test evidence; identify exact unsupported/held/unresolved items.
+- [ ] Verify independent project build/release/source and license provenance, confirm no unique useful data or work is lost, and update inbound cross-links to actual canonical locations.
+- [ ] Preserve local user data, releases, source identity and recovery path without a permanent duplicate product or unnecessary backup repo.
+
+## R-0132 — Retirement gate and professional GitHub organization
+- [ ] All R-0125–R-0131 leaf and runtime gates evidenced; no outstanding useful branch/PR/project/release/issue/consumer dependency and no lost original data.
+- [ ] Publish working code, exact CI and actual Wiki, complete current IIS and private data receipt to authorized storage; report any blockers truthfully and keep old repo intact until owner explicitly deletes it.

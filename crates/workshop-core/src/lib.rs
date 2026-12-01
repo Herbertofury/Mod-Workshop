@@ -2,3 +2,6 @@
 pub mod vault;
 pub mod profile;
 pub mod primitives;
+pub mod artifact;
+pub mod knowledge;
+pub mod testgrid;

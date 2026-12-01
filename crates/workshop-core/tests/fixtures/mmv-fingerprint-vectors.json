@@ -1,0 +1,1094 @@
+[
+  {
+    "expected": {
+      "bytes": 0,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 0
+  },
+  {
+    "expected": {
+      "bytes": 0,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 0
+  },
+  {
+    "expected": {
+      "bytes": 1,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "ac9231da4082430afe8f4d40127814c613648d8e",
+      "sha256": "2b4c342f5433ebe591a1da77e013d1b72475562d48578dca8b84bac6651c3cb9",
+      "sha512": "f27b5bf8d35ea2bbbb6c0f9fef89d883415b5adbd6a84030cb1f35e6a6c026e65c60fb99f562f7eb9f77f3dec5001473441d2c5586b54d9b999cf4bd790e4c56"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 1
+  },
+  {
+    "expected": {
+      "bytes": 1,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "ac9231da4082430afe8f4d40127814c613648d8e",
+      "sha256": "2b4c342f5433ebe591a1da77e013d1b72475562d48578dca8b84bac6651c3cb9",
+      "sha512": "f27b5bf8d35ea2bbbb6c0f9fef89d883415b5adbd6a84030cb1f35e6a6c026e65c60fb99f562f7eb9f77f3dec5001473441d2c5586b54d9b999cf4bd790e4c56"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 1
+  },
+  {
+    "expected": {
+      "bytes": 2,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "832abef04a64dc2d61130026ce6c2425c48c4f02",
+      "sha256": "34a6225b83a638ed08f01ecdbf30cf0be3478ffdd36be92295fee92c5585d57c",
+      "sha512": "4ad8737dc4e25c90a6fe02624624aeafe9e94c1439505dc6e87797c26979f6572e80312276f0fcf171dd4ac6e129cfd111deece8e6a962b84c0f65fe95d4fa96"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 2
+  },
+  {
+    "expected": {
+      "bytes": 2,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "832abef04a64dc2d61130026ce6c2425c48c4f02",
+      "sha256": "34a6225b83a638ed08f01ecdbf30cf0be3478ffdd36be92295fee92c5585d57c",
+      "sha512": "4ad8737dc4e25c90a6fe02624624aeafe9e94c1439505dc6e87797c26979f6572e80312276f0fcf171dd4ac6e129cfd111deece8e6a962b84c0f65fe95d4fa96"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 2
+  },
+  {
+    "expected": {
+      "bytes": 3,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "4ca363c0a1354e66b664db80997a2a6c364a535a",
+      "sha256": "5f17b566f2cf1c904a2dcffbfedf232ff0aeaf445d5d7c89499e9084091b3858",
+      "sha512": "59087def905f1db0c3da4805da7541dc300bdb04e5a75d88b9e95c67cf54baaf29bd1fda621c986ba81ebc94051a308bd90ed18753deabe210f5b4aa5a71d170"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 3
+  },
+  {
+    "expected": {
+      "bytes": 3,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "4ca363c0a1354e66b664db80997a2a6c364a535a",
+      "sha256": "5f17b566f2cf1c904a2dcffbfedf232ff0aeaf445d5d7c89499e9084091b3858",
+      "sha512": "59087def905f1db0c3da4805da7541dc300bdb04e5a75d88b9e95c67cf54baaf29bd1fda621c986ba81ebc94051a308bd90ed18753deabe210f5b4aa5a71d170"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 3
+  },
+  {
+    "expected": {
+      "bytes": 4,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "a86a2300efe117166bd487c1ab10ba58fb6359c2",
+      "sha256": "16f0216d360c0dead0b03675c96f1d8e0016236744fe69eae493fdb447d66b9a",
+      "sha512": "0222b190223e087163fe6ef7b88fefe1da33fdb29909fcfd200395e1c9641b72e7d54fddd2f40121dbe602d46de900ef0e5dd4580bfb848efc99be7473073087"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 4
+  },
+  {
+    "expected": {
+      "bytes": 4,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "a86a2300efe117166bd487c1ab10ba58fb6359c2",
+      "sha256": "16f0216d360c0dead0b03675c96f1d8e0016236744fe69eae493fdb447d66b9a",
+      "sha512": "0222b190223e087163fe6ef7b88fefe1da33fdb29909fcfd200395e1c9641b72e7d54fddd2f40121dbe602d46de900ef0e5dd4580bfb848efc99be7473073087"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 4
+  },
+  {
+    "expected": {
+      "bytes": 5,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "2bdcd3383ff87568b9a27b2fc1772d8fcbf48066",
+      "sha256": "95e0fe890ddde0c3dbf1a9f01871a4016d7fd0c178d058be15794ab59231bd65",
+      "sha512": "0be00d0229fc705e2cd49136ebaf25e01eb70a35ebb4bdbbb313f243ea4556a65bc7592843051dc8b6b384d4209858756f53401e2adab4afde09bf447e541c22"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 5
+  },
+  {
+    "expected": {
+      "bytes": 5,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "2bdcd3383ff87568b9a27b2fc1772d8fcbf48066",
+      "sha256": "95e0fe890ddde0c3dbf1a9f01871a4016d7fd0c178d058be15794ab59231bd65",
+      "sha512": "0be00d0229fc705e2cd49136ebaf25e01eb70a35ebb4bdbbb313f243ea4556a65bc7592843051dc8b6b384d4209858756f53401e2adab4afde09bf447e541c22"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 5
+  },
+  {
+    "expected": {
+      "bytes": 7,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "a030fa3ac0293945fa28e5cbf06855db7b5d29bb",
+      "sha256": "42c04b88fb01da74f6deab5aa0fbbf669d052bc9724a6982c214a96b0331d8bd",
+      "sha512": "6be00ba65a976aa9422a57e2464b10c0d018fd17609181ee20a67788a2ec60d945c092dd30f79d3e1ae31211a515453b45d9e6908c505d50b1781e24752348ac"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 7
+  },
+  {
+    "expected": {
+      "bytes": 7,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "a030fa3ac0293945fa28e5cbf06855db7b5d29bb",
+      "sha256": "42c04b88fb01da74f6deab5aa0fbbf669d052bc9724a6982c214a96b0331d8bd",
+      "sha512": "6be00ba65a976aa9422a57e2464b10c0d018fd17609181ee20a67788a2ec60d945c092dd30f79d3e1ae31211a515453b45d9e6908c505d50b1781e24752348ac"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 7
+  },
+  {
+    "expected": {
+      "bytes": 15,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "3c6ceb934b8a5da062a6e8a3a52d870bfb13aabc",
+      "sha256": "f1a31e88fed990e5e8dc39040b5bf64542f70d6e0778657ee385fcef95a5f69e",
+      "sha512": "8b6b0b15bbd91d3b7d1ad3a26ced65103531e78fcd8ccff94d45c341bf3b55a40902af09836c787cf872919a2e930abd7de75bd4c447491a75cc219683988430"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 15
+  },
+  {
+    "expected": {
+      "bytes": 15,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "3c6ceb934b8a5da062a6e8a3a52d870bfb13aabc",
+      "sha256": "f1a31e88fed990e5e8dc39040b5bf64542f70d6e0778657ee385fcef95a5f69e",
+      "sha512": "8b6b0b15bbd91d3b7d1ad3a26ced65103531e78fcd8ccff94d45c341bf3b55a40902af09836c787cf872919a2e930abd7de75bd4c447491a75cc219683988430"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 15
+  },
+  {
+    "expected": {
+      "bytes": 31,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "af5e7f036a6b4e65df622d54f0036c759b9654fc",
+      "sha256": "0547e9b9801107b5b0aa34ced5665bfbcc7ad0f3dc41320ec5aab44f6fac535e",
+      "sha512": "a1f9fdc1f997eff7399156196358f0681d355638a4483470e96e575554c745ae0d8247f12f442b43042eb5d5b4c34baf3f09e71195017b639b2ec708c844d67d"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 31
+  },
+  {
+    "expected": {
+      "bytes": 31,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "af5e7f036a6b4e65df622d54f0036c759b9654fc",
+      "sha256": "0547e9b9801107b5b0aa34ced5665bfbcc7ad0f3dc41320ec5aab44f6fac535e",
+      "sha512": "a1f9fdc1f997eff7399156196358f0681d355638a4483470e96e575554c745ae0d8247f12f442b43042eb5d5b4c34baf3f09e71195017b639b2ec708c844d67d"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 31
+  },
+  {
+    "expected": {
+      "bytes": 128,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "41988b276f5cebe6951d5f4fd272b9b6c66b6305",
+      "sha256": "2c59f415bd0da72109f7699d7b9ba9c3d92c60a5d1975872d9851219c580c003",
+      "sha512": "0f3f4ea0188c772dbe8b6288ef6afc292d1dde5ca49ee4a4d89b3688d2aefb86bd83eed2fcffaa83da20a62069e0415f4fdfdccb8efcf6b41662a989d5d4e7cc"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 128
+  },
+  {
+    "expected": {
+      "bytes": 128,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "41988b276f5cebe6951d5f4fd272b9b6c66b6305",
+      "sha256": "2c59f415bd0da72109f7699d7b9ba9c3d92c60a5d1975872d9851219c580c003",
+      "sha512": "0f3f4ea0188c772dbe8b6288ef6afc292d1dde5ca49ee4a4d89b3688d2aefb86bd83eed2fcffaa83da20a62069e0415f4fdfdccb8efcf6b41662a989d5d4e7cc"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 128
+  },
+  {
+    "expected": {
+      "bytes": 131071,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "fe770cdeab1eb2aea10002d00e4127c26f135365",
+      "sha256": "c3aec1b97a56115f808febae07b01734e7777a818b36ed7bd97ce2a41ca917fe",
+      "sha512": "5a26ed477230bc26d4337fe8a9ba8928298d29173305244100fda80e3a17075ff02827ac1382e35d72f9a3e8f58c6d968a57de6050543df2666162707a152922"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 131071
+  },
+  {
+    "expected": {
+      "bytes": 131071,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "fe770cdeab1eb2aea10002d00e4127c26f135365",
+      "sha256": "c3aec1b97a56115f808febae07b01734e7777a818b36ed7bd97ce2a41ca917fe",
+      "sha512": "5a26ed477230bc26d4337fe8a9ba8928298d29173305244100fda80e3a17075ff02827ac1382e35d72f9a3e8f58c6d968a57de6050543df2666162707a152922"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 131071
+  },
+  {
+    "expected": {
+      "bytes": 131072,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "8819dcb86349a6c2979d3e06e6a1bcd0f178d86f",
+      "sha256": "76674ac89ba184cf389018813e7398b6b433a2e35f9aa4938e3e66e2abf1d742",
+      "sha512": "03bef53a391db9102fb5ad10869602ab8a29fdedb32f459373958a7b36cc04049c646516ef8164a284981a4bef3ce1bff2c49fd8861be361ace5fe0a2b0b7652"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 131072
+  },
+  {
+    "expected": {
+      "bytes": 131072,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "8819dcb86349a6c2979d3e06e6a1bcd0f178d86f",
+      "sha256": "76674ac89ba184cf389018813e7398b6b433a2e35f9aa4938e3e66e2abf1d742",
+      "sha512": "03bef53a391db9102fb5ad10869602ab8a29fdedb32f459373958a7b36cc04049c646516ef8164a284981a4bef3ce1bff2c49fd8861be361ace5fe0a2b0b7652"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 131072
+  },
+  {
+    "expected": {
+      "bytes": 131073,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "91ca340dffceb870f6d7fe3448c241da3c3026e7",
+      "sha256": "a24d16017e0019f2e740f39093003e855b1f995b453af6ab84d3aa9d1f6ebee4",
+      "sha512": "2d63e90ff07291d5587baa8631aec9854714f7c079a3d6369e8efe89e8f2bb604f32df56de4c88daee6ad2d17bccc3652c533966e06469d2eccf8527cd024679"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 131073
+  },
+  {
+    "expected": {
+      "bytes": 131073,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "91ca340dffceb870f6d7fe3448c241da3c3026e7",
+      "sha256": "a24d16017e0019f2e740f39093003e855b1f995b453af6ab84d3aa9d1f6ebee4",
+      "sha512": "2d63e90ff07291d5587baa8631aec9854714f7c079a3d6369e8efe89e8f2bb604f32df56de4c88daee6ad2d17bccc3652c533966e06469d2eccf8527cd024679"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 131073
+  },
+  {
+    "expected": {
+      "bytes": 262149,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "3f2bb26369c62ce014304c372eb30241a71a3e90",
+      "sha256": "753af23489e21ea638d820bb5a943f740f448b642d39cd3fddc3c117a4b63bf1",
+      "sha512": "ce50c10c169f9464376d673ce8cf3aa4012af8943467b0408edec84526c59904b67c15328eef61e653814b9487143863d05879b8e1845a1e3193dd858992f5b9"
+    },
+    "pattern": "whitespace",
+    "seed": 0,
+    "size": 262149
+  },
+  {
+    "expected": {
+      "bytes": 262149,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "3f2bb26369c62ce014304c372eb30241a71a3e90",
+      "sha256": "753af23489e21ea638d820bb5a943f740f448b642d39cd3fddc3c117a4b63bf1",
+      "sha512": "ce50c10c169f9464376d673ce8cf3aa4012af8943467b0408edec84526c59904b67c15328eef61e653814b9487143863d05879b8e1845a1e3193dd858992f5b9"
+    },
+    "pattern": "whitespace",
+    "seed": 3,
+    "size": 262149
+  },
+  {
+    "expected": {
+      "bytes": 0,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 0
+  },
+  {
+    "expected": {
+      "bytes": 0,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 0
+  },
+  {
+    "expected": {
+      "bytes": 1,
+      "curseforge_fingerprint": 0,
+      "curseforge_normalized_bytes": 1,
+      "sha1": "5ba93c9db0cff93f52b521d7420e43f6eda2784f",
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "sha512": "b8244d028981d693af7b456af8efa4cad63d282e19ff14942c246e50d9351d22704a802a71c3580b6370de4ceb293c324a8423342557d4e5c38438f0e36910ee"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 1
+  },
+  {
+    "expected": {
+      "bytes": 1,
+      "curseforge_fingerprint": 194571672,
+      "curseforge_normalized_bytes": 1,
+      "sha1": "0ade7c2cf97f75d009975f4d720d1fa6c19f4897",
+      "sha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7",
+      "sha512": "0dc526d8c4fa04084f4b2a6433f4cd14664b93df9fb8a9e00b77ba890b83704d24944c93caa692b51085bb476f81852c27e793600f137ae3929018cd4c8f1a45"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 1
+  },
+  {
+    "expected": {
+      "bytes": 2,
+      "curseforge_fingerprint": 3630541478,
+      "curseforge_normalized_bytes": 2,
+      "sha1": "92cb5c6595299cdb877883ebcc82cce3bbb31c62",
+      "sha256": "8b218b1d3c571d7f8f754bcac93c85e9abf4a384dadd24abce3cd2d3755ace66",
+      "sha512": "b29ebfd903c75ba3ddeedc0987daae9febd9e452c8b1f38b1afaa32c7ebb54a82bf21b9269b802ad3946db8542f550941ccf5f2575359c6d9dfb7cf13a363708"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 2
+  },
+  {
+    "expected": {
+      "bytes": 2,
+      "curseforge_fingerprint": 1142645417,
+      "curseforge_normalized_bytes": 2,
+      "sha1": "d9413aec1e3eaf520aa681f3f305261ebee9d40e",
+      "sha256": "d067f9e60f8b9472f45727e452ad3ec83e688b8ece031591a8581aa1830c2288",
+      "sha512": "e2ecafdff5049fa517390001a5f8cd51a4e5e85c8a767521a3c66725a1032a80b4c196aa1b1c7b73229bdb2466fbe74b338acb0350bcbd21077ca1e37cf05230"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 2
+  },
+  {
+    "expected": {
+      "bytes": 3,
+      "curseforge_fingerprint": 926980577,
+      "curseforge_normalized_bytes": 3,
+      "sha1": "e91ae51bbafe4ba405f90925ca66ac99900936d3",
+      "sha256": "a390f30a68a228f47a9d06a2444900b88e3d8e9f454f81c25aa214f57f83cbba",
+      "sha512": "308023559adc63f32d65cef2fa7197f0d0e53b8c7042658095c50b7b7eaeecd8a1cffd0319595cb97b6cdbfe9c68ec194fede6019491ed196541293e4471c79b"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 3
+  },
+  {
+    "expected": {
+      "bytes": 3,
+      "curseforge_fingerprint": 3018630647,
+      "curseforge_normalized_bytes": 3,
+      "sha1": "bbb619bc0230b82b2bb92c33e105343de69b7792",
+      "sha256": "f648347ca9b1dea02f6894aaf4f24b499dd44d11d155bab441c4e4713fd70a7e",
+      "sha512": "887dbd0a969e157364022850d78eea36d19856a9a864f11621bce389084ca0388e34b19afe5ced516e181aedf69db518e150f1f04fb906df4a0c018d6a2799ff"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 3
+  },
+  {
+    "expected": {
+      "bytes": 4,
+      "curseforge_fingerprint": 41327035,
+      "curseforge_normalized_bytes": 4,
+      "sha1": "af56e07cba6c3ae5978af975a5580e08862acaaf",
+      "sha256": "6b7f9544c5817ee2adb7fdb523825adbf32e9178215a510f8320852620f5204e",
+      "sha512": "b908ada8155c5ef78ba118ca30aaaf730bcf639b48c6905f93ce99462ee5399403bd56239b8ebce305a9a6ea840d6649a7239ea7a17e4cdd30d3f26e2e8ccec9"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 4
+  },
+  {
+    "expected": {
+      "bytes": 4,
+      "curseforge_fingerprint": 900929818,
+      "curseforge_normalized_bytes": 4,
+      "sha1": "0bf3e45718ac151444956de2b6c6976def174dca",
+      "sha256": "495cc163c5d242987378674e5414015a2d7cec56cbb999d970324e3620a5ef20",
+      "sha512": "28995c1b64ac5f56bd92a05649372bac8b0595889dd4cbf795710102baa64161b5a3da1316f4e95b387c5fda8d1bb988d280ad48a15712a81cd78ce43f828436"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 4
+  },
+  {
+    "expected": {
+      "bytes": 5,
+      "curseforge_fingerprint": 1537277238,
+      "curseforge_normalized_bytes": 5,
+      "sha1": "2454ea8105716333b6ba0939bdccb4da1f2a2f0c",
+      "sha256": "fc0f28e8ceaa723162f9528085ab0cd15bb76c795c46dfd86edeab73f0a5ca8d",
+      "sha512": "79178f09a57c114b737f57ae72cb389e960f55b0c58cd3590251b55cf04a7a5849b3e8e7c49c3ac21494e1f0e4a449d16186050fee319fa5c33a1b7ef31b5537"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 5
+  },
+  {
+    "expected": {
+      "bytes": 5,
+      "curseforge_fingerprint": 2595932941,
+      "curseforge_normalized_bytes": 5,
+      "sha1": "dcaa34de38d8ad136b2455b35f777ea8bebcb4d7",
+      "sha256": "15c36f37fced47ca2bd02f44f849f8e238d00c254a287c2f4c145edd21f3c8e5",
+      "sha512": "b96e1635699c083d3bf026a30569dc51a17a13785fdb074dc641415b4c577ca7978e8cd4f103a794524669e6e7993e695db925b97c97808575cd2b0c74f0203f"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 5
+  },
+  {
+    "expected": {
+      "bytes": 7,
+      "curseforge_fingerprint": 1384671991,
+      "curseforge_normalized_bytes": 7,
+      "sha1": "62f290428981db410a0fafb194c15ec7ca5f0823",
+      "sha256": "ce521fe8b9899ee95296864bed8c47b220ee91332ce58243e466e8abf055e95a",
+      "sha512": "8451d6c685361985825d1f989080f27a094ad75f19ae31a965d68d330f3b4f6aa2dd8122558c0e790c9598121c06e5af069a3d626ffc567941a32148467eb198"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 7
+  },
+  {
+    "expected": {
+      "bytes": 7,
+      "curseforge_fingerprint": 2315946964,
+      "curseforge_normalized_bytes": 7,
+      "sha1": "643b4971778074be51d3d620acb3dc3538745b9f",
+      "sha256": "05a38ec14f6280961d2a69a21a7da29a26df6ae3dc2cc2641ff0fa88835a3b5a",
+      "sha512": "4978f4f50428a8aafb709d22a414183ca8d2215106bf87daa54d264f810c4623f5c5c6e0a55793154c5fbca01a3880d265bdcae455bba5e2e2ee9af1ae7aa658"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 7
+  },
+  {
+    "expected": {
+      "bytes": 15,
+      "curseforge_fingerprint": 1390191215,
+      "curseforge_normalized_bytes": 15,
+      "sha1": "c8d55923f767df45b382a48485da037c5b7b3c19",
+      "sha256": "f828eb019d433ecf4dd538f7c0b847a9f20d16b1596bc95b610e5d37ee7ac1a4",
+      "sha512": "9520aefdf0122f45110967d5f19cfb808ba213a880a776115af262cb57f6d263519a518d2eef541e4f299f7410633ba9da826b7f854a15f78025156d21d4409b"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 15
+  },
+  {
+    "expected": {
+      "bytes": 15,
+      "curseforge_fingerprint": 4020669855,
+      "curseforge_normalized_bytes": 15,
+      "sha1": "362e0d62ebd534fd8e7c1ba986abf8f5a9cf0bbe",
+      "sha256": "d4101386c515d52cbc48275fea489b35e37a3405f7759a8477af520babc72b7e",
+      "sha512": "4118836bfb4410ed46a1f4277791dd758a3f8b92087edba5208d0f2b8b4b863ff5467271aeb0574920ec73ab903c01ae7d7df7c08e0f32b3275a850a6bd80bee"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 15
+  },
+  {
+    "expected": {
+      "bytes": 31,
+      "curseforge_fingerprint": 1973973297,
+      "curseforge_normalized_bytes": 31,
+      "sha1": "72df636fef077270574bca6e11492ee2c708fff4",
+      "sha256": "3d92e2c048ce46bf9cf322c887a0db83c9261c16446e6e952c7d141177ba8e47",
+      "sha512": "d4620c182c1faf36d500a35552d1bea3dbc4bf13d4628c39d0ff83f24a706e0c2d8864b2d099ace1d623a9c5ef69ccef94e33c20bba4a4393623ac055ff3def9"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 31
+  },
+  {
+    "expected": {
+      "bytes": 31,
+      "curseforge_fingerprint": 2502741251,
+      "curseforge_normalized_bytes": 31,
+      "sha1": "5f871d7057f7846102e3b38db852b1df1e2ab33f",
+      "sha256": "1f8af77e5499d393a4ba988dfd15ceb776980e4d3f528f42c61463dc8f883cca",
+      "sha512": "e5fb0a521599c1e4621bc4c9fba859f94013759073d5c3eed640105b8b8245f0fd8c182edbac07178d9afdbeb5481a77bc821fad2098f69be982177e4f886574"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 31
+  },
+  {
+    "expected": {
+      "bytes": 128,
+      "curseforge_fingerprint": 898265552,
+      "curseforge_normalized_bytes": 126,
+      "sha1": "42dae9f3328cb881ea129ada33f23d4bdb79c2b5",
+      "sha256": "e631f1abd411b397f91dd69aabe91d87e870d8f8ed3fc32443194d16e7249c56",
+      "sha512": "0e0667c09f12434937c5cc40c9c3607392cc7d7c875f6440f897cc617a66ed30f100cce55bbdba8b32a0b7218992ded27fcae6447530c72dfdc0a8bca7ea6e56"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 128
+  },
+  {
+    "expected": {
+      "bytes": 128,
+      "curseforge_fingerprint": 3548366633,
+      "curseforge_normalized_bytes": 124,
+      "sha1": "0988acc52373f4b339be0c4b52ea97b8900ca0f3",
+      "sha256": "f29918c929b96491b054db0681b4a72981188d6694d0d007f5d74b70b74cc7cd",
+      "sha512": "abfbe42925ae40e17cceb79c9947a5de3f3fb0a3fd39f0d26d16b3e9977c50fc45442d6aeeb489a614393596ca09ac926d6f020d3f7e6ff12e7c48978d2a80b2"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 128
+  },
+  {
+    "expected": {
+      "bytes": 131071,
+      "curseforge_fingerprint": 3524621709,
+      "curseforge_normalized_bytes": 129022,
+      "sha1": "6fb3cbbce01a1c49ccaff0c0e77645b51e01df03",
+      "sha256": "f88c8eedd4b2978d4f59b2cf945339749074492290d011ecd6bdb34b7a704645",
+      "sha512": "df56e9a98d5e077e1cc106b1499c7e11865065211f1df6f3acd929e56d815c5665cd57c01261aa3e401cc18aa66053e3a90f28b6d906ed953588dac8d50d0422"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 131071
+  },
+  {
+    "expected": {
+      "bytes": 131071,
+      "curseforge_fingerprint": 3198969374,
+      "curseforge_normalized_bytes": 129023,
+      "sha1": "f834e18ff5c213b4f4c4b613ece708533890d973",
+      "sha256": "6698cffe29ad71342871a166d509998830a767990a288341f524cdec6de3f6b2",
+      "sha512": "26bdbb3bf7e3a117617a3ed4e78855b73c0f13a857d7a1210a51693886d9d853fb252eee03f854456121d8d0530ee4b40ed9514bb86c89268dd19a580f90773a"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 131071
+  },
+  {
+    "expected": {
+      "bytes": 131072,
+      "curseforge_fingerprint": 4123768481,
+      "curseforge_normalized_bytes": 129023,
+      "sha1": "91781ecdfba9ddb36e72b75662bf9e330c2711a9",
+      "sha256": "fa4f0801217c92984d7d5be9847142643451f1d9d709ddeced34069802d80101",
+      "sha512": "210c0dc3e6a1fceaff7a84310c9b488923ce30ac4ddf4230eba4b0581da6b13f1b8fdec302be304a2eb540bae67eab4bacb1fcc460c609da894eaddedb482240"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 131072
+  },
+  {
+    "expected": {
+      "bytes": 131072,
+      "curseforge_fingerprint": 2735873319,
+      "curseforge_normalized_bytes": 129024,
+      "sha1": "6045095a28e62f221c9dfa42b5e465687bf606ed",
+      "sha256": "82f45698f340c71d1278b5bcedbe573af730410e3864a6374af083df47738b5c",
+      "sha512": "b297ece558dd632d410c27e28a1086353eb97dc9ea289aaed05fb54182ce51f5fccc4641c8e61cf6d38bb8979164db03c527d9e17131a488a42bfe36e46803b6"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 131072
+  },
+  {
+    "expected": {
+      "bytes": 131073,
+      "curseforge_fingerprint": 2891974634,
+      "curseforge_normalized_bytes": 129024,
+      "sha1": "f50f3310beb2a22557cf160a900d085c8da54928",
+      "sha256": "dacb78178a7755b5defdb5d2433b7fb60e738bd5b092a91cc2b270e40121a497",
+      "sha512": "bae78b20fd799f72f17e584851c42d12c1ce157f523c1c1f5d39f2847569dd842d931e0da36397117db8410f28669f17cc276d12a78e103ace902f9ba8d23e73"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 131073
+  },
+  {
+    "expected": {
+      "bytes": 131073,
+      "curseforge_fingerprint": 892261664,
+      "curseforge_normalized_bytes": 129025,
+      "sha1": "7d7773ea68b4f6cacdcaf903b59843fcef1f17e5",
+      "sha256": "8c93bb0111a3b295097b60e10b709ccfd223d20ddf0d3e35b60820816b82a934",
+      "sha512": "d005d09e486a9c1188ab0ca652f5b832a2366ffa07e0b6a6adce41eaf17db1770b60b930b953fc429a188fb29cd6fb7347798012a2003c8e763e04e349614b73"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 131073
+  },
+  {
+    "expected": {
+      "bytes": 262149,
+      "curseforge_fingerprint": 784529721,
+      "curseforge_normalized_bytes": 258053,
+      "sha1": "5fce1080df4eb4ee75c89d538ea0abddfc090b3b",
+      "sha256": "26755c97012e94228d237ad1292730f19777ac8b3b9a39e7e2efd2e6fbc654f2",
+      "sha512": "b51d67216cb7323722a05a20b621381ac14591b075c8d7046e2ca593de78754ebc387f0d8184aeb16d8b7f3557d4f46aa6d6081af31e64df044979d2aa203d16"
+    },
+    "pattern": "mixed",
+    "seed": 0,
+    "size": 262149
+  },
+  {
+    "expected": {
+      "bytes": 262149,
+      "curseforge_fingerprint": 2182601552,
+      "curseforge_normalized_bytes": 258049,
+      "sha1": "9f1c6baf1a99153b18f87a71f720d3460158befe",
+      "sha256": "ad2dd45b09c392c03d743b72c0b73930e60e205836888eea28894eafbef66a08",
+      "sha512": "2b6077c220fd4165da12630f210ad8c19123486f5508493fa6725c36cf85fe41a9f419b4a0f3ced22f07632b4387b13bee0671bc06e72bd55ca5f753334d9b29"
+    },
+    "pattern": "mixed",
+    "seed": 3,
+    "size": 262149
+  },
+  {
+    "expected": {
+      "bytes": 0,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 0
+  },
+  {
+    "expected": {
+      "bytes": 0,
+      "curseforge_fingerprint": 1540447798,
+      "curseforge_normalized_bytes": 0,
+      "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 0
+  },
+  {
+    "expected": {
+      "bytes": 1,
+      "curseforge_fingerprint": 0,
+      "curseforge_normalized_bytes": 1,
+      "sha1": "5ba93c9db0cff93f52b521d7420e43f6eda2784f",
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "sha512": "b8244d028981d693af7b456af8efa4cad63d282e19ff14942c246e50d9351d22704a802a71c3580b6370de4ceb293c324a8423342557d4e5c38438f0e36910ee"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 1
+  },
+  {
+    "expected": {
+      "bytes": 1,
+      "curseforge_fingerprint": 1064395160,
+      "curseforge_normalized_bytes": 1,
+      "sha1": "9842926af7ca0a8cca12604f945414f07b01e13d",
+      "sha256": "084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadff29c5",
+      "sha512": "e45bf5817ddf94aa2f7a407071f0eedc6beb98f768b4cd33d1176d44d1563a45a5d7212290eb7670c6786b13591aedac86478993895e8b24e612014abaa6ba04"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 1
+  },
+  {
+    "expected": {
+      "bytes": 2,
+      "curseforge_fingerprint": 788976164,
+      "curseforge_normalized_bytes": 2,
+      "sha1": "3f29546453678b855931c174a97d6c0894b8f546",
+      "sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2",
+      "sha512": "80536c6170dd8626dc081af148d39ec2fd5d090cc578a76647e7903fd34bd02e4333ece57b0e24ff116f43429b6ff541834bd40ef0c8d3563acef5ed0fd254b8"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 2
+  },
+  {
+    "expected": {
+      "bytes": 2,
+      "curseforge_fingerprint": 4265623705,
+      "curseforge_normalized_bytes": 2,
+      "sha1": "c512123626a98914cb55a769db20808db3df3af7",
+      "sha256": "0ce3940bebf2b22a5d2108ecf0c368a0541c7e3c45703f8540921b4eafc82947",
+      "sha512": "261d4f54ad49837002d62ee61cd83ce5d592e8323886fd3f49dd009bbf62894d76b77ff3d7a3669ef1a23d2d2f8388c52f4762440a2076b0713a6112187f25c1"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 2
+  },
+  {
+    "expected": {
+      "bytes": 3,
+      "curseforge_fingerprint": 1374027183,
+      "curseforge_normalized_bytes": 3,
+      "sha1": "0c7a623fd2bbc05b06423be359e4021d36e721ad",
+      "sha256": "ae4b3280e56e2faf83f414a6e3dabe9d5fbe18976544c05fed121accb85b53fc",
+      "sha512": "8081da5f9c1e3d0e1aa16f604d5e5064543cff5d7bace2bb312252461e151b3fe0f034ea8dc1dacff3361a892d625fbe1b614cda265f87a473c24b0fa1d91dfd"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 3
+  },
+  {
+    "expected": {
+      "bytes": 3,
+      "curseforge_fingerprint": 1480606797,
+      "curseforge_normalized_bytes": 3,
+      "sha1": "ad8e639582695a67f4f86f5db120b68d9859de3c",
+      "sha256": "2848698aa4b3431e3db06c343ca2cb0455f8aaf16c85cdd828c92ddf7dc134f8",
+      "sha512": "4e0dc0ea63dc55fa356caf1ae439592b02e2d85439d801159a3df41ae815ab25a0f71feba022a121a03e070ec8634828a8d7501fe3b53a0689a760a6fedb5693"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 3
+  },
+  {
+    "expected": {
+      "bytes": 4,
+      "curseforge_fingerprint": 3050564819,
+      "curseforge_normalized_bytes": 4,
+      "sha1": "a02a05b025b928c039cf1ae7e8ee04e7c190c0db",
+      "sha256": "054edec1d0211f624fed0cbca9d4f9400b0e491c43742af2c5b0abebf0c990d8",
+      "sha512": "4ec54b09e2b209ddb9a678522bb451740c513f488cb27a0883630718571745141920036aebdb78c0b4cd783a4a6eecc937a40c6104e427512d709a634b412f60"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 4
+  },
+  {
+    "expected": {
+      "bytes": 4,
+      "curseforge_fingerprint": 1157224369,
+      "curseforge_normalized_bytes": 4,
+      "sha1": "536bbccc72f94bd9c937f3238dbbddb02ca1a6de",
+      "sha256": "0488cd1104793edb7467998202babda2bef3061a13d7a940b6cb50f70c5d5070",
+      "sha512": "ca8f9e4ab4f54347040da78ba0c1aeddf5ffa371a6cc6403a3ab1f5e2495026f9e9fe9205578393ab9142be06011204566cb49da39ce10b80e1b2cac3b4e932e"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 4
+  },
+  {
+    "expected": {
+      "bytes": 5,
+      "curseforge_fingerprint": 813985283,
+      "curseforge_normalized_bytes": 5,
+      "sha1": "1cf251472d59f8fadeb3ab258e90999d8491be19",
+      "sha256": "08bb5e5d6eaac1049ede0893d30ed022b1a4d9b5b48db414871f51c9cb35283d",
+      "sha512": "b7b70a0b14d7fa213c6ccd3cbffc8bb8f8e11a85f1113b0eb26a00208f2b9b3a1dd4aaf39962861e16ab062274342a1ce1f9dba3654f36fc338245589f296c28"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 5
+  },
+  {
+    "expected": {
+      "bytes": 5,
+      "curseforge_fingerprint": 2835924077,
+      "curseforge_normalized_bytes": 5,
+      "sha1": "10509d354493d1bc0691687c5d814ca494806cb7",
+      "sha256": "a3c71f9108d4c1c43c2bfd4acbdb9b25b0251bdf54929e3fea59617a0efd5ff0",
+      "sha512": "3ddbb66da7892470ff1787a12b6c45a2c92eae99b99631b081990a11bcc6accba8fc55d30cace3cc7c82a632fcbe3021c1a43cc551adc0714e6f5100270f0e3e"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 5
+  },
+  {
+    "expected": {
+      "bytes": 7,
+      "curseforge_fingerprint": 2174351703,
+      "curseforge_normalized_bytes": 7,
+      "sha1": "6dc86f11b8cdbe879bf8ba3832499c2f93c729ba",
+      "sha256": "57355ac3303c148f11aef7cb179456b9232cde33a818dfda2c2fcb9325749a6b",
+      "sha512": "b7c0b47f42f7202bf7d28d6834bee365fc01ce3f0c8c8df24b4d940406c2e9c230ba88854e946ebcd786c18c748969fdf012362b7c96400604b6058950feaad4"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 7
+  },
+  {
+    "expected": {
+      "bytes": 7,
+      "curseforge_fingerprint": 1704576215,
+      "curseforge_normalized_bytes": 6,
+      "sha1": "7c21138af3888960d950023be5923897afafb429",
+      "sha256": "e8a502dceeacb78493b9235280001ec99dcbbb12fde2ceaf9c5c9eac605d6ea3",
+      "sha512": "ce9257a7daf557c21b75b324a504864d7c348a72435cd41249bee5cc75202a0f35292a3e631660915d1a456f479ad774fbfa55f8a956aa084dfb6a30e208f39d"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 7
+  },
+  {
+    "expected": {
+      "bytes": 15,
+      "curseforge_fingerprint": 1033338316,
+      "curseforge_normalized_bytes": 12,
+      "sha1": "fb1d9241f67827ce6dd7ac55f1e3c4e4f50caa03",
+      "sha256": "7071fc3188fde7e7e500d4768f1784bede1a22e991648dcab9dc3219acff1d4c",
+      "sha512": "4236736d08f26244e75b51614091cc2c2907d5dd162f8497b14d58d0d954a777c8397549bee468f30e480252d9b893175df7d2bf415a128ccc79407d9d5fa536"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 15
+  },
+  {
+    "expected": {
+      "bytes": 15,
+      "curseforge_fingerprint": 3030789456,
+      "curseforge_normalized_bytes": 12,
+      "sha1": "fa8fc114005ada90110bf1380bf0e8ad703ff6ae",
+      "sha256": "f418c0781987dcfbeb1149c7d4a35dbdef03bfe5bafdbc7296ca03c676945f17",
+      "sha512": "430bf954fb3e395297e871c5ca34d1c228e66f53ebd0eb659c13ae8eae49acb31309cf783d2c88e7c7331a0be2cc709db9d6e0df6c336b51784e41112f5bd065"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 15
+  },
+  {
+    "expected": {
+      "bytes": 31,
+      "curseforge_fingerprint": 2729821899,
+      "curseforge_normalized_bytes": 28,
+      "sha1": "43bbacb5f62a0482cbdb564171b04365ca6e27c0",
+      "sha256": "4f23c2ca8c5c962e50cd31e221bfb6d0adca19111dca8e0c62598ff146dd19c4",
+      "sha512": "0674a3cdf5f7c18c1b7524c87c36037f3d0267512d11e052f453dbc097cfd52bc331950880cf904656c70758b2e25e21fe2c7e0462e861112a2dc9d0636bbafc"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 31
+  },
+  {
+    "expected": {
+      "bytes": 31,
+      "curseforge_fingerprint": 1985828556,
+      "curseforge_normalized_bytes": 27,
+      "sha1": "32cb59d12ac625271cfe8f54758eb682c1f3dbcb",
+      "sha256": "9715f57bd9ce34bfa8163307ef57f2526ba234ebd2a72a73e8e16586e95a2942",
+      "sha512": "90827bd9dde88908a495580f350701c371a2615d6f5719fa415bdc6963a62eb6f2c46e7b0e77de680d0b836708e0ffaecebba65cd7d96edecb68e17809df639c"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 31
+  },
+  {
+    "expected": {
+      "bytes": 128,
+      "curseforge_fingerprint": 92986725,
+      "curseforge_normalized_bytes": 124,
+      "sha1": "e6434bc401f98603d7eda504790c98c67385d535",
+      "sha256": "471fb943aa23c511f6f72f8d1652d9c880cfa392ad80503120547703e56a2be5",
+      "sha512": "1dffd5e3adb71d45d2245939665521ae001a317a03720a45732ba1900ca3b8351fc5c9b4ca513eba6f80bc7b1d1fdad4abd13491cb824d61b08d8c0e1561b3f7"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 128
+  },
+  {
+    "expected": {
+      "bytes": 128,
+      "curseforge_fingerprint": 3720380151,
+      "curseforge_normalized_bytes": 124,
+      "sha1": "993eeced72c0560d2159d619206c63c2aaee2d67",
+      "sha256": "db0d88f6150bf6e6a5d4ac9507b9a7a6b0d144e07e2e9ab67be9fe741788550c",
+      "sha512": "989d7f2306ec9fd704d12d789cd12874e2be94a05c3b9a831e57da0a5849282bf05c920efe559c8d1a5c68249566a35ad6aa46493f15081eb0cae079e0e0fe7a"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 128
+  },
+  {
+    "expected": {
+      "bytes": 131071,
+      "curseforge_fingerprint": 3596657742,
+      "curseforge_normalized_bytes": 129023,
+      "sha1": "038e0b515f0cd5f782cda87eade6e7f4d2725c85",
+      "sha256": "d3b29cdb4434bedf2731d4c0a24d63e79f52d87d3b0cb9d93f13271099b427be",
+      "sha512": "81d11d100d8d2d152ae8aed79d6c33f68fdcedff737cbcd396621bce372771bb084aea0fb5dc79abd0ae5013550fd499b379048be78c814975cfd98dc16e15fd"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 131071
+  },
+  {
+    "expected": {
+      "bytes": 131071,
+      "curseforge_fingerprint": 1134459172,
+      "curseforge_normalized_bytes": 129023,
+      "sha1": "8eae553648bb2e6d3befa25f393d1679adcc3bc5",
+      "sha256": "ff0095632805086916dde7e23cda441efa8fb8a789d26e7e27e2cc39f3090eaa",
+      "sha512": "54bb5df73c853b635f51e9240aef7e79e2a3556d939ed254a70eea0ead46891a7ebdcbec40db1d2cb977cdef26f06d19016e3f1594359937d7764c6a5e853860"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 131071
+  },
+  {
+    "expected": {
+      "bytes": 131072,
+      "curseforge_fingerprint": 414730114,
+      "curseforge_normalized_bytes": 129024,
+      "sha1": "f826028ed472b1fadeddbf54fc1912a095d28795",
+      "sha256": "59f410ae5e17962412e2aed4f815918f634932f2abf084f00bb638c4db017850",
+      "sha512": "9b8e91cd51de8413a66ddb74a8a804c2c1685b3a6ef13069c07f589503fd3852e8e29bb70df5b16cefe7b479301831d02d4b92cb34ac6c65aa43c783d93505e4"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 131072
+  },
+  {
+    "expected": {
+      "bytes": 131072,
+      "curseforge_fingerprint": 989141314,
+      "curseforge_normalized_bytes": 129024,
+      "sha1": "3c7af90f99a2e5740c8f26f15f8a31f001aa4378",
+      "sha256": "9cb92b408acfe85ad9df2e36ab3f93951bd3841975d8fbe4ba863633fe828ab5",
+      "sha512": "9f8ced9b67d63364ff02647084d07268a31857afee26aefd81af7f284935934a9ccb5a37853a46c547426c9ddd82acb5d8b45d461b907e6ea5d562eb2604f34f"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 131072
+  },
+  {
+    "expected": {
+      "bytes": 131073,
+      "curseforge_fingerprint": 4231759799,
+      "curseforge_normalized_bytes": 129025,
+      "sha1": "064affc9a0a2bafd9df9e57a0aed60ed5ae6ccd8",
+      "sha256": "59143c73fbc669c18bdeb36c7cfa13888c03a2d935b18d939c628692360c16ff",
+      "sha512": "13390f3c77d9d047e22fd5fcc9dd3dc7552f2a135f034d548acada290edfbb9309584fccb6ee66951dd6093d13516e8b7259bc20d6cd53899bb713604bd0f28a"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 131073
+  },
+  {
+    "expected": {
+      "bytes": 131073,
+      "curseforge_fingerprint": 371896878,
+      "curseforge_normalized_bytes": 129025,
+      "sha1": "83f881a46a3592843efd7a5416174b15b68b4861",
+      "sha256": "aed9cbdd9160bed311d319fb967a93bc79d09af47d45fac7cdd071adae8f81f1",
+      "sha512": "4a4638da14f92605635ed16d0014296651151cb910ec82f8199e657467246c46d8d4e5286a6e90cf5465b5a8d2c40b5c6214c69993f5a1a1a57dec69ad6b1278"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 131073
+  },
+  {
+    "expected": {
+      "bytes": 262149,
+      "curseforge_fingerprint": 3697416612,
+      "curseforge_normalized_bytes": 258053,
+      "sha1": "ea19b7aaa47d1c9518c41c1f2e49550b5eab3142",
+      "sha256": "477ec6522a233db2d61ddfe10bf5bd24b706e689eff1b8fdd8d7b2b06a8e8e44",
+      "sha512": "625025d0b652571395ad0cab2af295d3106f3994398c5b3943ea6b9edfb47a9eceb8d6d5459eb80e7e496a8c130e2e2b3ec5d320b1f42e38f958bbc983ff307e"
+    },
+    "pattern": "ramp",
+    "seed": 0,
+    "size": 262149
+  },
+  {
+    "expected": {
+      "bytes": 262149,
+      "curseforge_fingerprint": 2197603771,
+      "curseforge_normalized_bytes": 258053,
+      "sha1": "1ba023037f3fa582225fdf8dc6a825b471da9bb0",
+      "sha256": "9ac067f83f97523deff20f98057a13ad143f5e19f45efd4c030a84c167b0d154",
+      "sha512": "a20a246602d9ddb52998dadbecef4e576a3626d51bb9a8c83ca3cfa78465d4609c7e8f928c664f8634247d5ac74f0cfd04ae8521db6a6e92949996ca5103160a"
+    },
+    "pattern": "ramp",
+    "seed": 3,
+    "size": 262149
+  }
+]

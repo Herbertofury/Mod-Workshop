@@ -77,9 +77,9 @@ mod tests {
     #[test]
     fn complete_catalog_and_owner_reference() {
         let s = output(ToolAction::Status).unwrap();
-        assert_eq!(s["source_records"], 245);
+        assert_eq!(s["source_records"], 426);
         assert_eq!(s["source_confirmed"], 125);
-        assert_eq!(s["unresolved"], 120);
+        assert_eq!(s["unresolved"], 301);
         assert_eq!(s["p0"], 57);
         assert_eq!(s["runtime_comparisons_proven"], 0);
         let a = output(ToolAction::Show { id:"TOOL-143".into() }).unwrap();

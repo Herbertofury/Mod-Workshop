@@ -1,18 +1,25 @@
 use clap::{Parser, Subcommand};
 use std::{path::PathBuf, process::ExitCode};
-use workshop_core::{profile::Profile, vault::Vault};
+use workshop_core::{artifact, profile::Profile, testgrid, vault::Vault};
 mod browser;
 mod catalog;
 mod tool_lab;
 #[derive(Parser)] #[command(version,about="Mod Workshop native authoring foundation")]
 struct Args { #[arg(long,global=true,default_value=".mw-vault")] vault:PathBuf, #[command(subcommand)] command:Command }
-#[derive(Subcommand)] enum Command { Profiles, Asset { #[command(subcommand)] action:Asset }, Browser { #[command(subcommand)] action:browser::BrowserAction }, Catalog { #[command(subcommand)] action:catalog::CatalogAction }, Tools { #[command(subcommand)] action:tool_lab::ToolAction } }
+#[derive(Subcommand)] enum Command { Profiles, Asset { #[command(subcommand)] action:Asset }, Browser { #[command(subcommand)] action:browser::BrowserAction }, Catalog { #[command(subcommand)] action:catalog::CatalogAction }, Tools { #[command(subcommand)] action:tool_lab::ToolAction }, Testgrid { #[command(subcommand)] action:TestgridAction } }
 #[derive(Subcommand)] enum Asset {
+    Fingerprint { path:PathBuf },
+    Inspect { path:PathBuf },
     Import { path:PathBuf, #[arg(long)] origin:String, #[arg(long)] rights:String },
     List,
     Verify { id:String, #[arg(long)] variant:bool },
     AttachVariant { original_id:String, path:PathBuf, #[arg(long)] target:Profile, #[arg(long)] target_version:String, #[arg(long)] recipe:String, #[arg(long)] quality_changes:String },
     Restore { id:String, destination:PathBuf },
+}
+#[derive(Subcommand)]
+enum TestgridAction {
+    Validate { manifest: PathBuf },
+    Run { manifest: PathBuf, #[arg(long)] workspace: PathBuf, #[arg(long)] approve: bool },
 }
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let args=Args::parse();
@@ -21,10 +28,22 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
         Command::Browser{action} => return browser::run(action),
         Command::Catalog{action} => return catalog::run(action),
         Command::Tools{action} => return tool_lab::run(action),
+        Command::Asset{action:Asset::Fingerprint{path}} => {println!("{}",serde_json::to_string_pretty(&artifact::fingerprint_file(&path)?)?);return Ok(())},
+        Command::Asset{action:Asset::Inspect{path}} => {println!("{}",serde_json::to_string_pretty(&artifact::inspect_archive(&path)?)?);return Ok(())},
+        Command::Testgrid{action} => {
+            let result=match action {
+                TestgridAction::Validate{manifest}=>testgrid::validate(&testgrid::read_manifest(&manifest)?)?,
+                TestgridAction::Run{manifest,workspace,approve}=>testgrid::run_finite(&testgrid::read_manifest(&manifest)?,&workspace,approve)?,
+            };
+            println!("{}",serde_json::to_string_pretty(&result)?);
+            if result["status"]=="failed"{return Err("TestGrid finite process or assertion failed".into())}
+            return Ok(())
+        },
         Command::Asset{action} => action,
     };
     let v=Vault::open(args.vault)?;
     let out=match action {
+        Asset::Fingerprint{..}|Asset::Inspect{..}=>unreachable!("handled read-only before opening the vault"),
         Asset::Import{path,origin,rights}=>serde_json::to_value(v.import(&path,origin,rights)?)?,
         Asset::List=>serde_json::to_value(v.list_originals()?)?,
         Asset::Verify{id,variant:true}=>serde_json::to_value(v.verify_variant(&id)?)?,

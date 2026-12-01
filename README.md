@@ -41,8 +41,21 @@ Run `cargo run -p mw -- catalog status` and `cargo run -p mw -- catalog sources 
 
 [Start here: Project Compass](docs/wiki/Project-Compass.md) · [Tool Lab](docs/wiki/Tool-Lab.md) · [Release Doctor](docs/wiki/Release-Doctor.md) · [Source registry](spec/tool-registry.json) · [Offline interactive Tool Lab](docs/tool-lab.html)
 
-245 research source records, 125 source-confirmed, 120 open verification; 57 P0 references. Source observations are not verified installations or benchmark victories. One registry, one IIS, one evidence ledger. Query the Rust CLI with `cargo run -p mw -- tools status`, `cargo run -p mw -- tools list --priority P0`, `cargo run -p mw -- tools show TOOL-143` or `cargo run -p mw -- tools compare TOOL-143 TOOL-144`.
+426 research source records, 125 source-confirmed, 301 open verification; 57 P0 references (254 historical Vault observations, 181 added rows, 73 attached to existing records). Source observations are not verified installations or benchmark victories. One registry, one IIS, one evidence ledger. Query the Rust CLI with `cargo run -p mw -- tools status`, `cargo run -p mw -- tools list --priority P0`, `cargo run -p mw -- tools show TOOL-143` or `cargo run -p mw -- tools compare TOOL-143 TOOL-144`.
 
 ## Block-game development
 
 [Block-game research](spec/BLOCK-GAME-RESEARCH.md) · [Minecraft & Hytale](docs/wiki/Block-Game-Studio.md) · [Enderloom provider crosswalk](spec/enderloom-provider-crosswalk.json). The 12 stable native profile identities include Minecraft Java, Bedrock and Hytale. Query all matching source records with `mw catalog sources --game minecraft-java`, `mw catalog sources --game hytale`, and `--kind "Models & animation"`. These are directory facets, not connected marketplaces or working game runtimes.
+
+## Minecraft Mod Vault consolidation
+
+[Consolidation status and ownership](spec/MMV-CONSOLIDATION.md) · [Migration Wiki](docs/wiki/Minecraft-Vault-Consolidation.md) · [Retirement inventory](spec/mmv-retirement-inventory.json) · [Complete r008 IIS](https://drive.google.com/file/d/1RpORog81kSIJ4IPv5pUhMhy9hLg-Pv32/view). No duplicate legacy application or vendor tree. Native artifact fingerprint/inspection, historical catalog/versions/repairs and first finite TestGrid runner are part of the existing Rust workspace. **Do not delete the old repository yet:** real workflow parity, independent mod projects and all source refs remain open.
+
+```sh
+mw asset fingerprint mod.jar
+mw asset inspect mod.jar
+mw catalog items --query shader
+mw catalog versions --query 26.3
+mw catalog repairs --query mixin
+mw testgrid validate manifest.json
+```

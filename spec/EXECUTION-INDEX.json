@@ -1739,9 +1739,147 @@
       "line": 2032,
       "requirement": "R-0124",
       "text": "Execute one full real Academy recipe per new profile, direct tool links and current instructions from actual target; update shared evidence and acceptance receipts without duplicating upstream Enderloom/Athena/Noxviola work."
+    },
+    "R-0125-C-0d8cbfa059436c53-1": {
+      "existing_id": false,
+      "line": 2035,
+      "requirement": "R-0125",
+      "text": "Each tracked source capability has a destination owner, implementation disposition, proof link and remaining blocker; use the current migration reference and canonical R-ID ledger, not parallel competing backlogs."
+    },
+    "R-0125-C-0db3bb66941ba17f-1": {
+      "existing_id": false,
+      "line": 2036,
+      "requirement": "R-0125",
+      "text": "Qualify actual replacement workflows and remove operational reliance on Minecraft-Mod-Vault; do not mistake copied source, documentation, release ZIP, or temporary adapter for finished migration."
+    },
+    "R-0125-C-58e98f22c9d6704a-1": {
+      "existing_id": false,
+      "line": 2037,
+      "requirement": "R-0125",
+      "text": "Preserve current Workshop and Enderloom features, direct actions, native performance and user data; review actual differences and run equivalent-work tests."
+    },
+    "R-0126-C-366d6d2418e71daf-1": {
+      "existing_id": false,
+      "line": 2042,
+      "requirement": "R-0126",
+      "text": "Qualify exact provider identity, mismatched versions, custom builds, Bedrock manifests/world linkage and safe install/enable/disable/update/rollback in real isolated instances."
+    },
+    "R-0126-C-374fb8feb2b650f8-1": {
+      "existing_id": false,
+      "line": 2043,
+      "requirement": "R-0126",
+      "text": "Prove uncapped results, full data equivalence and performance on representative large inputs; preserve provider provenance and manual conflict resolution."
+    },
+    "R-0126-C-c02de2c91f5a972c-1": {
+      "existing_id": false,
+      "line": 2041,
+      "requirement": "R-0126",
+      "text": "Run old Go hash oracle versus Rust for empty, whitespace, binary, boundary and large inputs; detect changed-source mismatch; preserve entire archive inventory and unknown metadata with explicit malformed/unsafe findings."
+    },
+    "R-0127-C-38954a1013511756-1": {
+      "existing_id": false,
+      "line": 2049,
+      "requirement": "R-0127",
+      "text": "Keep public and owner-local records separate; provenance, download rights and verified adapter status must remain visible and honest."
+    },
+    "R-0127-C-b42073092c702952-1": {
+      "existing_id": false,
+      "line": 2048,
+      "requirement": "R-0127",
+      "text": "Reconcile aliases, exact provider IDs, timestamps and source evidence; prove creator/channel/video/import/collection workflows and user-controlled update on current source."
+    },
+    "R-0127-C-d805751fe673a75f-1": {
+      "existing_id": false,
+      "line": 2047,
+      "requirement": "R-0127",
+      "text": "Import and validate exact row count and identities, preserve full values and provenance, query all records without caps, never expose private imports in public builds, reports or CI."
+    },
+    "R-0128-C-8191d21c8a21f3c1-1": {
+      "existing_id": false,
+      "line": 2053,
+      "requirement": "R-0128",
+      "text": "Query complete historical version and repair evidence; merge historical tool observations into the existing registry with exact identities or explicit unresolved aliases."
+    },
+    "R-0128-C-a54a2c765d75d1e5-1": {
+      "existing_id": false,
+      "line": 2055,
+      "requirement": "R-0128",
+      "text": "Qualify all legacy compatibility/repair/port workflows, including unique newer orchestrator and planner functionality; replace stale pins only after current authoritative evidence and real tests."
+    },
+    "R-0128-C-d1c2c5d3a1675c91-1": {
+      "existing_id": false,
+      "line": 2054,
+      "requirement": "R-0128",
+      "text": "Verify actual compatibility and porting against exact current versions and direct old fixtures; test repair mutation in an isolated copy, preserve original and unrelated entries, compare game behavior and performance."
+    },
+    "R-0129-C-1c597b82f7ac6d3f-1": {
+      "existing_id": false,
+      "line": 2061,
+      "requirement": "R-0129",
+      "text": "Use this same test engine in Release Doctor and Live Studio; no parallel runner or fake runtime acceptance."
+    },
+    "R-0129-C-8d542ad6f1d9cd7d-1": {
+      "existing_id": false,
+      "line": 2060,
+      "requirement": "R-0129",
+      "text": "Reproduce full old TestGrid self-test and all runtime adapters against actual servers and clients; prove cancellation and process-tree cleanup, secure credential redaction, persisted runs, JUnit/HTML and API compatibility."
+    },
+    "R-0129-C-c59d6d1da77b7e3b-1": {
+      "existing_id": false,
+      "line": 2059,
+      "requirement": "R-0129",
+      "text": "Validate legacy manifest structures and required fields; reject unsupported finite execution before process starts; test approvals, paths, logs, hashes, timeout, failure, and captured artifacts on supported Windows/Linux."
+    },
+    "R-0130-C-cad768d2dec7f050-1": {
+      "existing_id": false,
+      "line": 2066,
+      "requirement": "R-0130",
+      "text": "Prove reversible staged repair, original restoration, no missing chunks/fields and actual game load/save/restart in exact supported versions."
+    },
+    "R-0130-C-e83ed798f63520f8-1": {
+      "existing_id": false,
+      "line": 2067,
+      "requirement": "R-0130",
+      "text": "Integrate conversion progress/diagnostics, preview and undo into the existing Workshop UI and CLI; retain full-resolution original assets and permitted licensing."
+    },
+    "R-0130-C-f47d1a0f6bcf28d5-1": {
+      "existing_id": false,
+      "line": 2065,
+      "requirement": "R-0130",
+      "text": "Compare the old WorldForge/OmniBridge workflow corpus and real Java/Bedrock world outputs, including malformed/corrupt data and unknown registry handling."
+    },
+    "R-0131-C-3ce588aded16dd9c-1": {
+      "existing_id": false,
+      "line": 2073,
+      "requirement": "R-0131",
+      "text": "Preserve local user data, releases, source identity and recovery path without a permanent duplicate product or unnecessary backup repo."
+    },
+    "R-0131-C-539f3ab5e8650e9c-1": {
+      "existing_id": false,
+      "line": 2071,
+      "requirement": "R-0131",
+      "text": "Reconcile every source ref, open PR, main tree path group and release asset against destination source and test evidence; identify exact unsupported/held/unresolved items."
+    },
+    "R-0131-C-9c6340ebab254291-1": {
+      "existing_id": false,
+      "line": 2072,
+      "requirement": "R-0131",
+      "text": "Verify independent project build/release/source and license provenance, confirm no unique useful data or work is lost, and update inbound cross-links to actual canonical locations."
+    },
+    "R-0132-C-87b34bcadf8e4eb9-1": {
+      "existing_id": false,
+      "line": 2078,
+      "requirement": "R-0132",
+      "text": "Publish working code, exact CI and actual Wiki, complete current IIS and private data receipt to authorized storage; report any blockers truthfully and keep old repo intact until owner explicitly deletes it."
+    },
+    "R-0132-C-f16cf7d80b23e5a8-1": {
+      "existing_id": false,
+      "line": 2077,
+      "requirement": "R-0132",
+      "text": "All R-0125–R-0131 leaf and runtime gates evidenced; no outstanding useful branch/PR/project/release/issue/consumer dependency and no lost original data."
     }
   },
-  "master_sha256": "6b167db0ebeed5db38a7a005874595d6083b73fe77eedaaa92ad45b6ec8c2f2b",
+  "master_sha256": "e77fcf06282d54d3b7b1076f44b57e4142e22b5df2134a053a24f62465d8badc",
   "requirements": {
     "R-0001": {
       "checks": [
@@ -2776,6 +2914,77 @@
       ],
       "line": 2026,
       "title": "Block-game Project Compass, Tool Lab and Academy evidence"
+    },
+    "R-0125": {
+      "checks": [
+        "R-0125-C-0d8cbfa059436c53-1",
+        "R-0125-C-0db3bb66941ba17f-1",
+        "R-0125-C-58e98f22c9d6704a-1"
+      ],
+      "line": 2033,
+      "title": "— One useful home, no repository landfill"
+    },
+    "R-0126": {
+      "checks": [
+        "R-0126-C-c02de2c91f5a972c-1",
+        "R-0126-C-366d6d2418e71daf-1",
+        "R-0126-C-374fb8feb2b650f8-1"
+      ],
+      "line": 2039,
+      "title": "— Unified artifact identity, archive inventory and OmniManager behavior"
+    },
+    "R-0127": {
+      "checks": [
+        "R-0127-C-d805751fe673a75f-1",
+        "R-0127-C-b42073092c702952-1",
+        "R-0127-C-38954a1013511756-1"
+      ],
+      "line": 2045,
+      "title": "— Creator Vault, Recommendations and historical evidence in Asset Discovery"
+    },
+    "R-0128": {
+      "checks": [
+        "R-0128-C-8191d21c8a21f3c1-1",
+        "R-0128-C-d1c2c5d3a1675c91-1",
+        "R-0128-C-a54a2c765d75d1e5-1"
+      ],
+      "line": 2051,
+      "title": "— Mod Doctor, Compatibility Brain, Repair Lab and Porting Lab"
+    },
+    "R-0129": {
+      "checks": [
+        "R-0129-C-c59d6d1da77b7e3b-1",
+        "R-0129-C-8d542ad6f1d9cd7d-1",
+        "R-0129-C-1c597b82f7ac6d3f-1"
+      ],
+      "line": 2057,
+      "title": "— One shared TestGrid and live-runtime evidence contract"
+    },
+    "R-0130": {
+      "checks": [
+        "R-0130-C-f47d1a0f6bcf28d5-1",
+        "R-0130-C-cad768d2dec7f050-1",
+        "R-0130-C-e83ed798f63520f8-1"
+      ],
+      "line": 2063,
+      "title": "— WorldForge and OmniBridge as shared authoring, not duplicate tools"
+    },
+    "R-0131": {
+      "checks": [
+        "R-0131-C-539f3ab5e8650e9c-1",
+        "R-0131-C-9c6340ebab254291-1",
+        "R-0131-C-3ce588aded16dd9c-1"
+      ],
+      "line": 2069,
+      "title": "— Individual projects, branches, pull requests and research disposition"
+    },
+    "R-0132": {
+      "checks": [
+        "R-0132-C-f16cf7d80b23e5a8-1",
+        "R-0132-C-87b34bcadf8e4eb9-1"
+      ],
+      "line": 2075,
+      "title": "— Retirement gate and professional GitHub organization"
     }
   },
   "version": 1

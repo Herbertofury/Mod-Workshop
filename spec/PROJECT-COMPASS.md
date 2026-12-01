@@ -59,3 +59,7 @@ Mod Workshop r005 source commit `8a68a89e88131b84c9af1e3ffc6e953f16f40698`; [Win
 | External creation tools | R-0118; existing dockable studio and shared asset transaction contract. |
 
 [Current research and reuse map](block-game-research.md). The r006 canonical source commit `95ce91d5a90838a870f8822b988a743aadf4d4b2` passed [Rust CI](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552299010) and [Wiki sync](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552298990). Current r007 next: register the three profiles, qualify source facets, then real Enderloom service integration and actual Blockbench/Blender transaction/native game proof. No separate launcher or new repo; no background monitoring. Source-confirmed records are not executed tools.
+
+## Revision 8 consolidation (current)
+
+[Vault consolidation and retirement evidence](mmv-consolidation.md): R-0125–R-0132. Artifact identity belongs to the existing vault; recommendation data to Asset Discovery, historical diagnostics to Release Doctor/Tool Lab, finite and live proof to the shared TestGrid service. Enderloom owns Minecraft Dev Kit/launcher. Keep project source at canonical project owners, not a second Vault app. Retirement is blocked until all useful source, 191 branches, 23 open PRs, release history, data and native behavior are reconciled.
