@@ -21,3 +21,9 @@
 - Accepted: immutable full-quality asset library as a prime product feature; game-specific derivatives may be optimized, but never replace or degrade original source. Add standalone full-game authoring within the same repo and app; keep mod-first branding.
 - Accepted: publish a beautiful actual GitHub Wiki. Preserve prior Wiki pages/history. Rust host remains binding; non-Rust references are test oracles, not production dependency.
 - Implementation choice: begin with native content-addressed vault/profile/CLI, preserve all legacy sources as scoped oracles after source/rights review. The recovered Sims Alpha11 baseline is independently tested; native and live-game gates remain open. See migration recovery and baseline evidence reference.
+
+## Revision 4 — canonical Noxviola browser ownership
+
+- Accepted: Noxviola is the single shared Rust-based integrated browser technology owner across owned projects. Consumers may customize it, but upstream reusable changes/tests/learnings and consume verified updates back; avoid permanent duplicate browsers. Mod Workshop must integrate and contribute to Noxviola.
+- Implementation choice: extend existing native session/Hermes source on a dedicated integration branch, pin the matching opt-in Workshop CLI host path, and retain working compatibility backends pending native acceptance. Preserve original projects and held PRs. Separate renderer embedding and true profile isolation remain open.
+- Evidence: source and adoption checkpoints in `references/noxviola-consolidation.md`; source/CI proof does not imply actual installed runtime proof. Previous uncertainty over repository name and authorization was resolved by the explicit revision-3 owner decision, and the target repo has now been inspected and mutated. Prior real-game/CK/native gaps remain.

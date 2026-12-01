@@ -366,5 +366,26 @@ Generated from MASTER-SPEC.md. This is not a test result.
 - [ ] Source docs and live wiki reconcile against actual canonical commit; validate navigation, accurate current feature status, migration and asset workflows, and future updates without duplicate manuals.
 
 ## R-0089 Unified implementation progression and evidence after consolidation
-- [ ] Map all 89 requirements to native implementation and evidence, preserve earlier scope, test relevant legacy baseline and independently verify the native implementation.
+- [ ] Map all 89 revision-3 requirements and all subsequent indexed requirements to native implementation and evidence, preserve earlier scope, test relevant legacy baseline and independently verify the native implementation.
 - [ ] Run real native/game/standalone, performance, fidelity, rollback, release and documentation gates; publish the complete source and recoverable checkpoint, and verify no required functionality or original asset quality was lost.
+
+## R-0090 Canonical Noxviola browser technology across the portfolio
+- [ ] Resolve exact Noxviola source revision and license, use the canonical shared engine/SDK and one implementation of browser primitives; prove no competing permanent Workshop browser codebase.
+- [ ] Demonstrate preserved last-good compatibility and full functionality, safe tested version upgrade and rollback, independent Workshop startup without a remote central service, and release assets without an unintended browser dependency.
+
+## R-0091 Bidirectional browser contribution and consumer customization
+- [ ] Inventory browser paths, revisions, licenses, capabilities and performance across Workshop, MO2 variants, Enderloom, ModHunter, GameSync Next, Athena, Project Constellation and other applicable current/future hosts, with actual local source reconciliation where needed.
+- [ ] Submit reusable browser changes, tests and sanitized learnings upstream, record dispositions, then prove a Noxviola update in at least two consumer applications; confirm host-specific features and profiles survive and independent engine duplication is not introduced.
+
+## R-0092 Dockable native Noxviola browser inside Workshop
+- [ ] Demonstrate actual installed native browser in a Workshop build: browse, split, dock, undock and reattach alongside game/editor, resize, multi-monitor, keyboard/IME/focus, restore layout and real page content/interaction; demonstrate identical engine identity and no redundant renderer code.
+- [ ] Exercise real permitted source/tutorial/asset workflows and verified downloads into the immutable asset vault with original fidelity, provenance, cancellation, rollback, correct destination, and no automatic unauthorized installation.
+- [ ] Verify normal clean exported mods and standalone original-game releases remain independent of the Workshop browser/runtime.
+
+## R-0093 Browser identity, portable state and security
+- [ ] Run genuine two-consumer/two-identity real-browser tests covering storage, locks, lifecycle, legitimate authentication and reset, unsafe input/paths, crash recovery and portable relocation; show no unauthorized cross-profile leakage.
+- [ ] Test exact origin/request/download authority, scope/permissions, safe redirect handling and clean user-session preservation against the existing MO2R and Athena regression corpus; publish only sanitized evidence.
+
+## R-0094 Evidence-backed native browser promotion and cross-repo rollout
+- [ ] Pass targeted core/CLI tests, build actual Noxviola native executable, verify installed binary/provenance, exercise real standalone and Workshop native browser and then the actual MO2 host. Prove behavior, complete equivalent workload and measurable target improvement before promoting a replacement.
+- [ ] Record exact commit/build/CI/run identities, upstream contributions, consumer versions and current evidence; preserve all 89 prior requirement blocks and every new requirement and acceptance gate through full IIS convergence.
