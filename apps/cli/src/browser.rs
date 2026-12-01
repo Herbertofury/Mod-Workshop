@@ -4,7 +4,7 @@ use clap::Subcommand;
 #[cfg(feature = "noxviola-browser")]
 use std::path::PathBuf;
 
-const SOURCE_REVISION: &str = "2122e9f14f844fbbb8b4d2dd00a24e7b59382787";
+const SOURCE_REVISION: &str = "1839a90d42a20731469970e4b3de0bb4792db7b9";
 
 #[derive(Subcommand)]
 pub enum BrowserAction {

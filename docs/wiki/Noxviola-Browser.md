@@ -4,7 +4,7 @@
 
 Mod Workshop uses Noxviola as the single browser-technology upstream. Keep browser-specific functionality, native engine and general fixes there; Workshop owns project docking, asset provenance, game profiles and authoring actions. Generic improvements from Workshop return upstream and then to every other compatible consumer.
 
-**Current candidate:** the CLI contains an opt-in direct dependency on [the exact shared native host source](https://github.com/Herbertofury/Noxviola/commit/2122e9f14f844fbbb8b4d2dd00a24e7b59382787). The default CLI still works without activating it. This is an unverified separate native process-host candidate, not a finished embedded browser. No production renderer or local game-runtime proof exists yet.
+**Current candidate:** the CLI contains an opt-in direct dependency on [the exact shared native host source](https://github.com/Herbertofury/Noxviola/commit/1839a90d42a20731469970e4b3de0bb4792db7b9). The default CLI still works without activating it. This is an unverified separate native process-host candidate, not a finished embedded browser. No production renderer or local game-runtime proof exists yet.
 
 ```sh
 cargo run -p mw -- browser status

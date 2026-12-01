@@ -25,4 +25,4 @@ The historical reference implementations under `migration/oracles` are regressio
 
 ## Browser technology
 
-The [Noxviola integration](docs/wiki/Noxviola-Browser.md) is the sole browser path. The CLI's opt-in native host candidate pins shared source at `2122e9f14f844fbbb8b4d2dd00a24e7b59382787`; use `cargo run -p mw -- browser status` to inspect it. Docked rendering and native compatibility remain open.
+The [Noxviola integration](docs/wiki/Noxviola-Browser.md) is the sole browser path. The CLI's opt-in native host candidate pins shared source at `1839a90d42a20731469970e4b3de0bb4792db7b9`; use `cargo run -p mw -- browser status` to inspect it. Docked rendering and native compatibility remain open.
