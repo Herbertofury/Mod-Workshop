@@ -21,3 +21,8 @@ cargo run -p mw -- profiles
 ```
 
 The historical reference implementations under `migration/oracles` are regression oracles only. They are not two parallel products, and they are not dependencies of the Rust application. The original repositories remain intact until equivalent behavior is proven. The finished game-native mods and original game exports must work without Mod Workshop installed.
+
+
+## Browser technology
+
+The [Noxviola integration](docs/wiki/Noxviola-Browser.md) is the sole browser path. The CLI's opt-in native host candidate pins shared source at `2122e9f14f844fbbb8b4d2dd00a24e7b59382787`; use `cargo run -p mw -- browser status` to inspect it. Docked rendering and native compatibility remain open.

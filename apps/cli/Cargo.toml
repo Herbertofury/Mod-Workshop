@@ -6,3 +6,9 @@ edition.workspace = true
 workshop-core = { path = "../../crates/workshop-core" }
 clap.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+noxviola-core = { git = "https://github.com/Herbertofury/Noxviola.git", rev = "2122e9f14f844fbbb8b4d2dd00a24e7b59382787", optional = true }
+
+[features]
+default = []
+noxviola-browser = ["dep:noxviola-core"]

@@ -5,3 +5,8 @@ Canonical product: Herbertofury/Mod-Workshop. Read [spec/MASTER-SPEC.md](spec/MA
 One native Rust workspace, no competing production applications. Preserve exact original asset bytes and provenance; use separate validated target derivatives. Legacy Python/TypeScript oracles are not production dependencies. Never publish private vault data, proprietary game assets, user logs, or unreviewed legacy recovery workflows. Do not delete legacy repositories before proven parity and separate authorization. Native compilation, real game behavior, live Wiki and clean standalone/mod exports require actual evidence. Follow current repository instructions and avoid speculative scope reductions.
 
 Build and test: cargo test --workspace; cargo clippy --workspace --all-targets; cargo run -p mw -- profiles. Current native code is an early asset-vault and profile foundation; conversion, live game embedding and the graphical studio remain open. Continue exact next tasks from the current checkpoint, not from a fresh speculative redesign.
+
+
+## Shared browser ownership
+
+Noxviola is the sole browser-technology upstream. Follow its [canonical contract](https://github.com/Herbertofury/Noxviola/blob/main/docs/SHARED-BROWSER-TECHNOLOGY.md) and [Workshop browser integration](docs/wiki/Noxviola-Browser.md). No new standalone browser engine, fork or duplicated profile/download stack. Use pinned tested Noxviola source, upstream general improvements and sanitized tests, preserve host-specific customization and current features. The current opt-in process-host candidate is not the docked studio; continue real renderer integration after actual tests.
