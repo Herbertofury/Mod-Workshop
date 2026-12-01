@@ -1,0 +1,1865 @@
+{
+  "checks": {
+    "R-0001-C-4d62bd969b559419-1": {
+      "existing_id": false,
+      "line": 86,
+      "requirement": "R-0001",
+      "text": "Prove one complete authoring flow from empty workspace through validated mod release, rather than a launcher."
+    },
+    "R-0002-C-b989026dbaf45bcf-1": {
+      "existing_id": false,
+      "line": 127,
+      "requirement": "R-0002",
+      "text": "All accepted requirement IDs, source paths and tests appear in a dependency-aware plan; no phase ends at scaffolding."
+    },
+    "R-0002-C-c27f7c98f9c29cf9-1": {
+      "existing_id": false,
+      "line": 128,
+      "requirement": "R-0002",
+      "text": "Keep implementation and runtime evidence separate from plans and source-page claims."
+    },
+    "R-0003-C-f076f880399e7269-1": {
+      "existing_id": false,
+      "line": 169,
+      "requirement": "R-0003",
+      "text": "Each listed game/runtime has its own versioned profile and a per-capability supported/blocked matrix; no support claims from filename alone."
+    },
+    "R-0004-C-6e39023a740e9c48-1": {
+      "existing_id": false,
+      "line": 199,
+      "requirement": "R-0004",
+      "text": "Benchmark identical work and verify output quality, completeness and preservation."
+    },
+    "R-0004-C-c2940f7cfee4f929-1": {
+      "existing_id": false,
+      "line": 198,
+      "requirement": "R-0004",
+      "text": "Audit production dependencies and process invocations; native-only mode refuses external backends instead of silently falling back."
+    },
+    "R-0005-C-7c86935dd7b6c234-1": {
+      "existing_id": false,
+      "line": 282,
+      "requirement": "R-0005",
+      "text": "Exercise every promised command via stable JSON and human-readable output; test cancellation, errors and transactional rollback."
+    },
+    "R-0005-C-d068bb92a278ac94-1": {
+      "existing_id": false,
+      "line": 283,
+      "requirement": "R-0005",
+      "text": "GUI and optional MCP call the same typed service operations and return equivalent outputs."
+    },
+    "R-0006-C-5399b9f7721b70cc-1": {
+      "existing_id": false,
+      "line": 339,
+      "requirement": "R-0006",
+      "text": "Differentially verify each supported record family against xEdit/CK and lossless read/write fixtures; unsupported content preserved or mutation blocked."
+    },
+    "R-0006-C-682a38298a27d3bd-1": {
+      "existing_id": false,
+      "line": 340,
+      "requirement": "R-0006",
+      "text": "Prove intentional-only semantic differences, stable identities and correct master remapping on real fixtures."
+    },
+    "R-0007-C-10ef7ce38ec00bf5-1": {
+      "existing_id": false,
+      "line": 390,
+      "requirement": "R-0007",
+      "text": "Run controlled CK sessions for each applicable game, test unknown dialog handling and concurrent editor ownership; verify save diffs."
+    },
+    "R-0007-C-aaeaf233385214cf-1": {
+      "existing_id": false,
+      "line": 391,
+      "requirement": "R-0007",
+      "text": "Demonstrate native editor parity by workflow, not screenshot or executable launch."
+    },
+    "R-0008-C-ddf8f50878629948-1": {
+      "existing_id": false,
+      "line": 402,
+      "requirement": "R-0008",
+      "text": "Reconcile every named and newly found tool with release, license, compatibility, automation, alternative and native migration disposition."
+    },
+    "R-0009-C-6ebaa76b339c43ad-1": {
+      "existing_id": false,
+      "line": 427,
+      "requirement": "R-0009",
+      "text": "Compare native libraries on real inputs, audit transitive language/FFI and licensing, select by correctness and speed."
+    },
+    "R-0010-C-cbf7d2c4943284a8-1": {
+      "existing_id": false,
+      "line": 450,
+      "requirement": "R-0010",
+      "text": "Prove isolated plugin and load-order processing, conflict/patch interoperability and no unrelated file mutation."
+    },
+    "R-0011-C-8d76330ce61e7548-1": {
+      "existing_id": false,
+      "line": 502,
+      "requirement": "R-0011",
+      "text": "Round-trip representative meshes, weights, partitions, collision and morphs; compare renderer and in-game behavior."
+    },
+    "R-0012-C-8a30353089c1bdce-1": {
+      "existing_id": false,
+      "line": 542,
+      "requirement": "R-0012",
+      "text": "Prove texture/material interpretation and quality-preserving or explicitly approved lossy paths using decoded pixels and in-game rendering."
+    },
+    "R-0013-C-1196c018d2c7da73-1": {
+      "existing_id": false,
+      "line": 566,
+      "requirement": "R-0013",
+      "text": "Test every game archive version, compression variant and exact content hashes, including malicious paths and corrupt files."
+    },
+    "R-0014-C-0399eefdb3e15862-1": {
+      "existing_id": false,
+      "line": 609,
+      "requirement": "R-0014",
+      "text": "Compile real dialect-specific source fixtures, compare official compiler semantics and execute scripts in game."
+    },
+    "R-0015-C-7fa89a29a541cd70-1": {
+      "existing_id": false,
+      "line": 634,
+      "requirement": "R-0015",
+      "text": "Build, load and exercise a Rust extender sample on each declared runtime; refuse unknown ABIs."
+    },
+    "R-0016-C-b297ae80eb804656-1": {
+      "existing_id": false,
+      "line": 659,
+      "requirement": "R-0016",
+      "text": "Verify behavior, graph, animation and conditions in game; isolate generated outputs by profile and patch order."
+    },
+    "R-0017-C-2caf2120de7ea36a-1": {
+      "existing_id": false,
+      "line": 684,
+      "requirement": "R-0017",
+      "text": "Test navmesh reachability, LOD alignment, terrain seam and precombine/previs integrity in relevant real games."
+    },
+    "R-0018-C-70d29e8b9cd9be46-1": {
+      "existing_id": false,
+      "line": 704,
+      "requirement": "R-0018",
+      "text": "Round-trip localization IDs and audio formats; prove subtitle, lip timing and language fallback in game."
+    },
+    "R-0019-C-ed0699f35b87c7c0-1": {
+      "existing_id": false,
+      "line": 725,
+      "requirement": "R-0019",
+      "text": "Reproduce diagnostics using known bad fixtures; confirm precise source attribution and non-destructive corrections."
+    },
+    "R-0020-C-05793906c0293192-1": {
+      "existing_id": false,
+      "line": 778,
+      "requirement": "R-0020",
+      "text": "Build each template with dependency and asset manifests, validation, isolated testing and release instructions; test failure/rollback."
+    },
+    "R-0021-C-76ebc28b9b6f1b99-1": {
+      "existing_id": false,
+      "line": 810,
+      "requirement": "R-0021",
+      "text": "Show searchable source-attributed workflows with prerequisites, dates and correct game versions; convert validated learning into recipes and tests."
+    },
+    "R-0022-C-1a5d1c86a0a51ef0-1": {
+      "existing_id": false,
+      "line": 883,
+      "requirement": "R-0022",
+      "text": "Verify each individual tutorial date, direct URL, game/version and demonstrated workflow; link evidence and convert to testable recipes."
+    },
+    "R-0023-C-958045705f9069e1-1": {
+      "existing_id": false,
+      "line": 910,
+      "requirement": "R-0023",
+      "text": "Audit all named channels and discover additional current specialist creators; keep older sources labeled if still useful."
+    },
+    "R-0024-C-2d4155cf9176194b-1": {
+      "existing_id": false,
+      "line": 930,
+      "requirement": "R-0024",
+      "text": "Resolve documentation and cite exact relevant sections in recipes; validate against current format/runtime behavior."
+    },
+    "R-0025-C-7b60cbb2ccd7e5db-1": {
+      "existing_id": false,
+      "line": 957,
+      "requirement": "R-0025",
+      "text": "Run a manual discovery cycle with source deduplication, freshness, rate limits, provenance and candidate disposition."
+    },
+    "R-0026-C-81fb7e8a26a31417-1": {
+      "existing_id": false,
+      "line": 992,
+      "requirement": "R-0026",
+      "text": "Turn each practice into an automated rule, explicit review step or reproducible test, with safe corrective actions and evidence."
+    },
+    "R-0027-C-7ffb0b2ef5777199-1": {
+      "existing_id": false,
+      "line": 1025,
+      "requirement": "R-0027",
+      "text": "Demonstrate all studio surfaces, task-local actions, search and CLI parity on the actual native build, not just mockup."
+    },
+    "R-0028-C-3f01a9e385701504-1": {
+      "existing_id": false,
+      "line": 1045,
+      "requirement": "R-0028",
+      "text": "Verify optional integrations through real adapters with explicit version and ownership; core runs independently when unavailable."
+    },
+    "R-0029-C-5e6724852ae9920a-1": {
+      "existing_id": false,
+      "line": 1111,
+      "requirement": "R-0029",
+      "text": "Validate actual dependency graph; retain one canonical domain layer, no empty shell crates or duplicate state."
+    },
+    "R-0030-C-5acb33e124f54238-1": {
+      "existing_id": false,
+      "line": 1164,
+      "requirement": "R-0030",
+      "text": "Execute every listed example on exact installed game runtime and archive evidence, including save/reload and relevant visual checks."
+    },
+    "R-0031-C-884b4f7968b1f4ff-1": {
+      "existing_id": false,
+      "line": 1197,
+      "requirement": "R-0031",
+      "text": "Publish reproducible cold/warm benchmarks and correctness comparisons; reject reduced coverage/fidelity as a speedup."
+    },
+    "R-0032-C-fff36ac6f7202912-1": {
+      "existing_id": false,
+      "line": 1206,
+      "requirement": "R-0032",
+      "text": "Deliver each milestone as working functionality and keep all later work open until accepted."
+    },
+    "R-0033-C-b062ee630a94ebdb-1": {
+      "existing_id": false,
+      "line": 1219,
+      "requirement": "R-0033",
+      "text": "Deliver and demonstrate all M0 — Research and architecture functionality and verify its applicable dependencies and real outputs; record source/build identity."
+    },
+    "R-0034-C-160e195fba0262d4-1": {
+      "existing_id": false,
+      "line": 1234,
+      "requirement": "R-0034",
+      "text": "Deliver and demonstrate all M1 — Functional unified workshop functionality and verify its applicable dependencies and real outputs; record source/build identity."
+    },
+    "R-0035-C-0572cab8fadf4ecb-1": {
+      "existing_id": false,
+      "line": 1247,
+      "requirement": "R-0035",
+      "text": "Deliver and demonstrate all M2 — Native data engine functionality and verify its applicable dependencies and real outputs; record source/build identity."
+    },
+    "R-0036-C-a92bf71662800d8f-1": {
+      "existing_id": false,
+      "line": 1260,
+      "requirement": "R-0036",
+      "text": "Deliver and demonstrate all M3 — Mod creation automation functionality and verify its applicable dependencies and real outputs; record source/build identity."
+    },
+    "R-0037-C-a4b60412c475d9cc-1": {
+      "existing_id": false,
+      "line": 1272,
+      "requirement": "R-0037",
+      "text": "Deliver and demonstrate all M4 — Native asset development functionality and verify its applicable dependencies and real outputs; record source/build identity."
+    },
+    "R-0038-C-1db606b4af9b4cff-1": {
+      "existing_id": false,
+      "line": 1285,
+      "requirement": "R-0038",
+      "text": "Deliver and demonstrate all M5 — Visual development studio functionality and verify its applicable dependencies and real outputs; record source/build identity."
+    },
+    "R-0039-C-c52f8a4308d2036c-1": {
+      "existing_id": false,
+      "line": 1299,
+      "requirement": "R-0039",
+      "text": "Deliver and demonstrate all M6 — Advanced parity functionality and verify its applicable dependencies and real outputs; record source/build identity."
+    },
+    "R-0040-C-f69939d4fb066b9a-1": {
+      "existing_id": false,
+      "line": 1315,
+      "requirement": "R-0040",
+      "text": "Deliver and demonstrate all M7 — Full ecosystem maturity functionality and verify its applicable dependencies and real outputs; record source/build identity."
+    },
+    "R-0041-C-807807a2146b04af-1": {
+      "existing_id": false,
+      "line": 1341,
+      "requirement": "R-0041",
+      "text": "Reproduce release artifact from pinned input; capture hash, tests, license notices, known limitations and authorized publication."
+    },
+    "R-0042-C-6e3be48a43f51b14-1": {
+      "existing_id": false,
+      "line": 1362,
+      "requirement": "R-0042",
+      "text": "Demonstrate end-to-end workflows for supported games with provenance, no false parity claims, and durable release artifacts."
+    },
+    "R-0043-C-1139d3be567d375e-1": {
+      "existing_id": false,
+      "line": 1370,
+      "requirement": "R-0043",
+      "text": "Run native-only with adapters absent and validate actionable unsupported states, offline use, cancellation and interruption recovery."
+    },
+    "R-0043-C-7a57ab5518b2d3a8-1": {
+      "existing_id": false,
+      "line": 1369,
+      "requirement": "R-0043",
+      "text": "Every command returns a schema-validated result/error and exact backend; demonstrate equivalent CLI/GUI/SDK/MCP input-output."
+    },
+    "R-0043-C-dafc7be003b24da7-1": {
+      "existing_id": false,
+      "line": 1371,
+      "requirement": "R-0043",
+      "text": "Publish dependency language/FFI and license inventory, plus evidence-backed toolkit choice."
+    },
+    "R-0044-C-2feb1da28a1194ff-1": {
+      "existing_id": false,
+      "line": 1380,
+      "requirement": "R-0044",
+      "text": "Prove independent toggleable output mods and no writes into original game/mod files in MO2/Vortex/native profiles."
+    },
+    "R-0044-C-422b130c88a51b00-1": {
+      "existing_id": false,
+      "line": 1381,
+      "requirement": "R-0044",
+      "text": "Exercise malicious archive paths, stale input hashes, external process failure and cancellation."
+    },
+    "R-0044-C-4ba51a551f698b19-1": {
+      "existing_id": false,
+      "line": 1379,
+      "requirement": "R-0044",
+      "text": "Demonstrate CK/xEdit lock and unknown dialog capture without unsafe clicks."
+    },
+    "R-0044-C-78b9056a28a5b4b6-1": {
+      "existing_id": false,
+      "line": 1378,
+      "requirement": "R-0044",
+      "text": "Kill an operation mid-write; restart, recover and prove original bytes unchanged."
+    },
+    "R-0045-C-67b78d79724e0c9c-1": {
+      "existing_id": false,
+      "line": 1390,
+      "requirement": "R-0045",
+      "text": "Prove a Git merge/rebuild from two independent changes and an explicit conflict requiring review."
+    },
+    "R-0045-C-bf3751faa8b73967-1": {
+      "existing_id": false,
+      "line": 1389,
+      "requirement": "R-0045",
+      "text": "Differential compare real permitted fixtures to xEdit and official CK; validate opaque references before edits."
+    },
+    "R-0045-C-f3932827d45b5dd9-1": {
+      "existing_id": false,
+      "line": 1388,
+      "requirement": "R-0045",
+      "text": "Property/fuzz/round-trip tests across record families; include unknown fields, malformed lengths, XXXX, compression, master reorder and localized flags."
+    },
+    "R-0046-C-9b89c87a35cc1341-1": {
+      "existing_id": false,
+      "line": 1399,
+      "requirement": "R-0046",
+      "text": "Test version drift, mismatch, isolated test saves and failure recovery."
+    },
+    "R-0046-C-d286d8defb2f58f9-1": {
+      "existing_id": false,
+      "line": 1398,
+      "requirement": "R-0046",
+      "text": "Verify each advertised capability on each claimed runtime; unknown or unavailable stays open with exact recovery action."
+    },
+    "R-0046-C-db975bf4201383c1-1": {
+      "existing_id": false,
+      "line": 1397,
+      "requirement": "R-0046",
+      "text": "Run minimal mod per primary game, record executable/CK/adapter hashes and actual game assertions."
+    },
+    "R-0047-C-62261719c7171c7b-1": {
+      "existing_id": false,
+      "line": 1408,
+      "requirement": "R-0047",
+      "text": "Document framework dependency, license, compatibility and no forced loader migration."
+    },
+    "R-0047-C-71f35bb82a12785c-1": {
+      "existing_id": false,
+      "line": 1407,
+      "requirement": "R-0047",
+      "text": "Generate and validate sample data-driven configs plus MCM/GUI workflow and compare actual game effect."
+    },
+    "R-0047-C-a1857dfad0347f1e-1": {
+      "existing_id": false,
+      "line": 1406,
+      "requirement": "R-0047",
+      "text": "Build and load one native Rust extension per advertised runtime/ABI; capture runtime assertions and failure paths."
+    },
+    "R-0048-C-23bc796ebbc8a0de-1": {
+      "existing_id": false,
+      "line": 1417,
+      "requirement": "R-0048",
+      "text": "Show dry-run, selective apply, per-tool output, reversible source history and explicit lossy controls."
+    },
+    "R-0048-C-538b94ed703e2b69-1": {
+      "existing_id": false,
+      "line": 1415,
+      "requirement": "R-0048",
+      "text": "Demonstrate a custom Skyrim prop with collision and armor/body morph; Fallout 4 physics/cloth and Starfield mesh/material examples, each in actual game."
+    },
+    "R-0048-C-ab5f64390244894d-1": {
+      "existing_id": false,
+      "line": 1416,
+      "requirement": "R-0048",
+      "text": "Compare native/adapted output to oracle on geometry, texture decoding, collision and visible fidelity."
+    },
+    "R-0049-C-14822108c31de967-1": {
+      "existing_id": false,
+      "line": 1424,
+      "requirement": "R-0049",
+      "text": "Audit every seed row including missing canonical links; prove search coverage by game/topic and explicit unresolved candidates."
+    },
+    "R-0049-C-4ee9ec29238b6485-1": {
+      "existing_id": false,
+      "line": 1425,
+      "requirement": "R-0049",
+      "text": "Demonstrate tool comparison, verified-source link, version-aware recipe, Academy search/filter and manual refresh."
+    },
+    "R-0049-C-70a1fe45ae8e2a3e-1": {
+      "existing_id": false,
+      "line": 1426,
+      "requirement": "R-0049",
+      "text": "Convert at least the collision, quest and Starfield mechanics reference workflows into executable recipes with independent runtime checks."
+    },
+    "R-0050-C-5b582c3a703e1e6a-1": {
+      "existing_id": false,
+      "line": 1433,
+      "requirement": "R-0050",
+      "text": "Execute and resume a multi-stage recipe after failure, detect stale inputs, show actual output provenance."
+    },
+    "R-0050-C-6f58bddfbe05aa8d-1": {
+      "existing_id": false,
+      "line": 1434,
+      "requirement": "R-0050",
+      "text": "Dry-run and compare release manifest; install packaged mod into an isolated profile and test its advertised behavior."
+    },
+    "R-0050-C-726dc86e23331611-1": {
+      "existing_id": false,
+      "line": 1435,
+      "requirement": "R-0050",
+      "text": "Verify permission-boundary tests for MCP, command injection, private data redaction and no silent publishing."
+    },
+    "R-0051-C-50f0747d8990574f-1": {
+      "existing_id": false,
+      "line": 1442,
+      "requirement": "R-0051",
+      "text": "Exercise all visible prototype interaction groups, then implement and test equivalent native actions on real data."
+    },
+    "R-0051-C-62f17397eeeac507-1": {
+      "existing_id": false,
+      "line": 1443,
+      "requirement": "R-0051",
+      "text": "Record native screenshots/geometry at representative widths and DPI, keyboard/focus, complete information and direct-action cost; fix visual regressions."
+    },
+    "R-0051-C-b060d4af7a236a1d-1": {
+      "existing_id": false,
+      "line": 1444,
+      "requirement": "R-0051",
+      "text": "Every action reaches shared domain service with validation, persistence/refresh and meaningful errors; no placeholder controls."
+    },
+    "R-0052-C-988e260f3ddadc27-1": {
+      "existing_id": false,
+      "line": 1452,
+      "requirement": "R-0052",
+      "text": "Complete every remaining requirement and parity row by evidence-backed convergence; blocked items remain open."
+    },
+    "R-0052-C-9adb343850136b01-1": {
+      "existing_id": false,
+      "line": 1453,
+      "requirement": "R-0052",
+      "text": "Reopen stale evidence after source, runtime or backend changes; final build and delivery gates refer to same artifact identity."
+    },
+    "R-0052-C-f4749e706edfadc5-1": {
+      "existing_id": false,
+      "line": 1451,
+      "requirement": "R-0052",
+      "text": "Demonstrate first complete vertical slice with actual artifacts and independent validation."
+    },
+    "R-0053-C-10e5099364d28880-1": {
+      "existing_id": false,
+      "line": 1459,
+      "requirement": "R-0053",
+      "text": "Design the changed feature around task frequency and real content. Keep the title, primary state/verdict, critical facts and common actions immediately visible; align related information, use consistent typography and icon sizing, and eliminate redundant headers, labels, repeated buttons and decorative dividers. Use appropriate compact inline controls, progressive detail, rich hover/pin or focused dialogs as appropriate. Keep advanced or rarely used diagnostics available with clear disclosure, counts, keyboard access and direct evidence links; do not hide essential information or remove, truncate, sample, cap or reduce data to achieve compactness. Preserve complete functionality and user control."
+    },
+    "R-0053-C-2d50f722957c9257-1": {
+      "existing_id": false,
+      "line": 1458,
+      "requirement": "R-0053",
+      "text": "Inspect the actual pre-change UI at the intended theme, fonts, scaling, layout and available screen space. Identify the relevant native spacing, size hints, row heights, typography, alignment and interaction conventions. Establish visual/interaction baselines and document the requested feature boundaries before implementation. Preserve explicit design anchors and unaffected UI."
+    },
+    "R-0053-C-3b748c11ff51540a-1": {
+      "existing_id": false,
+      "line": 1462,
+      "requirement": "R-0053",
+      "text": "Perform an independent visual challenge pass after functional tests: examine screenshots as an end user, find and fix awkward spacing, poor hierarchy, inconsistency, excessive chrome, stale/misleading status presentation or flow disruption. Re-render and re-exercise the actual changed build after fixes; confirm unaffected surfaces, user settings, keyboard/hover/pin behavior, accessibility, complete evidence access and equivalent-work performance. Keep material visual decisions, before/after screenshots or recordings, measurements, build identity and observed results in the execution ledger. An HTML mockup, compilation, screenshot existence or bare assertion of UI polish is not sufficient to check this gate. Leave untested native cases open with the recovery action; do not claim visual completion."
+    },
+    "R-0053-C-6484eddd677a8d49-1": {
+      "existing_id": false,
+      "line": 1460,
+      "requirement": "R-0053",
+      "text": "Size surfaces to their actual content and the native application's conventions. Inspect layout margins/spacing, size policies, stretch factors, minimum/maximum sizes, spacer items and wrapping for unexpected whitespace, inflated headers, excessive padding, clipping, overlapping, inaccessible controls or unnecessary scrolling. Do not hardcode arbitrary viewport heights, huge minimum sizes or fixed blank regions; avoid using expanding stretches to separate small amounts of content. Use adaptive wrapping, appropriate scroll containers for genuinely long content and sensible resizing. Prefer native logical units and theme-aware text/icon contrast. Do not sacrifice readable fonts, focus, accessibility or click targets to shrink a panel."
+    },
+    "R-0053-C-e89139df040dc880-1": {
+      "existing_id": false,
+      "line": 1461,
+      "requirement": "R-0053",
+      "text": "Run the real changed application and exercise every requested UI surface with representative sparse, typical, dense, empty/loading/error and long-name/translated content states as applicable, at compact and normal widths and supported DPI/theme settings. Inspect screenshots and actual layout geometry (widget/content rectangles, size hints, whitespace/gaps, content-to-panel extent, scroll and interaction steps as appropriate). Compare equivalent information and workflows to the baseline and accepted references. For dense utilities, demonstrate materially less avoidable space and fewer unnecessary interactions; quantify representative layout dimensions/gaps or task steps with actual evidence. No universal pixel-perfect threshold: justify any retained space by a concrete functional or accessibility need. Full-data access must survive narrow layouts, scrolling and progressive disclosure."
+    },
+    "R-0054-C-00cad4409d00250d-1": {
+      "existing_id": false,
+      "line": 1468,
+      "requirement": "R-0054",
+      "text": "Improve density through alignment, sensible spacing, size policies, compact native controls and inline action placement. Keep frequent or explicitly requested actions visibly actionable at their natural scope; for example, a distinct Inspect evidence action per report is not duplicate chrome, and a panel Actions menu retains all of its real commands. A disclosure may organize secondary information but must not conceal an existing useful direct action or force additional clicks. Compactness targets yield to legibility, usable targets and full action availability; do not count space saved by dropping or burying an action as a quality improvement."
+    },
+    "R-0054-C-735ed8414cd1550a-1": {
+      "existing_id": false,
+      "line": 1469,
+      "requirement": "R-0054",
+      "text": "In the delivered native build, compare the pre-change action inventory against the updated surface, exercise every retained/new action against the correct record or scope, verify all menu entries and enabled/disabled conditions, focus/keyboard/hover/pin, narrow widths and equivalent or improved access cost. Verify that original command behavior, data access, user settings and action discoverability are intact and record before/after screenshots, action mappings and runtime evidence. Fail the visual-quality and feature gates if any useful action is missing, inert, misleadingly repurposed, unnecessarily hidden or harder to reach. A smaller mockup alone cannot satisfy this check."
+    },
+    "R-0054-C-dae07f5c962e76ee-1": {
+      "existing_id": false,
+      "line": 1467,
+      "requirement": "R-0054",
+      "text": "Inventory the existing useful actions and entry points on each affected surface before changes (including per-record and global actions, menus, context actions, shortcuts, links, and hover/pinned interaction where present). Map each to its native implementation, expected behavior, visibility and interaction cost. Preserve the user's approved labels, icons and direct-access controls; do not remove, hide in a collapsed disclosure, or replace them with extra steps merely to make the interface smaller. Keep equivalent or better access to every existing action, and explicitly authorize any material behavior removal with the user before changing it."
+    },
+    "R-0055-C-10d320dfe8a54f5d-1": {
+      "existing_id": false,
+      "line": 1476,
+      "requirement": "R-0055",
+      "text": "Switch Skyrim, Fallout 4, Starfield and The Sims 4 profiles in one native application; load correct project, commands, tools, resources and capabilities; preserve prior work and settings without mixing games or restarting a running game accidentally."
+    },
+    "R-0055-C-2019e81cb1d96e28-1": {
+      "existing_id": false,
+      "line": 1478,
+      "requirement": "R-0055",
+      "text": "Demonstrate future-profile extension against explicit schema contracts and a test adapter without modifying unrelated profile logic."
+    },
+    "R-0055-C-8c2edaab1498e669-1": {
+      "existing_id": false,
+      "line": 1479,
+      "requirement": "R-0055",
+      "text": "Audit owned production components and classify each external tool/game-native bridge separately; no false pure-Rust or native-parity claims."
+    },
+    "R-0055-C-cbe780868eacb551-1": {
+      "existing_id": false,
+      "line": 1477,
+      "requirement": "R-0055",
+      "text": "Build, test and demonstrate a common CLI/SDK action through both Bethesda and Sims adapters; confirm `bw` compatibility and a universal command registry."
+    },
+    "R-0056-C-47237e5831358b33-1": {
+      "existing_id": false,
+      "line": 1487,
+      "requirement": "R-0056",
+      "text": "Pass R-0051, R-0053 and R-0054 in the combined host; full content and direct action access remain available."
+    },
+    "R-0056-C-a89f7abb4f5720cd-1": {
+      "existing_id": false,
+      "line": 1485,
+      "requirement": "R-0056",
+      "text": "Actual native screenshots and geometry at typical 1080p/1440p/4K and scaled multi-monitor conditions; compare layout density, task steps, readable controls, focus, high DPI and dark/light options."
+    },
+    "R-0056-C-ccb83a315121fcba-1": {
+      "existing_id": false,
+      "line": 1486,
+      "requirement": "R-0056",
+      "text": "From a blank project execute an authoring, live-test, inspection, rollback and release workflow with native panels; all visible controls reach real services."
+    },
+    "R-0057-C-6b957d45b6331e57-1": {
+      "existing_id": false,
+      "line": 1494,
+      "requirement": "R-0057",
+      "text": "Restart studio and restore named layouts, handle monitor removal and DPI changes, keyboard navigation, modal dialogs, window close and reset without orphan windows."
+    },
+    "R-0057-C-a36f18afd2c6b2da-1": {
+      "existing_id": false,
+      "line": 1495,
+      "requirement": "R-0057",
+      "text": "Test multiple panes, concurrent tools and repeated docking with responsive equivalent-work performance; no lost user actions or hidden content."
+    },
+    "R-0057-C-f8849f904ecaeff9-1": {
+      "existing_id": false,
+      "line": 1493,
+      "requirement": "R-0057",
+      "text": "Drag each representative panel to tab/split targets, undock to a second physical monitor, maximize, redock and restore; retain session and document state and prove with OS window identities."
+    },
+    "R-0058-C-0e3f9b9296f22e43-1": {
+      "existing_id": false,
+      "line": 1501,
+      "requirement": "R-0058",
+      "text": "Verify full CK/CKPE, xEdit, Sims 4 Studio and Blender in normal mode; demonstrate representative dock/undock/split workflows with same process/document identity, actual keyboard/mouse/menu/modal behavior and clean restore."
+    },
+    "R-0058-C-38a062ab1dbc8ca4-1": {
+      "existing_id": false,
+      "line": 1502,
+      "requirement": "R-0058",
+      "text": "Test DPI mismatch, full-screen/borderless, tool crash, capture permission refusal, multiple windows and focus transitions; fall back safely with precise diagnostic, no lost file edits or fake docked status."
+    },
+    "R-0058-C-eda959f1014b1647-1": {
+      "existing_id": false,
+      "line": 1503,
+      "requirement": "R-0058",
+      "text": "Exercise per-tool native capability matrix and full parity evidence; every tool has verified standalone support and an explicit docked/in-progress status."
+    },
+    "R-0059-C-63890d48ef0b5ebe-1": {
+      "existing_id": false,
+      "line": 1511,
+      "requirement": "R-0059",
+      "text": "Repeat per supported Bethesda game including Fallout 4 and Starfield; capture actual screenshots/video, engine events and current runtime logs, not synthetic prototype evidence."
+    },
+    "R-0059-C-b99d5a377379bee7-1": {
+      "existing_id": false,
+      "line": 1510,
+      "requirement": "R-0059",
+      "text": "Dock, undock, redock and split with a real tool during same PID/session; verify mouse coordinates, controller focus, alt-tab, fullscreen, DPI, save/load, and no game restart."
+    },
+    "R-0059-C-f043996af5c99379-1": {
+      "existing_id": false,
+      "line": 1509,
+      "requirement": "R-0059",
+      "text": "Launch an installed Skyrim SE and Sims 4 from supported launchers, establish actual PID/build and game-ready event; demonstrate ordinary gameplay, rendering, input/audio, focus and resizing in studio and standalone."
+    },
+    "R-0060-C-0449cb7c7aa1310c-1": {
+      "existing_id": false,
+      "line": 1517,
+      "requirement": "R-0060",
+      "text": "Select live object/Sim or Bethesda reference, inspect stable identity, change allowed property/transform, see real runtime response, undo, then intentionally commit to source and rebuild."
+    },
+    "R-0060-C-2e46f8d927a72464-1": {
+      "existing_id": false,
+      "line": 1518,
+      "requirement": "R-0060",
+      "text": "Show game-aware validation for unsupported transforms and invalid drop targets; maintain camera/focus and detect stale selections after scene/zone change."
+    },
+    "R-0060-C-563d09c3372155b3-1": {
+      "existing_id": false,
+      "line": 1519,
+      "requirement": "R-0060",
+      "text": "Verify save/reload and release artifact match committed authoring intent rather than transient test state."
+    },
+    "R-0061-C-59321bb2fd8d7b10-1": {
+      "existing_id": false,
+      "line": 1526,
+      "requirement": "R-0061",
+      "text": "Detect missing owned game/pack, unauthorized path, locked files, concurrent edits and version changes; no fake launch, no writes beyond approved scope."
+    },
+    "R-0061-C-62022c9236b4ee03-1": {
+      "existing_id": false,
+      "line": 1525,
+      "requirement": "R-0061",
+      "text": "Start a fresh dev profile without changing original install files, main mods, saves, tray or cloud sync; demonstrate separate profile folders and restore hashes after close/crash."
+    },
+    "R-0061-C-7960683a43a1b921-1": {
+      "existing_id": false,
+      "line": 1527,
+      "requirement": "R-0061",
+      "text": "Validate recovery, rollback and cleanup using injected failures and real test-game lifecycle; clean production launch still works independently."
+    },
+    "R-0062-C-274111b594c4478c-1": {
+      "existing_id": false,
+      "line": 1535,
+      "requirement": "R-0062",
+      "text": "Cache invalidation after game/pack/mod/schema change and corruption, interruption and profile switching are correct; compare asset counts, game state and runtime logs against normal launch."
+    },
+    "R-0062-C-97f9570d17d16e85-1": {
+      "existing_id": false,
+      "line": 1533,
+      "requirement": "R-0062",
+      "text": "Establish repeatable cold/warm/scene/asset iteration benchmarks for same Skyrim/Fallout/Starfield/Sims workloads; retain complete evidence and median/p95/variance, memory/VRAM, I/O, CPU/GPU and frame-time metrics."
+    },
+    "R-0062-C-fe19efa3a23d1d8d-1": {
+      "existing_id": false,
+      "line": 1534,
+      "requirement": "R-0062",
+      "text": "Demonstrate at least one material measured improvement to startup or reload causal path without equivalent-work regression, content loss or shifted cost; keep verified baselines as floors and continue optimizing all targeted stages."
+    },
+    "R-0063-C-7dde357747232e02-1": {
+      "existing_id": false,
+      "line": 1541,
+      "requirement": "R-0063",
+      "text": "Handshake with real game, receive live state/events, run typed read/modify/verify/undo commands, reconnect and recover without stale commands or cross-profile contamination."
+    },
+    "R-0063-C-802f6fb3ec7b8f2b-1": {
+      "existing_id": false,
+      "line": 1543,
+      "requirement": "R-0063",
+      "text": "Prove engine-safe point for each supported mutation class, maintain per-runtime capability table and versioned protocol/fixtures."
+    },
+    "R-0063-C-9af9abd7cb08f796-1": {
+      "existing_id": false,
+      "line": 1542,
+      "requirement": "R-0063",
+      "text": "Wrong token/version/game/PID, malformed payload, traversal, delayed response, duplicate command and game exit are rejected or safely reconciled; no exposed debug interface outside dev session."
+    },
+    "R-0064-C-1ce837f15dfdd42d-1": {
+      "existing_id": false,
+      "line": 1551,
+      "requirement": "R-0064",
+      "text": "Repeat representative workflows for Skyrim, Fallout 4, Starfield and Sims CAS/build-buy, with CLI equivalence and independent clean export proof."
+    },
+    "R-0064-C-7e41d8b3bd090b37-1": {
+      "existing_id": false,
+      "line": 1550,
+      "requirement": "R-0064",
+      "text": "Test new asset versus existing replacement, multi-asset batch, duplicate hash/ID, invalid type, unowned pack, wrong target and missing dependency; no partial bad writes, misleading success or corrupted save."
+    },
+    "R-0064-C-fe7b3436600b4f4c-1": {
+      "existing_id": false,
+      "line": 1549,
+      "requirement": "R-0064",
+      "text": "Drag a project asset into a live game, see the actual game-rendered asset and real runtime receipt in the same PID; edit asset, re-drop, confirm new generation/render and undo, no full relaunch."
+    },
+    "R-0065-C-56c3824a2e4b92fe-1": {
+      "existing_id": false,
+      "line": 1557,
+      "requirement": "R-0065",
+      "text": "Prove same-PID material/texture replacement, then new mesh/object asset registration, then safe logic/record update for each applicable primary game; identify exact resource generation and render/state proof."
+    },
+    "R-0065-C-7c854d4af7d6f211-1": {
+      "existing_id": false,
+      "line": 1559,
+      "requirement": "R-0065",
+      "text": "Demonstrate all fallback classes with visible precise reason and no-restart policy, preserving state; keep unresolved live capability requirements open."
+    },
+    "R-0065-C-ffd3669ed0dcdbb4-1": {
+      "existing_id": false,
+      "line": 1558,
+      "requirement": "R-0065",
+      "text": "Test occupied/in-use assets, duplicate IDs, dependent resources, scene transitions, rollback, mid-transaction exit and invalidation; no stale refs, memory leak, repeated injectors, missing resources or save corruption."
+    },
+    "R-0066-C-683056223d1a92fc-1": {
+      "existing_id": false,
+      "line": 1567,
+      "requirement": "R-0066",
+      "text": "Toggle auto-apply per profile and asset class, manually apply with CLI, ensure source/release never accidentally includes ephemeral test edits."
+    },
+    "R-0066-C-9b99f4ba4ae4310f-1": {
+      "existing_id": false,
+      "line": 1566,
+      "requirement": "R-0066",
+      "text": "Undo/redo staged and runtime changes, conflict two writers, crash/reopen with incomplete journal; no data loss or phantom success."
+    },
+    "R-0066-C-c503babe96690efe-1": {
+      "existing_id": false,
+      "line": 1565,
+      "requirement": "R-0066",
+      "text": "Change source in external editor, observe one incremental build and actual live applied generation, rapidly edit and verify latest generation wins; compare hash and runtime state."
+    },
+    "R-0067-C-3e5f77af7a73fcfe-1": {
+      "existing_id": false,
+      "line": 1575,
+      "requirement": "R-0067",
+      "text": "Repeat clean acceptance for Bethesda primary games and Sims CAS, object, tuning and script mod; user must not need Mod Workshop to play."
+    },
+    "R-0067-C-6bed817389ded1e2-1": {
+      "existing_id": false,
+      "line": 1574,
+      "requirement": "R-0067",
+      "text": "Automated artifact scan plus real game proof detects injected dev dependency, stale path, bridge imports and test files; reject release until absent. Verify package hashes and release reproducibility."
+    },
+    "R-0067-C-6f6ef6534bace53e-1": {
+      "existing_id": false,
+      "line": 1573,
+      "requirement": "R-0067",
+      "text": "Build each sample mod, remove studio and all dev bridges/helpers from a separate clean profile, install only standard artifact and explicitly declared normal dependencies, start ordinary game launcher and exercise intended features/save reload."
+    },
+    "R-0068-C-1298946a17900af0-1": {
+      "existing_id": false,
+      "line": 1582,
+      "requirement": "R-0068",
+      "text": "Fallout 4 and Starfield equivalent safe operations, documented game-specific differences and real compatibility testing; verify collision/previs/LOD or material implications where relevant."
+    },
+    "R-0068-C-b895efe03416a85a-1": {
+      "existing_id": false,
+      "line": 1583,
+      "requirement": "R-0068",
+      "text": "Test new versus existing form IDs, temporary-to-persistent conversion, missing masters, quest/script/scene changes, clean export and native game launch without dev bridge."
+    },
+    "R-0068-C-c9c486a74208d8da-1": {
+      "existing_id": false,
+      "line": 1581,
+      "requirement": "R-0068",
+      "text": "Skyrim live object/material change, scene/console events and repeatable scenario in same actual game session; compare independent DevBench/oracle and native path."
+    },
+    "R-0069-C-153b76200b3d0a53-1": {
+      "existing_id": false,
+      "line": 1590,
+      "requirement": "R-0069",
+      "text": "Build a real cell/quest/NPC plus navmesh/facegen/asset workflow in native editor; validate records independently, load game and exercise behavior; no fake CK controls."
+    },
+    "R-0069-C-3aeee65f9bc11e7f-1": {
+      "existing_id": false,
+      "line": 1591,
+      "requirement": "R-0069",
+      "text": "Launch full compatible CK and CKPE normally/docked, import/export changes and reconcile source and live state; compare operation coverage and quality before claiming full parity."
+    },
+    "R-0069-C-b55d47347dbbc202-1": {
+      "existing_id": false,
+      "line": 1589,
+      "requirement": "R-0069",
+      "text": "Generate exhaustive versioned CK/CKPE capability inventory, disposition and tests; prove each native row with CK not running/installed where appropriate, compare equivalent outputs and in-game behavior."
+    },
+    "R-0070-C-26cf21d50d4f6b94-1": {
+      "existing_id": false,
+      "line": 1598,
+      "requirement": "R-0070",
+      "text": "Track remaining game-specific actions through capability matrix and finish all original and new parity goals; document exact blockers and next executable recovery steps."
+    },
+    "R-0070-C-a04188d90ea7b20e-1": {
+      "existing_id": false,
+      "line": 1597,
+      "requirement": "R-0070",
+      "text": "Each primary Bethesda slice has actual artifacts, game PID/build, real scene/asset proof, source/checkpoint and clean release evidence; no prototype substitution."
+    },
+    "R-0071-C-509312bef64262e3-1": {
+      "existing_id": false,
+      "line": 1606,
+      "requirement": "R-0071",
+      "text": "Demonstrate complete query/merge/unmerge/batch fix pipeline, provenance and recovery across patch versions, performance and no content loss."
+    },
+    "R-0071-C-9b99a661171393cc-1": {
+      "existing_id": false,
+      "line": 1605,
+      "requirement": "R-0071",
+      "text": "Generate valid standalone `.package`, open independently, launch actual Sims 4 clean profile and verify resource resolution; reject unowned pack and conflicting IDs."
+    },
+    "R-0071-C-c43f8504860d3566-1": {
+      "existing_id": false,
+      "line": 1604,
+      "requirement": "R-0071",
+      "text": "Round-trip synthetic plus authorized real package fixtures, including compressed/unknown resources, duplicates, malformed indexes, large packages, exact TGI and data preservation; compare independent S4S/S4TK/s4pe or current alternatives."
+    },
+    "R-0072-C-501642d206cfc9e6-1": {
+      "existing_id": false,
+      "line": 1613,
+      "requirement": "R-0072",
+      "text": "Drag newly built CC into running CAS/test Sim; prove actual resource/catalog refresh or accurately report unresolved native registration; verify repeated edits, undo, saved/reopened household and clean release."
+    },
+    "R-0072-C-744049dfe7ca4a68-1": {
+      "existing_id": false,
+      "line": 1614,
+      "requirement": "R-0072",
+      "text": "Test occult/age/frame compatibility, missing textures, clipping, morph/weight regression and pack dependencies; run automated batch fix only with previewable diff and rollback."
+    },
+    "R-0072-C-a3fcb4d49adf273a-1": {
+      "existing_id": false,
+      "line": 1612,
+      "requirement": "R-0072",
+      "text": "Author clothing or accessory from a permitted original mesh, generate correct LODs, weights, textures, swatches and CAS metadata; check with independent editor and actual CAS on varied body/age/frame contexts."
+    },
+    "R-0073-C-8f8cfb76c2385197-1": {
+      "existing_id": false,
+      "line": 1620,
+      "requirement": "R-0073",
+      "text": "Create a functional custom chair/lamp or object with valid mesh, textures, footprint, routing, slots and interactions, independently inspect package, place and use in actual game."
+    },
+    "R-0073-C-9a9535a4d51e891a-1": {
+      "existing_id": false,
+      "line": 1622,
+      "requirement": "R-0073",
+      "text": "Build lot/room/tray export with accurate content dependencies, no hidden dev-only data, missing/locked pack errors, save isolation and rollback."
+    },
+    "R-0073-C-dec6a77d8eb036d2-1": {
+      "existing_id": false,
+      "line": 1621,
+      "requirement": "R-0073",
+      "text": "Prove same-process new object registration/catalog refresh or keep unresolved target open; exercise direct drop, transform, undo, lot reload, state persistence and clean ordinary launch."
+    },
+    "R-0074-C-58278128419f31ff-1": {
+      "existing_id": false,
+      "line": 1630,
+      "requirement": "R-0074",
+      "text": "Demonstrate safe selective tuning refresh in running game and undo; distinguish tuning manager reload from XML file replacement; clean release test with only ordinary dependencies."
+    },
+    "R-0074-C-980dcc9bc7630553-1": {
+      "existing_id": false,
+      "line": 1629,
+      "requirement": "R-0074",
+      "text": "Patch update diff identifies changed tuning schemas/resource keys and migrations with reversible changes; verify conflicts, missing packs and localization errors with test fixtures."
+    },
+    "R-0074-C-d4a283742e6134ad-1": {
+      "existing_id": false,
+      "line": 1628,
+      "requirement": "R-0074",
+      "text": "Author a trait/buff and social interaction/career or event with typed schema/graph, validate XML/SimData/STBL/ref keys independently and exercise actual gameplay."
+    },
+    "R-0075-C-17db956f5d4459fd-1": {
+      "existing_id": false,
+      "line": 1637,
+      "requirement": "R-0075",
+      "text": "Demonstrate repeated same-session selective reload with old callbacks/hooks cleaned up, verify errors and rollback, no duplicated handlers or state leakage; unsupported active stack/class changes accurately classified."
+    },
+    "R-0075-C-8d4eb76992890645-1": {
+      "existing_id": false,
+      "line": 1636,
+      "requirement": "R-0075",
+      "text": "Build and package a scripted gameplay mod with exact Python compatibility, independent inspection and in-game event/action behavior; no Workshop runtime dependency."
+    },
+    "R-0075-C-f28b5a0daac2f7a0-1": {
+      "existing_id": false,
+      "line": 1638,
+      "requirement": "R-0075",
+      "text": "Author and validate animation/pose or rig/audio/localization workflow in actual game; compare independent tools and complete parity matrix for supported resource types."
+    },
+    "R-0076-C-b7dc6a42839bb210-1": {
+      "existing_id": false,
+      "line": 1645,
+      "requirement": "R-0076",
+      "text": "Prove brand-new CC CASP and required mesh/texture resources added during same running process, actual catalog/Sim equip and new visual; then modify and rollback without full restart; test multiple types and revisions."
+    },
+    "R-0076-C-bba18ad6a88b16b2-1": {
+      "existing_id": false,
+      "line": 1647,
+      "requirement": "R-0076",
+      "text": "Test invalid resource/dependency, cache generation, patch change, stale instance, active Sim/lot, save/load, repeated apply/undo, crash and cleanup. Do not check off unsupported classes; fallback is not final live parity."
+    },
+    "R-0076-C-c9888f21d1a3a7c3-1": {
+      "existing_id": false,
+      "line": 1644,
+      "requirement": "R-0076",
+      "text": "Prove live Python module reload and selected tuning change in real Sims session, including zone lifecycle, handler cleanup and repeated refresh."
+    },
+    "R-0076-C-f134e6c6da29b362-1": {
+      "existing_id": false,
+      "line": 1646,
+      "requirement": "R-0076",
+      "text": "Prove new Build/Buy object package and resource registration same PID, place/interact, swap mesh/material and rollback; track exact process/build, TGI/resource generation, game response and screenshots."
+    },
+    "R-0077-C-24c9a8856812db11-1": {
+      "existing_id": false,
+      "line": 1653,
+      "requirement": "R-0077",
+      "text": "Run real CAS/object/tuning/script test scenarios, collect game events/logs/screenshots, validate actual state and restore original test snapshots; repeat in clean exported mod profile."
+    },
+    "R-0077-C-8102023af4e28c1f-1": {
+      "existing_id": false,
+      "line": 1654,
+      "requirement": "R-0077",
+      "text": "Inject malformed tuning, missing texture, duplicate ID, broken script, route and save-state faults; surface precise diagnostics, remediation, rollback and regression cases."
+    },
+    "R-0077-C-afd1fba823f5111c-1": {
+      "existing_id": false,
+      "line": 1655,
+      "requirement": "R-0077",
+      "text": "Verify current installed game build, representative prior fixtures, patch migration, owned-pack combinations, repeated game sessions and no bridge in ordinary play."
+    },
+    "R-0078-C-273e8f1f78d1baf7-1": {
+      "existing_id": false,
+      "line": 1661,
+      "requirement": "R-0078",
+      "text": "Create conflict/pack/manifest diagnostics from actual resources, apply previewable reversible fix and validate independent package plus game test; no destructive blind cleanup."
+    },
+    "R-0078-C-9347f780fa92c4a1-1": {
+      "existing_id": false,
+      "line": 1663,
+      "requirement": "R-0078",
+      "text": "Demonstrate normal/docked external Sims tools, native alternatives and release status/versioning, original files preserved."
+    },
+    "R-0078-C-ce6142a27f00cb85-1": {
+      "existing_id": false,
+      "line": 1662,
+      "requirement": "R-0078",
+      "text": "Publish-ready clean local ZIP with correct `.package`/`.ts4script` or tray content and manifest, verify no development dependencies or unowned content; standard install instructions and clean launch."
+    },
+    "R-0079-C-07c0802d28f32c20-1": {
+      "existing_id": false,
+      "line": 1669,
+      "requirement": "R-0079",
+      "text": "Reconcile source and tool inventory with verified links/releases, explicit unresolved leads, every operation and parity row; compare candidates and native migration proof."
+    },
+    "R-0079-C-312b9e45a0ed5b07-1": {
+      "existing_id": false,
+      "line": 1671,
+      "requirement": "R-0079",
+      "text": "Continue until all Sims capability groups have real implementation and independent validation; source gaps stay open with exact recovery action."
+    },
+    "R-0079-C-8d9e0aacda1a4010-1": {
+      "existing_id": false,
+      "line": 1670,
+      "requirement": "R-0079",
+      "text": "Build searchable full Academy and turn at least three representative recent tutorials into tested native recipes (CAS, object, gameplay), retain direct source and actual applicable runtime evidence."
+    },
+    "R-0080-C-2851f62f731c2e89-1": {
+      "existing_id": false,
+      "line": 1677,
+      "requirement": "R-0080",
+      "text": "Execute shared and game-specific workflows entirely via CLI/SDK and through native GUI; compare exact plans, resulting files, game receipts and undo semantics."
+    },
+    "R-0080-C-4862e622aca7a832-1": {
+      "existing_id": false,
+      "line": 1679,
+      "requirement": "R-0080",
+      "text": "Create and run native Bethesda and Sims tutorial-derived recipes including clean release and repeatable tests; no fake automation or UI-only feature."
+    },
+    "R-0080-C-d433a8400cba5a69-1": {
+      "existing_id": false,
+      "line": 1678,
+      "requirement": "R-0080",
+      "text": "Test incompatible game/backend, invalid input, failed launch, reconnect, cancellation, partial success and restart policy; agent reports truthful structured status with source/artifact identity."
+    },
+    "R-0081-C-3ad3f440ad498c45-1": {
+      "existing_id": false,
+      "line": 1686,
+      "requirement": "R-0081",
+      "text": "Deliver playable native runtime slices and clean mod artifacts for both game families early; continue all scope, preserve existing Bethesda work and independent progress across blockers."
+    },
+    "R-0081-C-40d319bc876374fb-1": {
+      "existing_id": false,
+      "line": 1685,
+      "requirement": "R-0081",
+      "text": "Dependency-aware plan maps all 82 R-IDs and all checklist/prose acceptance to actual paths, proof, milestones and versioned status; migrate prior verified ledger by unchanged IDs and evidence validity."
+    },
+    "R-0081-C-658c1364f75e0cea-1": {
+      "existing_id": false,
+      "line": 1687,
+      "requirement": "R-0081",
+      "text": "Verify no native performance regression, no lost old functionality/research, no unresolved required parity/checklist item silently removed, and all artifact provenance/checkpoints valid."
+    },
+    "R-0082-C-0c190414a300820f-1": {
+      "existing_id": false,
+      "line": 1695,
+      "requirement": "R-0082",
+      "text": "Pass actual full native runtime, parity, preservation, equivalent-work performance, failure/recovery, artifact integrity and delivery gates; unmet cases remain open, no substitution with HTML mockup or source research."
+    },
+    "R-0082-C-2a1b309d8ff3e612-1": {
+      "existing_id": false,
+      "line": 1693,
+      "requirement": "R-0082",
+      "text": "Reconcile all previous and new requirements and every acceptance check; actual game builds, window/process identity, before/after capture, engine logs, release hashes and benchmarks linked to final artifact."
+    },
+    "R-0082-C-e469427ede0caf81-1": {
+      "existing_id": false,
+      "line": 1694,
+      "requirement": "R-0082",
+      "text": "Clean ordinary-game acceptance across representative mods for every primary profile demonstrates end users never require Mod Workshop or dev tools."
+    },
+    "R-0083-C-0c570142a2f85589-1": {
+      "existing_id": false,
+      "line": 1702,
+      "requirement": "R-0083",
+      "text": "Reconcile every useful legacy capability and regression fixture against native Rust owners and evidence; keep no duplicate active product or separate game-specific copy of shared services."
+    },
+    "R-0083-C-1672c0522408fa2f-1": {
+      "existing_id": false,
+      "line": 1703,
+      "requirement": "R-0083",
+      "text": "Verify the actual canonical repo commit and complete checkpoint backup; prove equivalent functionality before retirement. Preserve older sources; do not promote source recovery as migrated parity."
+    },
+    "R-0083-C-d5b05e6f54dde376-1": {
+      "existing_id": false,
+      "line": 1701,
+      "requirement": "R-0083",
+      "text": "Pin both source lineages and recover the complete Sims4Foundry bundle by SHA-256, exact commit and tracked-file count; retain actual source/tests with provenance and execute original baseline tests."
+    },
+    "R-0084-C-357ec7ba9ed46169-1": {
+      "existing_id": false,
+      "line": 1711,
+      "requirement": "R-0084",
+      "text": "Verify changes to one target or working version cannot alter any original or other target; backup/restore, relocation, history and reference-aware cleanup preserve every retained master and derivative."
+    },
+    "R-0084-C-46a181867ddd8d3e-1": {
+      "existing_id": false,
+      "line": 1710,
+      "requirement": "R-0084",
+      "text": "Regenerate derivatives from the immutable master with deterministic pinned recipes; show source, intermediate and final hashes, actual format validation, compatible target versions and quality measurements."
+    },
+    "R-0084-C-9f7d37fb61ec0e37-1": {
+      "existing_id": false,
+      "line": 1709,
+      "requirement": "R-0084",
+      "text": "Import an actual original, deduplicate its bytes but preserve distinct source/rights records, create different game-specific derivative records, verify lineage and restore byte-identical original. Test concurrent import, cancellation, crash recovery, corrupt bytes, malicious paths, and duplicate IDs."
+    },
+    "R-0085-C-690fc9aecf307e35-1": {
+      "existing_id": false,
+      "line": 1719,
+      "requirement": "R-0085",
+      "text": "Verify incremental rebuild, content hash invalidation, cancellation, parallel distinct targets and output conflict isolation; use equivalent workload benchmarks."
+    },
+    "R-0085-C-b9b6d1e299cd52f3-1": {
+      "existing_id": false,
+      "line": 1718,
+      "requirement": "R-0085",
+      "text": "Prove asset class-specific fidelity and runtime compatibility using independent format oracles and actual games; no cumulative degradation or silent metadata loss, no automatic downscaling of master."
+    },
+    "R-0085-C-f5d21aedf6dc63a8-1": {
+      "existing_id": false,
+      "line": 1717,
+      "requirement": "R-0085",
+      "text": "Convert one permitted synthetic/owned master to validated Skyrim/Sims4/standalone derivatives; compare full-quality original, target constraints, quality and output; preserve exact original digest and show reversible rebuild."
+    },
+    "R-0086-C-7555dfabac47f090-1": {
+      "existing_id": false,
+      "line": 1725,
+      "requirement": "R-0086",
+      "text": "Native runtime: browse/search entire representative large vault, switch profiles, compare real asset variants/quality deltas, play preview, drag into a real game or native scene, restore original and inspect lineage; verify no unrelated asset or source changed."
+    },
+    "R-0086-C-c4d94ab624b8f19a-1": {
+      "existing_id": false,
+      "line": 1726,
+      "requirement": "R-0086",
+      "text": "Real UI screenshot/keyboard/focus/multi-monitor/geometry and performance review with complete data, useful actions and responsive direct navigation. Prove preview is never used as source for export."
+    },
+    "R-0087-C-3f5d436b3dbc2835-1": {
+      "existing_id": false,
+      "line": 1733,
+      "requirement": "R-0087",
+      "text": "Prove shared asset/scene/workflow components are reused by mod and standalone lanes, with target adapters not duplicate engines; test target conversion, licensing boundaries, reproducible exports and native runtime performance."
+    },
+    "R-0087-C-8a3c3f65a87a3b31-1": {
+      "existing_id": false,
+      "line": 1732,
+      "requirement": "R-0087",
+      "text": "Create a complete small playable original game from a fresh template with asset library content, edit scene/prefab, build, live play, save/load, package and launch outside Workshop on a clean machine with no Workshop dependency."
+    },
+    "R-0087-C-f554120e3c87de0a-1": {
+      "existing_id": false,
+      "line": 1734,
+      "requirement": "R-0087",
+      "text": "Maintain full original game development scope as tested feature groups, not an unchecked demo or fake claim of Unreal parity."
+    },
+    "R-0088-C-23d7868ccabe46d5-1": {
+      "existing_id": false,
+      "line": 1740,
+      "requirement": "R-0088",
+      "text": "Publish and verify live Wiki with accessible sidebar, home, linked topic pages, coherent branding, actual evidence and no missing or misleading links; preserve pre-existing wiki content and history."
+    },
+    "R-0088-C-325babc581008972-1": {
+      "existing_id": false,
+      "line": 1741,
+      "requirement": "R-0088",
+      "text": "Source docs and live wiki reconcile against actual canonical commit; validate navigation, accurate current feature status, migration and asset workflows, and future updates without duplicate manuals."
+    },
+    "R-0089-C-302e7a7884fa1942-1": {
+      "existing_id": false,
+      "line": 1748,
+      "requirement": "R-0089",
+      "text": "Run real native/game/standalone, performance, fidelity, rollback, release and documentation gates; publish the complete source and recoverable checkpoint, and verify no required functionality or original asset quality was lost."
+    },
+    "R-0089-C-8b401f71c73794c4-1": {
+      "existing_id": false,
+      "line": 1747,
+      "requirement": "R-0089",
+      "text": "Map all 89 requirements to native implementation and evidence, preserve earlier scope, test relevant legacy baseline and independently verify the native implementation."
+    }
+  },
+  "master_sha256": "409a32920a7e9e2030e991936a9fb4510c40a88418e39fbc8ca630b19bca4f30",
+  "requirements": {
+    "R-0001": {
+      "checks": [
+        "R-0001-C-4d62bd969b559419-1"
+      ],
+      "line": 70,
+      "title": "1. Mission"
+    },
+    "R-0002": {
+      "checks": [
+        "R-0002-C-b989026dbaf45bcf-1",
+        "R-0002-C-c27f7c98f9c29cf9-1"
+      ],
+      "line": 89,
+      "title": "2. Mandatory execution contract"
+    },
+    "R-0003": {
+      "checks": [
+        "R-0003-C-f076f880399e7269-1"
+      ],
+      "line": 131,
+      "title": "3. Supported games"
+    },
+    "R-0004": {
+      "checks": [
+        "R-0004-C-c2940f7cfee4f929-1",
+        "R-0004-C-6e39023a740e9c48-1"
+      ],
+      "line": 172,
+      "title": "4. Engineering pillars"
+    },
+    "R-0005": {
+      "checks": [
+        "R-0005-C-7c86935dd7b6c234-1",
+        "R-0005-C-d068bb92a278ac94-1"
+      ],
+      "line": 202,
+      "title": "5. Unified CLI and agent SDK"
+    },
+    "R-0006": {
+      "checks": [
+        "R-0006-C-5399b9f7721b70cc-1",
+        "R-0006-C-682a38298a27d3bd-1"
+      ],
+      "line": 286,
+      "title": "6. Core plugin development engine — xEdit parity"
+    },
+    "R-0007": {
+      "checks": [
+        "R-0007-C-10ef7ce38ec00bf5-1",
+        "R-0007-C-aaeaf233385214cf-1"
+      ],
+      "line": 343,
+      "title": "7. Creation Kit integration and eventual parity"
+    },
+    "R-0008": {
+      "checks": [
+        "R-0008-C-ddf8f50878629948-1"
+      ],
+      "line": 394,
+      "title": "8. Modding tool research and integration registry"
+    },
+    "R-0009": {
+      "checks": [
+        "R-0009-C-6ebaa76b339c43ad-1"
+      ],
+      "line": 405,
+      "title": "8.1 Native Rust foundations"
+    },
+    "R-0010": {
+      "checks": [
+        "R-0010-C-cbf7d2c4943284a8-1"
+      ],
+      "line": 430,
+      "title": "8.2 Plugin editing, automation and load orders"
+    },
+    "R-0011": {
+      "checks": [
+        "R-0011-C-8d76330ce61e7548-1"
+      ],
+      "line": 453,
+      "title": "8.3 Models, armor, meshes and collision"
+    },
+    "R-0012": {
+      "checks": [
+        "R-0012-C-8a30353089c1bdce-1"
+      ],
+      "line": 505,
+      "title": "8.4 Textures, materials and asset optimization"
+    },
+    "R-0013": {
+      "checks": [
+        "R-0013-C-1196c018d2c7da73-1"
+      ],
+      "line": 545,
+      "title": "8.5 Archives and packaging"
+    },
+    "R-0014": {
+      "checks": [
+        "R-0014-C-0399eefdb3e15862-1"
+      ],
+      "line": 569,
+      "title": "8.6 Papyrus and scripting"
+    },
+    "R-0015": {
+      "checks": [
+        "R-0015-C-7fa89a29a541cd70-1"
+      ],
+      "line": 612,
+      "title": "8.7 Native script extender development"
+    },
+    "R-0016": {
+      "checks": [
+        "R-0016-C-b297ae80eb804656-1"
+      ],
+      "line": 637,
+      "title": "8.8 Animations and behavior systems"
+    },
+    "R-0017": {
+      "checks": [
+        "R-0017-C-2caf2120de7ea36a-1"
+      ],
+      "line": 662,
+      "title": "8.9 World building, landscape, lighting and LOD"
+    },
+    "R-0018": {
+      "checks": [
+        "R-0018-C-70d29e8b9cd9be46-1"
+      ],
+      "line": 687,
+      "title": "8.10 Localization, dialogue and audio"
+    },
+    "R-0019": {
+      "checks": [
+        "R-0019-C-ed0699f35b87c7c0-1"
+      ],
+      "line": 707,
+      "title": "8.11 Debugging, validation and maintenance"
+    },
+    "R-0020": {
+      "checks": [
+        "R-0020-C-05793906c0293192-1"
+      ],
+      "line": 728,
+      "title": "9. Universal Mod Creation Wizard"
+    },
+    "R-0021": {
+      "checks": [
+        "R-0021-C-76ebc28b9b6f1b99-1"
+      ],
+      "line": 781,
+      "title": "10. Bethesda Workshop Academy"
+    },
+    "R-0022": {
+      "checks": [
+        "R-0022-C-1a5d1c86a0a51ef0-1"
+      ],
+      "line": 813,
+      "title": "10.1 Priority recent tutorials and channels"
+    },
+    "R-0023": {
+      "checks": [
+        "R-0023-C-958045705f9069e1-1"
+      ],
+      "line": 886,
+      "title": "10.2 Established creators and additional research targets"
+    },
+    "R-0024": {
+      "checks": [
+        "R-0024-C-2d4155cf9176194b-1"
+      ],
+      "line": 913,
+      "title": "10.3 Documentation libraries"
+    },
+    "R-0025": {
+      "checks": [
+        "R-0025-C-7b60cbb2ccd7e5db-1"
+      ],
+      "line": 933,
+      "title": "10.4 Continuous knowledge discovery"
+    },
+    "R-0026": {
+      "checks": [
+        "R-0026-C-81fb7e8a26a31417-1"
+      ],
+      "line": 960,
+      "title": "11. Best mod development practices"
+    },
+    "R-0027": {
+      "checks": [
+        "R-0027-C-7ffb0b2ef5777199-1"
+      ],
+      "line": 995,
+      "title": "12. Integrated development environment"
+    },
+    "R-0028": {
+      "checks": [
+        "R-0028-C-3f01a9e385701504-1"
+      ],
+      "line": 1028,
+      "title": "13. Integration with existing projects"
+    },
+    "R-0029": {
+      "checks": [
+        "R-0029-C-5e6724852ae9920a-1"
+      ],
+      "line": 1048,
+      "title": "14. Suggested repository architecture"
+    },
+    "R-0030": {
+      "checks": [
+        "R-0030-C-5acb33e124f54238-1"
+      ],
+      "line": 1114,
+      "title": "15. Real-game testing and acceptance"
+    },
+    "R-0031": {
+      "checks": [
+        "R-0031-C-884b4f7968b1f4ff-1"
+      ],
+      "line": 1167,
+      "title": "16. Performance and reliability"
+    },
+    "R-0032": {
+      "checks": [
+        "R-0032-C-fff36ac6f7202912-1"
+      ],
+      "line": 1200,
+      "title": "17. Milestones"
+    },
+    "R-0033": {
+      "checks": [
+        "R-0033-C-b062ee630a94ebdb-1"
+      ],
+      "line": 1209,
+      "title": "M0 — Research and architecture"
+    },
+    "R-0034": {
+      "checks": [
+        "R-0034-C-160e195fba0262d4-1"
+      ],
+      "line": 1222,
+      "title": "M1 — Functional unified workshop"
+    },
+    "R-0035": {
+      "checks": [
+        "R-0035-C-0572cab8fadf4ecb-1"
+      ],
+      "line": 1237,
+      "title": "M2 — Native data engine"
+    },
+    "R-0036": {
+      "checks": [
+        "R-0036-C-a92bf71662800d8f-1"
+      ],
+      "line": 1250,
+      "title": "M3 — Mod creation automation"
+    },
+    "R-0037": {
+      "checks": [
+        "R-0037-C-a4b60412c475d9cc-1"
+      ],
+      "line": 1263,
+      "title": "M4 — Native asset development"
+    },
+    "R-0038": {
+      "checks": [
+        "R-0038-C-1db606b4af9b4cff-1"
+      ],
+      "line": 1275,
+      "title": "M5 — Visual development studio"
+    },
+    "R-0039": {
+      "checks": [
+        "R-0039-C-c52f8a4308d2036c-1"
+      ],
+      "line": 1288,
+      "title": "M6 — Advanced parity"
+    },
+    "R-0040": {
+      "checks": [
+        "R-0040-C-f69939d4fb066b9a-1"
+      ],
+      "line": 1302,
+      "title": "M7 — Full ecosystem maturity"
+    },
+    "R-0041": {
+      "checks": [
+        "R-0041-C-807807a2146b04af-1"
+      ],
+      "line": 1318,
+      "title": "18. Release and closeout requirements"
+    },
+    "R-0042": {
+      "checks": [
+        "R-0042-C-6e3be48a43f51b14-1"
+      ],
+      "line": 1344,
+      "title": "19. Final vision"
+    },
+    "R-0043": {
+      "checks": [
+        "R-0043-C-7a57ab5518b2d3a8-1",
+        "R-0043-C-1139d3be567d375e-1",
+        "R-0043-C-dafc7be003b24da7-1"
+      ],
+      "line": 1365,
+      "title": "Canonical Rust architecture and typed operation contract"
+    },
+    "R-0044": {
+      "checks": [
+        "R-0044-C-78b9056a28a5b4b6-1",
+        "R-0044-C-4ba51a551f698b19-1",
+        "R-0044-C-2feb1da28a1194ff-1",
+        "R-0044-C-422b130c88a51b00-1"
+      ],
+      "line": 1374,
+      "title": "Transactional workspace, output isolation and tool adapter safety"
+    },
+    "R-0045": {
+      "checks": [
+        "R-0045-C-f3932827d45b5dd9-1",
+        "R-0045-C-bf3751faa8b73967-1",
+        "R-0045-C-67b78d79724e0c9c-1"
+      ],
+      "line": 1384,
+      "title": "Record schema, format intelligence and deterministic editing"
+    },
+    "R-0046": {
+      "checks": [
+        "R-0046-C-db975bf4201383c1-1",
+        "R-0046-C-d286d8defb2f58f9-1",
+        "R-0046-C-9b89c87a35cc1341-1"
+      ],
+      "line": 1393,
+      "title": "Game-specific capability and runtime test matrix"
+    },
+    "R-0047": {
+      "checks": [
+        "R-0047-C-a1857dfad0347f1e-1",
+        "R-0047-C-71f35bb82a12785c-1",
+        "R-0047-C-62261719c7171c7b-1"
+      ],
+      "line": 1402,
+      "title": "Runtime-native mod SDK and data-driven authoring alternatives"
+    },
+    "R-0048": {
+      "checks": [
+        "R-0048-C-538b94ed703e2b69-1",
+        "R-0048-C-ab5f64390244894d-1",
+        "R-0048-C-23bc796ebbc8a0de-1"
+      ],
+      "line": 1411,
+      "title": "Asset pipeline: author, preview, optimize, convert, validate"
+    },
+    "R-0049": {
+      "checks": [
+        "R-0049-C-14822108c31de967-1",
+        "R-0049-C-4ee9ec29238b6485-1",
+        "R-0049-C-70a1fe45ae8e2a3e-1"
+      ],
+      "line": 1420,
+      "title": "Research registry, Academy and research-to-code loop"
+    },
+    "R-0050": {
+      "checks": [
+        "R-0050-C-5b582c3a703e1e6a-1",
+        "R-0050-C-6f58bddfbe05aa8d-1",
+        "R-0050-C-726dc86e23331611-1"
+      ],
+      "line": 1429,
+      "title": "Workflow graph, agent tool safety and release pipeline"
+    },
+    "R-0051": {
+      "checks": [
+        "R-0051-C-50f0747d8990574f-1",
+        "R-0051-C-62f17397eeeac507-1",
+        "R-0051-C-b060d4af7a236a1d-1"
+      ],
+      "line": 1438,
+      "title": "Native workbench and illustrative interaction reference"
+    },
+    "R-0052": {
+      "checks": [
+        "R-0052-C-f4749e706edfadc5-1",
+        "R-0052-C-988e260f3ddadc27-1",
+        "R-0052-C-9adb343850136b01-1"
+      ],
+      "line": 1447,
+      "title": "First vertical slice and complete execution convergence"
+    },
+    "R-0053": {
+      "checks": [
+        "R-0053-C-2d50f722957c9257-1",
+        "R-0053-C-10e5099364d28880-1",
+        "R-0053-C-6484eddd677a8d49-1",
+        "R-0053-C-e89139df040dc880-1",
+        "R-0053-C-3b748c11ff51540a-1"
+      ],
+      "line": 1454,
+      "title": "Native UI quality, information density and ergonomic acceptance"
+    },
+    "R-0054": {
+      "checks": [
+        "R-0054-C-dae07f5c962e76ee-1",
+        "R-0054-C-00cad4409d00250d-1",
+        "R-0054-C-735ed8414cd1550a-1"
+      ],
+      "line": 1463,
+      "title": "Preserve useful actions and direct access during UI refinement"
+    },
+    "R-0055": {
+      "checks": [
+        "R-0055-C-10d320dfe8a54f5d-1",
+        "R-0055-C-cbe780868eacb551-1",
+        "R-0055-C-2019e81cb1d96e28-1",
+        "R-0055-C-8c2edaab1498e669-1"
+      ],
+      "line": 1470,
+      "title": "Universal Mod Workshop host and game profiles"
+    },
+    "R-0056": {
+      "checks": [
+        "R-0056-C-a89f7abb4f5720cd-1",
+        "R-0056-C-ccb83a315121fcba-1",
+        "R-0056-C-47237e5831358b33-1"
+      ],
+      "line": 1481,
+      "title": "Studio-grade authoring workspace and UX"
+    },
+    "R-0057": {
+      "checks": [
+        "R-0057-C-f8849f904ecaeff9-1",
+        "R-0057-C-6b957d45b6331e57-1",
+        "R-0057-C-a36f18afd2c6b2da-1"
+      ],
+      "line": 1489,
+      "title": "Universal dock manager and native detached windows"
+    },
+    "R-0058": {
+      "checks": [
+        "R-0058-C-0e3f9b9296f22e43-1",
+        "R-0058-C-38a062ab1dbc8ca4-1",
+        "R-0058-C-eda959f1014b1647-1"
+      ],
+      "line": 1497,
+      "title": "External tools: complete windowed applications and docked operation"
+    },
+    "R-0059": {
+      "checks": [
+        "R-0059-C-f043996af5c99379-1",
+        "R-0059-C-b99d5a377379bee7-1",
+        "R-0059-C-63890d48ef0b5ebe-1"
+      ],
+      "line": 1505,
+      "title": "Actual full running game viewport and play/edit/test modes"
+    },
+    "R-0060": {
+      "checks": [
+        "R-0060-C-0449cb7c7aa1310c-1",
+        "R-0060-C-2e46f8d927a72464-1",
+        "R-0060-C-563d09c3372155b3-1"
+      ],
+      "line": 1513,
+      "title": "Multi-view editing, scene selection and inspectable runtime state"
+    },
+    "R-0061": {
+      "checks": [
+        "R-0061-C-62022c9236b4ee03-1",
+        "R-0061-C-59321bb2fd8d7b10-1",
+        "R-0061-C-7960683a43a1b921-1"
+      ],
+      "line": 1521,
+      "title": "Owned-game installation discovery, dev sandbox and restore"
+    },
+    "R-0062": {
+      "checks": [
+        "R-0062-C-97f9570d17d16e85-1",
+        "R-0062-C-fe19efa3a23d1d8d-1",
+        "R-0062-C-274111b594c4478c-1"
+      ],
+      "line": 1529,
+      "title": "Accelerated startup and continuous warm development session"
+    },
+    "R-0063": {
+      "checks": [
+        "R-0063-C-7dde357747232e02-1",
+        "R-0063-C-9af9abd7cb08f796-1",
+        "R-0063-C-802f6fb3ec7b8f2b-1"
+      ],
+      "line": 1537,
+      "title": "Runtime bridge, typed transport and capability discovery"
+    },
+    "R-0064": {
+      "checks": [
+        "R-0064-C-fe7b3436600b4f4c-1",
+        "R-0064-C-7e41d8b3bd090b37-1",
+        "R-0064-C-1ce837f15dfdd42d-1"
+      ],
+      "line": 1545,
+      "title": "Live drag-and-drop asset authoring pipeline"
+    },
+    "R-0065": {
+      "checks": [
+        "R-0065-C-56c3824a2e4b92fe-1",
+        "R-0065-C-ffd3669ed0dcdbb4-1",
+        "R-0065-C-7c854d4af7d6f211-1"
+      ],
+      "line": 1553,
+      "title": "Reload capability lattice, safe resource registration and fallbacks"
+    },
+    "R-0066": {
+      "checks": [
+        "R-0066-C-c503babe96690efe-1",
+        "R-0066-C-9b99f4ba4ae4310f-1",
+        "R-0066-C-683056223d1a92fc-1"
+      ],
+      "line": 1561,
+      "title": "Editor-to-game synchronization, timeline, transactions and undo"
+    },
+    "R-0067": {
+      "checks": [
+        "R-0067-C-6f6ef6534bace53e-1",
+        "R-0067-C-6bed817389ded1e2-1",
+        "R-0067-C-3e5f77af7a73fcfe-1"
+      ],
+      "line": 1569,
+      "title": "Finished mods must never require Mod Workshop"
+    },
+    "R-0068": {
+      "checks": [
+        "R-0068-C-c9c486a74208d8da-1",
+        "R-0068-C-1298946a17900af0-1",
+        "R-0068-C-b895efe03416a85a-1"
+      ],
+      "line": 1577,
+      "title": "Bethesda live runtime engine and xEdit integration"
+    },
+    "R-0069": {
+      "checks": [
+        "R-0069-C-b55d47347dbbc202-1",
+        "R-0069-C-153b76200b3d0a53-1",
+        "R-0069-C-3aeee65f9bc11e7f-1"
+      ],
+      "line": 1585,
+      "title": "Complete native Creation Kit and CKPE parity without launching CK"
+    },
+    "R-0070": {
+      "checks": [
+        "R-0070-C-a04188d90ea7b20e-1",
+        "R-0070-C-26cf21d50d4f6b94-1"
+      ],
+      "line": 1593,
+      "title": "Bethesda runtime-focused vertical slices and fallback design"
+    },
+    "R-0071": {
+      "checks": [
+        "R-0071-C-c43f8504860d3566-1",
+        "R-0071-C-9b99a661171393cc-1",
+        "R-0071-C-509312bef64262e3-1"
+      ],
+      "line": 1600,
+      "title": "Sims 4 Workshop: project model, packs and native DBPF engine"
+    },
+    "R-0072": {
+      "checks": [
+        "R-0072-C-a3fcb4d49adf273a-1",
+        "R-0072-C-501642d206cfc9e6-1",
+        "R-0072-C-744049dfe7ca4a68-1"
+      ],
+      "line": 1608,
+      "title": "Sims 4 CAS and character creation studio"
+    },
+    "R-0073": {
+      "checks": [
+        "R-0073-C-8f8cfb76c2385197-1",
+        "R-0073-C-dec6a77d8eb036d2-1",
+        "R-0073-C-9a9535a4d51e891a-1"
+      ],
+      "line": 1616,
+      "title": "Sims 4 Build/Buy, lot, objects, worlds and placement"
+    },
+    "R-0074": {
+      "checks": [
+        "R-0074-C-d4a283742e6134ad-1",
+        "R-0074-C-980dcc9bc7630553-1",
+        "R-0074-C-58278128419f31ff-1"
+      ],
+      "line": 1624,
+      "title": "Sims 4 visual gameplay authoring and tuning engine"
+    },
+    "R-0075": {
+      "checks": [
+        "R-0075-C-8d4eb76992890645-1",
+        "R-0075-C-17db956f5d4459fd-1",
+        "R-0075-C-f28b5a0daac2f7a0-1"
+      ],
+      "line": 1632,
+      "title": "Sims 4 script SDK, animations, audio and advanced creation"
+    },
+    "R-0076": {
+      "checks": [
+        "R-0076-C-c9888f21d1a3a7c3-1",
+        "R-0076-C-b7dc6a42839bb210-1",
+        "R-0076-C-f134e6c6da29b362-1",
+        "R-0076-C-bba18ad6a88b16b2-1"
+      ],
+      "line": 1640,
+      "title": "Sims 4 live resource bridge and hot reload technology"
+    },
+    "R-0077": {
+      "checks": [
+        "R-0077-C-24c9a8856812db11-1",
+        "R-0077-C-8102023af4e28c1f-1",
+        "R-0077-C-afd1fba823f5111c-1"
+      ],
+      "line": 1649,
+      "title": "Sims 4 test lab, safe saves and cross-patch QA"
+    },
+    "R-0078": {
+      "checks": [
+        "R-0078-C-273e8f1f78d1baf7-1",
+        "R-0078-C-ce6142a27f00cb85-1",
+        "R-0078-C-9347f780fa92c4a1-1"
+      ],
+      "line": 1657,
+      "title": "Sims 4 resource and dependency health, project maintenance and publishing"
+    },
+    "R-0079": {
+      "checks": [
+        "R-0079-C-07c0802d28f32c20-1",
+        "R-0079-C-8d9e0aacda1a4010-1",
+        "R-0079-C-312b9e45a0ed5b07-1"
+      ],
+      "line": 1665,
+      "title": "Sims 4 complete tool parity and education"
+    },
+    "R-0080": {
+      "checks": [
+        "R-0080-C-2851f62f731c2e89-1",
+        "R-0080-C-d433a8400cba5a69-1",
+        "R-0080-C-4862e622aca7a832-1"
+      ],
+      "line": 1673,
+      "title": "Unified CLI, API, agent automation and workshop-wide recipes"
+    },
+    "R-0081": {
+      "checks": [
+        "R-0081-C-40d319bc876374fb-1",
+        "R-0081-C-3ad3f440ad498c45-1",
+        "R-0081-C-658c1364f75e0cea-1"
+      ],
+      "line": 1681,
+      "title": "Shared implementation milestones and dependency-aware concurrency"
+    },
+    "R-0082": {
+      "checks": [
+        "R-0082-C-2a1b309d8ff3e612-1",
+        "R-0082-C-e469427ede0caf81-1",
+        "R-0082-C-0c190414a300820f-1"
+      ],
+      "line": 1689,
+      "title": "Full universal studio convergence, runtime proof and delivery"
+    },
+    "R-0083": {
+      "checks": [
+        "R-0083-C-d5b05e6f54dde376-1",
+        "R-0083-C-0c570142a2f85589-1",
+        "R-0083-C-1672c0522408fa2f-1"
+      ],
+      "line": 1697,
+      "title": "Canonical Mod Workshop repository and zero-loss consolidation"
+    },
+    "R-0084": {
+      "checks": [
+        "R-0084-C-9f7d37fb61ec0e37-1",
+        "R-0084-C-46a181867ddd8d3e-1",
+        "R-0084-C-357ec7ba9ed46169-1"
+      ],
+      "line": 1705,
+      "title": "Universal non-destructive asset vault (first-class product)"
+    },
+    "R-0085": {
+      "checks": [
+        "R-0085-C-f5d21aedf6dc63a8-1",
+        "R-0085-C-b9b6d1e299cd52f3-1",
+        "R-0085-C-690fc9aecf307e35-1"
+      ],
+      "line": 1713,
+      "title": "Quality-aware cross-game asset build pipeline"
+    },
+    "R-0086": {
+      "checks": [
+        "R-0086-C-7555dfabac47f090-1",
+        "R-0086-C-c4d94ab624b8f19a-1"
+      ],
+      "line": 1721,
+      "title": "Gorgeous universal Asset Library and scene integration"
+    },
+    "R-0087": {
+      "checks": [
+        "R-0087-C-8a3c3f65a87a3b31-1",
+        "R-0087-C-3f5d436b3dbc2835-1",
+        "R-0087-C-f554120e3c87de0a-1"
+      ],
+      "line": 1728,
+      "title": "Original game development workspace"
+    },
+    "R-0088": {
+      "checks": [
+        "R-0088-C-23d7868ccabe46d5-1",
+        "R-0088-C-325babc581008972-1"
+      ],
+      "line": 1736,
+      "title": "Gorgeous live wiki and durable knowledge base"
+    },
+    "R-0089": {
+      "checks": [
+        "R-0089-C-8b401f71c73794c4-1",
+        "R-0089-C-302e7a7884fa1942-1"
+      ],
+      "line": 1743,
+      "title": "Unified implementation progression and evidence after consolidation"
+    }
+  },
+  "version": 1
+}

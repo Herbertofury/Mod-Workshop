@@ -1,0 +1,30 @@
+name: Publish Workshop wiki
+on:
+  push:
+    branches: [main]
+    paths: ['docs/wiki/**', '.github/workflows/wiki.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Non-destructive Wiki sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          wiki="$RUNNER_TEMP/workshop-wiki"
+          git -c credential.helper= clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" "$wiki"
+          cp docs/wiki/*.md "$wiki/"
+          git -C "$wiki" config user.name 'github-actions[bot]'
+          git -C "$wiki" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$wiki" add -- '*.md'
+          if ! git -C "$wiki" diff --cached --quiet; then
+            git -C "$wiki" commit -m 'Sync Mod Workshop documentation'
+            git -C "$wiki" push origin HEAD
+          fi
+          git -C "$wiki" rev-parse HEAD

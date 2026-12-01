@@ -1,0 +1,23 @@
+# Decisions
+
+- Accepted: one repository, Bethesda Workshop, Rust-first production, all authoring operations accessible via CLI, Skyrim SE/FO4/Starfield and extended games, modern tool/tutorial research, complete IIS.
+- Carried forward: all 19 sections of prior draft, including optional native desktop, transitional adapters, game tiers, Academy, existing project integrations and full native parity ambition.
+- Proposed: `bw` CLI, `Herbertofury/Bethesda-Workshop` slug, dark workbench style and exact layouts, registry schema and first vertical slice. Keep these unless a proven in-scope improvement exists; actual repo and visibility must be resolved.
+- Native implementation is distinct from external adapters, reference source inspection and runtime evidence. Pure Rust requirement remains intact; official tools may be optional external oracles.
+- No upstream installation, actual game test or repository creation was requested for this handoff. No test claims about target product. Some imported YouTube URLs/date claims could not be reverified; preserve as leads.
+
+
+## Revision 2 decisions
+
+- Accepted user-requested outcomes: Unreal-like gorgeous mod-authoring studio, genuinely running installed/owned game, dock/undock/move/split game and external tools, accelerated startup and same-process direct drag/drop asset testing, native full CK and CKPE capabilities plus full original tool available normally/docked, Sims 4 equivalent and no Workshop dependency in distributed mods.
+- Proposed architecture chosen for this draft: one universal Rust host with game-specific profiles and Bethesda lineage intact; no separate Sims repository unless user later decides. Proposed brand **Mod Workshop**, with Bethesda Workshop and Sims 4 Workshop profile names and `mw` universal CLI alias; not a claim of trademark/domain/repository availability or finalized name.
+- Implementation choice: minimal target-native game glue only where required (especially Sims Python scripting), all feasible host logic pure Rust. No general claim of arbitrary live asset registration or OS-window hosting today; target per-class/runtime proof, smallest honest fallback until solved. Do not count fallback/wrapper as native parity.
+- Prototype visual details, sample scenes/assets, status and timings are illustrative. Binding: real game viewport, full docking/detachment, direct asset placement, explicit capability and proof, reversible editing, standard release. Implementer may improve native layout and rendering; preserve useful actions and actual game behavior.
+- Source evidence: original 54 requirements preserved; Nov 30 new public observations in runtime research, not runtime tests.
+
+## Revision 3 — accepted consolidation
+
+- Accepted: **Mod Workshop** name and canonical repository `Herbertofury/Mod-Workshop`; replace the two legacy product lanes only after parity, not source deletion. Reuse useful Sims4Foundry and Skyrim-Mod-Workbench technology, research and evidence rather than maintaining duplicate engines.
+- Accepted: immutable full-quality asset library as a prime product feature; game-specific derivatives may be optimized, but never replace or degrade original source. Add standalone full-game authoring within the same repo and app; keep mod-first branding.
+- Accepted: publish a beautiful actual GitHub Wiki. Preserve prior Wiki pages/history. Rust host remains binding; non-Rust references are test oracles, not production dependency.
+- Implementation choice: begin with native content-addressed vault/profile/CLI, preserve all legacy sources as scoped oracles after source/rights review. The recovered Sims Alpha11 baseline is independently tested; native and live-game gates remain open. See migration recovery and baseline evidence reference.

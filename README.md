@@ -1,1 +1,23 @@
-# Mod-Workshop
+# Mod Workshop
+
+**Create · Edit · Play · Publish**
+
+Universal native Rust mod development studio, with game-specific workspaces for Bethesda games, The Sims 4 and original game development. One shared core instead of separate editors and duplicated asset pipelines.
+
+| | Focus |
+| --- | --- |
+| **Bethesda Workshop** | Creation Kit / xEdit parity, plugin authoring, assets, live game testing |
+| **Sims 4 Workshop** | DBPF, CAS/CC, tuning, meshes, script and patch-day authoring |
+| **Asset Library** | Immutable full-quality masters, provenance, non-destructive target variants |
+| **Game Studio** | Original game authoring using the shared scene/editor/runtime stack |
+
+**Early development.** The first native Rust foundation is a content-addressed asset vault and CLI; the rest of the full studio is an implementation target, not a working release.
+
+[Documentation](docs/wiki/Home.md) · [Live GitHub Wiki](https://github.com/Herbertofury/Mod-Workshop/wiki) · [Migration](docs/wiki/Migration.md) · [Asset Library](docs/wiki/Asset-Library.md) · [Full specification](spec/MASTER-SPEC.md)
+
+```sh
+cargo test --workspace
+cargo run -p mw -- profiles
+```
+
+The historical reference implementations under `migration/oracles` are regression oracles only. They are not two parallel products, and they are not dependencies of the Rust application. The original repositories remain intact until equivalent behavior is proven. The finished game-native mods and original game exports must work without Mod Workshop installed.

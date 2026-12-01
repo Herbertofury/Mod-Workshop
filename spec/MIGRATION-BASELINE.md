@@ -1,0 +1,13 @@
+# Migration baseline — November 30, 2026
+
+Canonical repository: https://github.com/Herbertofury/Mod-Workshop
+
+| Source | Exact identity | Evidence |
+| --- | --- | --- |
+| Skyrim-Mod-Workbench | [4f66f69afcab358636dcbff668d0e1c748152468](https://github.com/Herbertofury/Skyrim-Mod-Workbench/tree/4f66f69afcab358636dcbff668d0e1c748152468) | Complete recursive tree returned untruncated; Python read-only asset audit, plugin header/ordering, dependency plan, MO2 reconciliation, xEdit/LOOT tool identity and evidence/HTML. Source/test oracles; native parity open. |
+| Sims4Foundry public main | [4fc379d6466fe78a0d0b09c67eaea337aa1cd9fc](https://github.com/Herbertofury/Sims4Foundry/tree/4fc379d6466fe78a0d0b09c67eaea337aa1cd9fc) | Staging recovery tree, not full product. Manifest names Alpha11 source and full bundle hash. Parts 00–07 of v5 visible; do not confuse incomplete chunks with source. |
+| Sims4Foundry complete recovered Alpha11 | `aa011d208d65dca1ad38bd83302fa05364e51800` | Drive bundle, 6,374,056 bytes, SHA-256 `3b3a7cccf44caa42a645e0aa6c6ef2bf7309fc156ad9ec79377e95cab4be6b41`; exact 248 tracked files. Actual checkout recovered; full source and 14 wiki files available. |
+
+The recovered baseline was checked out detached and `npm run build`, `npm test`, `npm run corruption`, `npm run stress` passed. 72 Node and 19 Python tests passed, 250 integrity iterations, RLE decode 250, RLE encode 5, project rebase 250. This is real reference implementation evidence, not Mod Workshop Rust/native game proof. Source package has independent TypeScript DBPF 2.1, CASP v27/v28, exact TGI, STBL, SimData fixed-width writes, GEOM/mesh and RLE2, tuning corpus/graphs, integrity, creator ID/hash, source-preserving project transactions, patch rebase, batch doctor, ZIP, Python script lab/updater and a small Rust primitive core. Preserve all valuable capability/tests, not active duplicate engines. Full old source bundle is retained privately and public source import must exclude personal agent metadata, private assets and recovery workflows. Reference code/source/fixtures carry source provenance and notices. Targeted native ports need differential tests.
+
+Native Rust toolchain is not present in this execution container, and direct public git network is unavailable here (DNS failure). Native compile and exact GitHub CI proof require a supported runner; no native game installs available. Live GitHub Wiki is a separate Git repository; connector read/write of Wiki URL not supported. Attempt an authorized workflow sync if repo permissions allow, otherwise leave live Wiki verification open.

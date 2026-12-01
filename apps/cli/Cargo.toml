@@ -1,0 +1,8 @@
+[package]
+name = "mw"
+version.workspace = true
+edition.workspace = true
+[dependencies]
+workshop-core = { path = "../../crates/workshop-core" }
+clap.workspace = true
+serde_json.workspace = true

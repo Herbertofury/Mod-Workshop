@@ -1,0 +1,3 @@
+# Studio and runtime
+
+A native Rust dockable editor with game-specific profiles, live owned-game windows, inspector, scene hierarchy, content browser, diagnostics and tools. Existing external editors must support normal independent operation; embedding, split screens and multi-monitor docking require version-aware real runtime testing. Game-specific bridges support safe same-process updates when proven and explicit reload/restart boundaries otherwise. No bridge is shipped as an accidental dependency of an exported mod. Keep test profiles disposable and original installs untouched. The complete IIS remains binding; UI mockups are reference only.

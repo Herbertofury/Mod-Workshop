@@ -1,0 +1,3 @@
+# Original game development
+
+The `standalone` profile extends the same asset vault, editor, scenes, workflow graph and build system to original games. Compare current Rust engines and renderer stacks, adopt the best verified components, and share the core rather than building a separate editor. Require scene/prefab serialization, transforms, lighting, PBR, terrain, animation, collision/physics, UI, audio, scripting, input, navigation, gameplay systems, profiling and packaging. A shipped standalone game must run without Mod Workshop installed. No proprietary game assets may be exported into an original game unless distribution rights explicitly allow it. This is a roadmap requirement, not current runtime support.

@@ -1,0 +1,370 @@
+# Acceptance checklist
+
+Generated from MASTER-SPEC.md. This is not a test result.
+
+## R-0001 1. Mission
+- [ ] Prove one complete authoring flow from empty workspace through validated mod release, rather than a launcher.
+
+## R-0002 2. Mandatory execution contract
+- [ ] All accepted requirement IDs, source paths and tests appear in a dependency-aware plan; no phase ends at scaffolding.
+- [ ] Keep implementation and runtime evidence separate from plans and source-page claims.
+
+## R-0003 3. Supported games
+- [ ] Each listed game/runtime has its own versioned profile and a per-capability supported/blocked matrix; no support claims from filename alone.
+
+## R-0004 4. Engineering pillars
+- [ ] Audit production dependencies and process invocations; native-only mode refuses external backends instead of silently falling back.
+- [ ] Benchmark identical work and verify output quality, completeness and preservation.
+
+## R-0005 5. Unified CLI and agent SDK
+- [ ] Exercise every promised command via stable JSON and human-readable output; test cancellation, errors and transactional rollback.
+- [ ] GUI and optional MCP call the same typed service operations and return equivalent outputs.
+
+## R-0006 6. Core plugin development engine — xEdit parity
+- [ ] Differentially verify each supported record family against xEdit/CK and lossless read/write fixtures; unsupported content preserved or mutation blocked.
+- [ ] Prove intentional-only semantic differences, stable identities and correct master remapping on real fixtures.
+
+## R-0007 7. Creation Kit integration and eventual parity
+- [ ] Run controlled CK sessions for each applicable game, test unknown dialog handling and concurrent editor ownership; verify save diffs.
+- [ ] Demonstrate native editor parity by workflow, not screenshot or executable launch.
+
+## R-0008 8. Modding tool research and integration registry
+- [ ] Reconcile every named and newly found tool with release, license, compatibility, automation, alternative and native migration disposition.
+
+## R-0009 8.1 Native Rust foundations
+- [ ] Compare native libraries on real inputs, audit transitive language/FFI and licensing, select by correctness and speed.
+
+## R-0010 8.2 Plugin editing, automation and load orders
+- [ ] Prove isolated plugin and load-order processing, conflict/patch interoperability and no unrelated file mutation.
+
+## R-0011 8.3 Models, armor, meshes and collision
+- [ ] Round-trip representative meshes, weights, partitions, collision and morphs; compare renderer and in-game behavior.
+
+## R-0012 8.4 Textures, materials and asset optimization
+- [ ] Prove texture/material interpretation and quality-preserving or explicitly approved lossy paths using decoded pixels and in-game rendering.
+
+## R-0013 8.5 Archives and packaging
+- [ ] Test every game archive version, compression variant and exact content hashes, including malicious paths and corrupt files.
+
+## R-0014 8.6 Papyrus and scripting
+- [ ] Compile real dialect-specific source fixtures, compare official compiler semantics and execute scripts in game.
+
+## R-0015 8.7 Native script extender development
+- [ ] Build, load and exercise a Rust extender sample on each declared runtime; refuse unknown ABIs.
+
+## R-0016 8.8 Animations and behavior systems
+- [ ] Verify behavior, graph, animation and conditions in game; isolate generated outputs by profile and patch order.
+
+## R-0017 8.9 World building, landscape, lighting and LOD
+- [ ] Test navmesh reachability, LOD alignment, terrain seam and precombine/previs integrity in relevant real games.
+
+## R-0018 8.10 Localization, dialogue and audio
+- [ ] Round-trip localization IDs and audio formats; prove subtitle, lip timing and language fallback in game.
+
+## R-0019 8.11 Debugging, validation and maintenance
+- [ ] Reproduce diagnostics using known bad fixtures; confirm precise source attribution and non-destructive corrections.
+
+## R-0020 9. Universal Mod Creation Wizard
+- [ ] Build each template with dependency and asset manifests, validation, isolated testing and release instructions; test failure/rollback.
+
+## R-0021 10. Bethesda Workshop Academy
+- [ ] Show searchable source-attributed workflows with prerequisites, dates and correct game versions; convert validated learning into recipes and tests.
+
+## R-0022 10.1 Priority recent tutorials and channels
+- [ ] Verify each individual tutorial date, direct URL, game/version and demonstrated workflow; link evidence and convert to testable recipes.
+
+## R-0023 10.2 Established creators and additional research targets
+- [ ] Audit all named channels and discover additional current specialist creators; keep older sources labeled if still useful.
+
+## R-0024 10.3 Documentation libraries
+- [ ] Resolve documentation and cite exact relevant sections in recipes; validate against current format/runtime behavior.
+
+## R-0025 10.4 Continuous knowledge discovery
+- [ ] Run a manual discovery cycle with source deduplication, freshness, rate limits, provenance and candidate disposition.
+
+## R-0026 11. Best mod development practices
+- [ ] Turn each practice into an automated rule, explicit review step or reproducible test, with safe corrective actions and evidence.
+
+## R-0027 12. Integrated development environment
+- [ ] Demonstrate all studio surfaces, task-local actions, search and CLI parity on the actual native build, not just mockup.
+
+## R-0028 13. Integration with existing projects
+- [ ] Verify optional integrations through real adapters with explicit version and ownership; core runs independently when unavailable.
+
+## R-0029 14. Suggested repository architecture
+- [ ] Validate actual dependency graph; retain one canonical domain layer, no empty shell crates or duplicate state.
+
+## R-0030 15. Real-game testing and acceptance
+- [ ] Execute every listed example on exact installed game runtime and archive evidence, including save/reload and relevant visual checks.
+
+## R-0031 16. Performance and reliability
+- [ ] Publish reproducible cold/warm benchmarks and correctness comparisons; reject reduced coverage/fidelity as a speedup.
+
+## R-0032 17. Milestones
+- [ ] Deliver each milestone as working functionality and keep all later work open until accepted.
+
+## R-0033 M0 — Research and architecture
+- [ ] Deliver and demonstrate all M0 — Research and architecture functionality and verify its applicable dependencies and real outputs; record source/build identity.
+
+## R-0034 M1 — Functional unified workshop
+- [ ] Deliver and demonstrate all M1 — Functional unified workshop functionality and verify its applicable dependencies and real outputs; record source/build identity.
+
+## R-0035 M2 — Native data engine
+- [ ] Deliver and demonstrate all M2 — Native data engine functionality and verify its applicable dependencies and real outputs; record source/build identity.
+
+## R-0036 M3 — Mod creation automation
+- [ ] Deliver and demonstrate all M3 — Mod creation automation functionality and verify its applicable dependencies and real outputs; record source/build identity.
+
+## R-0037 M4 — Native asset development
+- [ ] Deliver and demonstrate all M4 — Native asset development functionality and verify its applicable dependencies and real outputs; record source/build identity.
+
+## R-0038 M5 — Visual development studio
+- [ ] Deliver and demonstrate all M5 — Visual development studio functionality and verify its applicable dependencies and real outputs; record source/build identity.
+
+## R-0039 M6 — Advanced parity
+- [ ] Deliver and demonstrate all M6 — Advanced parity functionality and verify its applicable dependencies and real outputs; record source/build identity.
+
+## R-0040 M7 — Full ecosystem maturity
+- [ ] Deliver and demonstrate all M7 — Full ecosystem maturity functionality and verify its applicable dependencies and real outputs; record source/build identity.
+
+## R-0041 18. Release and closeout requirements
+- [ ] Reproduce release artifact from pinned input; capture hash, tests, license notices, known limitations and authorized publication.
+
+## R-0042 19. Final vision
+- [ ] Demonstrate end-to-end workflows for supported games with provenance, no false parity claims, and durable release artifacts.
+
+## R-0043 Canonical Rust architecture and typed operation contract
+- [ ] Every command returns a schema-validated result/error and exact backend; demonstrate equivalent CLI/GUI/SDK/MCP input-output.
+- [ ] Run native-only with adapters absent and validate actionable unsupported states, offline use, cancellation and interruption recovery.
+- [ ] Publish dependency language/FFI and license inventory, plus evidence-backed toolkit choice.
+
+## R-0044 Transactional workspace, output isolation and tool adapter safety
+- [ ] Kill an operation mid-write; restart, recover and prove original bytes unchanged.
+- [ ] Demonstrate CK/xEdit lock and unknown dialog capture without unsafe clicks.
+- [ ] Prove independent toggleable output mods and no writes into original game/mod files in MO2/Vortex/native profiles.
+- [ ] Exercise malicious archive paths, stale input hashes, external process failure and cancellation.
+
+## R-0045 Record schema, format intelligence and deterministic editing
+- [ ] Property/fuzz/round-trip tests across record families; include unknown fields, malformed lengths, XXXX, compression, master reorder and localized flags.
+- [ ] Differential compare real permitted fixtures to xEdit and official CK; validate opaque references before edits.
+- [ ] Prove a Git merge/rebuild from two independent changes and an explicit conflict requiring review.
+
+## R-0046 Game-specific capability and runtime test matrix
+- [ ] Run minimal mod per primary game, record executable/CK/adapter hashes and actual game assertions.
+- [ ] Verify each advertised capability on each claimed runtime; unknown or unavailable stays open with exact recovery action.
+- [ ] Test version drift, mismatch, isolated test saves and failure recovery.
+
+## R-0047 Runtime-native mod SDK and data-driven authoring alternatives
+- [ ] Build and load one native Rust extension per advertised runtime/ABI; capture runtime assertions and failure paths.
+- [ ] Generate and validate sample data-driven configs plus MCM/GUI workflow and compare actual game effect.
+- [ ] Document framework dependency, license, compatibility and no forced loader migration.
+
+## R-0048 Asset pipeline: author, preview, optimize, convert, validate
+- [ ] Demonstrate a custom Skyrim prop with collision and armor/body morph; Fallout 4 physics/cloth and Starfield mesh/material examples, each in actual game.
+- [ ] Compare native/adapted output to oracle on geometry, texture decoding, collision and visible fidelity.
+- [ ] Show dry-run, selective apply, per-tool output, reversible source history and explicit lossy controls.
+
+## R-0049 Research registry, Academy and research-to-code loop
+- [ ] Audit every seed row including missing canonical links; prove search coverage by game/topic and explicit unresolved candidates.
+- [ ] Demonstrate tool comparison, verified-source link, version-aware recipe, Academy search/filter and manual refresh.
+- [ ] Convert at least the collision, quest and Starfield mechanics reference workflows into executable recipes with independent runtime checks.
+
+## R-0050 Workflow graph, agent tool safety and release pipeline
+- [ ] Execute and resume a multi-stage recipe after failure, detect stale inputs, show actual output provenance.
+- [ ] Dry-run and compare release manifest; install packaged mod into an isolated profile and test its advertised behavior.
+- [ ] Verify permission-boundary tests for MCP, command injection, private data redaction and no silent publishing.
+
+## R-0051 Native workbench and illustrative interaction reference
+- [ ] Exercise all visible prototype interaction groups, then implement and test equivalent native actions on real data.
+- [ ] Record native screenshots/geometry at representative widths and DPI, keyboard/focus, complete information and direct-action cost; fix visual regressions.
+- [ ] Every action reaches shared domain service with validation, persistence/refresh and meaningful errors; no placeholder controls.
+
+## R-0052 First vertical slice and complete execution convergence
+- [ ] Demonstrate first complete vertical slice with actual artifacts and independent validation.
+- [ ] Complete every remaining requirement and parity row by evidence-backed convergence; blocked items remain open.
+- [ ] Reopen stale evidence after source, runtime or backend changes; final build and delivery gates refer to same artifact identity.
+
+## R-0053 Native UI quality, information density and ergonomic acceptance
+- [ ] Inspect the actual pre-change UI at the intended theme, fonts, scaling, layout and available screen space. Identify the relevant native spacing, size hints, row heights, typography, alignment and interaction conventions. Establish visual/interaction baselines and document the requested feature boundaries before implementation. Preserve explicit design anchors and unaffected UI.
+- [ ] Design the changed feature around task frequency and real content. Keep the title, primary state/verdict, critical facts and common actions immediately visible; align related information, use consistent typography and icon sizing, and eliminate redundant headers, labels, repeated buttons and decorative dividers. Use appropriate compact inline controls, progressive detail, rich hover/pin or focused dialogs as appropriate. Keep advanced or rarely used diagnostics available with clear disclosure, counts, keyboard access and direct evidence links; do not hide essential information or remove, truncate, sample, cap or reduce data to achieve compactness. Preserve complete functionality and user control.
+- [ ] Size surfaces to their actual content and the native application's conventions. Inspect layout margins/spacing, size policies, stretch factors, minimum/maximum sizes, spacer items and wrapping for unexpected whitespace, inflated headers, excessive padding, clipping, overlapping, inaccessible controls or unnecessary scrolling. Do not hardcode arbitrary viewport heights, huge minimum sizes or fixed blank regions; avoid using expanding stretches to separate small amounts of content. Use adaptive wrapping, appropriate scroll containers for genuinely long content and sensible resizing. Prefer native logical units and theme-aware text/icon contrast. Do not sacrifice readable fonts, focus, accessibility or click targets to shrink a panel.
+- [ ] Run the real changed application and exercise every requested UI surface with representative sparse, typical, dense, empty/loading/error and long-name/translated content states as applicable, at compact and normal widths and supported DPI/theme settings. Inspect screenshots and actual layout geometry (widget/content rectangles, size hints, whitespace/gaps, content-to-panel extent, scroll and interaction steps as appropriate). Compare equivalent information and workflows to the baseline and accepted references. For dense utilities, demonstrate materially less avoidable space and fewer unnecessary interactions; quantify representative layout dimensions/gaps or task steps with actual evidence. No universal pixel-perfect threshold: justify any retained space by a concrete functional or accessibility need. Full-data access must survive narrow layouts, scrolling and progressive disclosure.
+- [ ] Perform an independent visual challenge pass after functional tests: examine screenshots as an end user, find and fix awkward spacing, poor hierarchy, inconsistency, excessive chrome, stale/misleading status presentation or flow disruption. Re-render and re-exercise the actual changed build after fixes; confirm unaffected surfaces, user settings, keyboard/hover/pin behavior, accessibility, complete evidence access and equivalent-work performance. Keep material visual decisions, before/after screenshots or recordings, measurements, build identity and observed results in the execution ledger. An HTML mockup, compilation, screenshot existence or bare assertion of UI polish is not sufficient to check this gate. Leave untested native cases open with the recovery action; do not claim visual completion.
+
+## R-0054 Preserve useful actions and direct access during UI refinement
+- [ ] Inventory the existing useful actions and entry points on each affected surface before changes (including per-record and global actions, menus, context actions, shortcuts, links, and hover/pinned interaction where present). Map each to its native implementation, expected behavior, visibility and interaction cost. Preserve the user's approved labels, icons and direct-access controls; do not remove, hide in a collapsed disclosure, or replace them with extra steps merely to make the interface smaller. Keep equivalent or better access to every existing action, and explicitly authorize any material behavior removal with the user before changing it.
+- [ ] Improve density through alignment, sensible spacing, size policies, compact native controls and inline action placement. Keep frequent or explicitly requested actions visibly actionable at their natural scope; for example, a distinct Inspect evidence action per report is not duplicate chrome, and a panel Actions menu retains all of its real commands. A disclosure may organize secondary information but must not conceal an existing useful direct action or force additional clicks. Compactness targets yield to legibility, usable targets and full action availability; do not count space saved by dropping or burying an action as a quality improvement.
+- [ ] In the delivered native build, compare the pre-change action inventory against the updated surface, exercise every retained/new action against the correct record or scope, verify all menu entries and enabled/disabled conditions, focus/keyboard/hover/pin, narrow widths and equivalent or improved access cost. Verify that original command behavior, data access, user settings and action discoverability are intact and record before/after screenshots, action mappings and runtime evidence. Fail the visual-quality and feature gates if any useful action is missing, inert, misleadingly repurposed, unnecessarily hidden or harder to reach. A smaller mockup alone cannot satisfy this check.
+
+## R-0055 Universal Mod Workshop host and game profiles
+- [ ] Switch Skyrim, Fallout 4, Starfield and The Sims 4 profiles in one native application; load correct project, commands, tools, resources and capabilities; preserve prior work and settings without mixing games or restarting a running game accidentally.
+- [ ] Build, test and demonstrate a common CLI/SDK action through both Bethesda and Sims adapters; confirm `bw` compatibility and a universal command registry.
+- [ ] Demonstrate future-profile extension against explicit schema contracts and a test adapter without modifying unrelated profile logic.
+- [ ] Audit owned production components and classify each external tool/game-native bridge separately; no false pure-Rust or native-parity claims.
+
+## R-0056 Studio-grade authoring workspace and UX
+- [ ] Actual native screenshots and geometry at typical 1080p/1440p/4K and scaled multi-monitor conditions; compare layout density, task steps, readable controls, focus, high DPI and dark/light options.
+- [ ] From a blank project execute an authoring, live-test, inspection, rollback and release workflow with native panels; all visible controls reach real services.
+- [ ] Pass R-0051, R-0053 and R-0054 in the combined host; full content and direct action access remain available.
+
+## R-0057 Universal dock manager and native detached windows
+- [ ] Drag each representative panel to tab/split targets, undock to a second physical monitor, maximize, redock and restore; retain session and document state and prove with OS window identities.
+- [ ] Restart studio and restore named layouts, handle monitor removal and DPI changes, keyboard navigation, modal dialogs, window close and reset without orphan windows.
+- [ ] Test multiple panes, concurrent tools and repeated docking with responsive equivalent-work performance; no lost user actions or hidden content.
+
+## R-0058 External tools: complete windowed applications and docked operation
+- [ ] Verify full CK/CKPE, xEdit, Sims 4 Studio and Blender in normal mode; demonstrate representative dock/undock/split workflows with same process/document identity, actual keyboard/mouse/menu/modal behavior and clean restore.
+- [ ] Test DPI mismatch, full-screen/borderless, tool crash, capture permission refusal, multiple windows and focus transitions; fall back safely with precise diagnostic, no lost file edits or fake docked status.
+- [ ] Exercise per-tool native capability matrix and full parity evidence; every tool has verified standalone support and an explicit docked/in-progress status.
+
+## R-0059 Actual full running game viewport and play/edit/test modes
+- [ ] Launch an installed Skyrim SE and Sims 4 from supported launchers, establish actual PID/build and game-ready event; demonstrate ordinary gameplay, rendering, input/audio, focus and resizing in studio and standalone.
+- [ ] Dock, undock, redock and split with a real tool during same PID/session; verify mouse coordinates, controller focus, alt-tab, fullscreen, DPI, save/load, and no game restart.
+- [ ] Repeat per supported Bethesda game including Fallout 4 and Starfield; capture actual screenshots/video, engine events and current runtime logs, not synthetic prototype evidence.
+
+## R-0060 Multi-view editing, scene selection and inspectable runtime state
+- [ ] Select live object/Sim or Bethesda reference, inspect stable identity, change allowed property/transform, see real runtime response, undo, then intentionally commit to source and rebuild.
+- [ ] Show game-aware validation for unsupported transforms and invalid drop targets; maintain camera/focus and detect stale selections after scene/zone change.
+- [ ] Verify save/reload and release artifact match committed authoring intent rather than transient test state.
+
+## R-0061 Owned-game installation discovery, dev sandbox and restore
+- [ ] Start a fresh dev profile without changing original install files, main mods, saves, tray or cloud sync; demonstrate separate profile folders and restore hashes after close/crash.
+- [ ] Detect missing owned game/pack, unauthorized path, locked files, concurrent edits and version changes; no fake launch, no writes beyond approved scope.
+- [ ] Validate recovery, rollback and cleanup using injected failures and real test-game lifecycle; clean production launch still works independently.
+
+## R-0062 Accelerated startup and continuous warm development session
+- [ ] Establish repeatable cold/warm/scene/asset iteration benchmarks for same Skyrim/Fallout/Starfield/Sims workloads; retain complete evidence and median/p95/variance, memory/VRAM, I/O, CPU/GPU and frame-time metrics.
+- [ ] Demonstrate at least one material measured improvement to startup or reload causal path without equivalent-work regression, content loss or shifted cost; keep verified baselines as floors and continue optimizing all targeted stages.
+- [ ] Cache invalidation after game/pack/mod/schema change and corruption, interruption and profile switching are correct; compare asset counts, game state and runtime logs against normal launch.
+
+## R-0063 Runtime bridge, typed transport and capability discovery
+- [ ] Handshake with real game, receive live state/events, run typed read/modify/verify/undo commands, reconnect and recover without stale commands or cross-profile contamination.
+- [ ] Wrong token/version/game/PID, malformed payload, traversal, delayed response, duplicate command and game exit are rejected or safely reconciled; no exposed debug interface outside dev session.
+- [ ] Prove engine-safe point for each supported mutation class, maintain per-runtime capability table and versioned protocol/fixtures.
+
+## R-0064 Live drag-and-drop asset authoring pipeline
+- [ ] Drag a project asset into a live game, see the actual game-rendered asset and real runtime receipt in the same PID; edit asset, re-drop, confirm new generation/render and undo, no full relaunch.
+- [ ] Test new asset versus existing replacement, multi-asset batch, duplicate hash/ID, invalid type, unowned pack, wrong target and missing dependency; no partial bad writes, misleading success or corrupted save.
+- [ ] Repeat representative workflows for Skyrim, Fallout 4, Starfield and Sims CAS/build-buy, with CLI equivalence and independent clean export proof.
+
+## R-0065 Reload capability lattice, safe resource registration and fallbacks
+- [ ] Prove same-PID material/texture replacement, then new mesh/object asset registration, then safe logic/record update for each applicable primary game; identify exact resource generation and render/state proof.
+- [ ] Test occupied/in-use assets, duplicate IDs, dependent resources, scene transitions, rollback, mid-transaction exit and invalidation; no stale refs, memory leak, repeated injectors, missing resources or save corruption.
+- [ ] Demonstrate all fallback classes with visible precise reason and no-restart policy, preserving state; keep unresolved live capability requirements open.
+
+## R-0066 Editor-to-game synchronization, timeline, transactions and undo
+- [ ] Change source in external editor, observe one incremental build and actual live applied generation, rapidly edit and verify latest generation wins; compare hash and runtime state.
+- [ ] Undo/redo staged and runtime changes, conflict two writers, crash/reopen with incomplete journal; no data loss or phantom success.
+- [ ] Toggle auto-apply per profile and asset class, manually apply with CLI, ensure source/release never accidentally includes ephemeral test edits.
+
+## R-0067 Finished mods must never require Mod Workshop
+- [ ] Build each sample mod, remove studio and all dev bridges/helpers from a separate clean profile, install only standard artifact and explicitly declared normal dependencies, start ordinary game launcher and exercise intended features/save reload.
+- [ ] Automated artifact scan plus real game proof detects injected dev dependency, stale path, bridge imports and test files; reject release until absent. Verify package hashes and release reproducibility.
+- [ ] Repeat clean acceptance for Bethesda primary games and Sims CAS, object, tuning and script mod; user must not need Mod Workshop to play.
+
+## R-0068 Bethesda live runtime engine and xEdit integration
+- [ ] Skyrim live object/material change, scene/console events and repeatable scenario in same actual game session; compare independent DevBench/oracle and native path.
+- [ ] Fallout 4 and Starfield equivalent safe operations, documented game-specific differences and real compatibility testing; verify collision/previs/LOD or material implications where relevant.
+- [ ] Test new versus existing form IDs, temporary-to-persistent conversion, missing masters, quest/script/scene changes, clean export and native game launch without dev bridge.
+
+## R-0069 Complete native Creation Kit and CKPE parity without launching CK
+- [ ] Generate exhaustive versioned CK/CKPE capability inventory, disposition and tests; prove each native row with CK not running/installed where appropriate, compare equivalent outputs and in-game behavior.
+- [ ] Build a real cell/quest/NPC plus navmesh/facegen/asset workflow in native editor; validate records independently, load game and exercise behavior; no fake CK controls.
+- [ ] Launch full compatible CK and CKPE normally/docked, import/export changes and reconcile source and live state; compare operation coverage and quality before claiming full parity.
+
+## R-0070 Bethesda runtime-focused vertical slices and fallback design
+- [ ] Each primary Bethesda slice has actual artifacts, game PID/build, real scene/asset proof, source/checkpoint and clean release evidence; no prototype substitution.
+- [ ] Track remaining game-specific actions through capability matrix and finish all original and new parity goals; document exact blockers and next executable recovery steps.
+
+## R-0071 Sims 4 Workshop: project model, packs and native DBPF engine
+- [ ] Round-trip synthetic plus authorized real package fixtures, including compressed/unknown resources, duplicates, malformed indexes, large packages, exact TGI and data preservation; compare independent S4S/S4TK/s4pe or current alternatives.
+- [ ] Generate valid standalone `.package`, open independently, launch actual Sims 4 clean profile and verify resource resolution; reject unowned pack and conflicting IDs.
+- [ ] Demonstrate complete query/merge/unmerge/batch fix pipeline, provenance and recovery across patch versions, performance and no content loss.
+
+## R-0072 Sims 4 CAS and character creation studio
+- [ ] Author clothing or accessory from a permitted original mesh, generate correct LODs, weights, textures, swatches and CAS metadata; check with independent editor and actual CAS on varied body/age/frame contexts.
+- [ ] Drag newly built CC into running CAS/test Sim; prove actual resource/catalog refresh or accurately report unresolved native registration; verify repeated edits, undo, saved/reopened household and clean release.
+- [ ] Test occult/age/frame compatibility, missing textures, clipping, morph/weight regression and pack dependencies; run automated batch fix only with previewable diff and rollback.
+
+## R-0073 Sims 4 Build/Buy, lot, objects, worlds and placement
+- [ ] Create a functional custom chair/lamp or object with valid mesh, textures, footprint, routing, slots and interactions, independently inspect package, place and use in actual game.
+- [ ] Prove same-process new object registration/catalog refresh or keep unresolved target open; exercise direct drop, transform, undo, lot reload, state persistence and clean ordinary launch.
+- [ ] Build lot/room/tray export with accurate content dependencies, no hidden dev-only data, missing/locked pack errors, save isolation and rollback.
+
+## R-0074 Sims 4 visual gameplay authoring and tuning engine
+- [ ] Author a trait/buff and social interaction/career or event with typed schema/graph, validate XML/SimData/STBL/ref keys independently and exercise actual gameplay.
+- [ ] Patch update diff identifies changed tuning schemas/resource keys and migrations with reversible changes; verify conflicts, missing packs and localization errors with test fixtures.
+- [ ] Demonstrate safe selective tuning refresh in running game and undo; distinguish tuning manager reload from XML file replacement; clean release test with only ordinary dependencies.
+
+## R-0075 Sims 4 script SDK, animations, audio and advanced creation
+- [ ] Build and package a scripted gameplay mod with exact Python compatibility, independent inspection and in-game event/action behavior; no Workshop runtime dependency.
+- [ ] Demonstrate repeated same-session selective reload with old callbacks/hooks cleaned up, verify errors and rollback, no duplicated handlers or state leakage; unsupported active stack/class changes accurately classified.
+- [ ] Author and validate animation/pose or rig/audio/localization workflow in actual game; compare independent tools and complete parity matrix for supported resource types.
+
+## R-0076 Sims 4 live resource bridge and hot reload technology
+- [ ] Prove live Python module reload and selected tuning change in real Sims session, including zone lifecycle, handler cleanup and repeated refresh.
+- [ ] Prove brand-new CC CASP and required mesh/texture resources added during same running process, actual catalog/Sim equip and new visual; then modify and rollback without full restart; test multiple types and revisions.
+- [ ] Prove new Build/Buy object package and resource registration same PID, place/interact, swap mesh/material and rollback; track exact process/build, TGI/resource generation, game response and screenshots.
+- [ ] Test invalid resource/dependency, cache generation, patch change, stale instance, active Sim/lot, save/load, repeated apply/undo, crash and cleanup. Do not check off unsupported classes; fallback is not final live parity.
+
+## R-0077 Sims 4 test lab, safe saves and cross-patch QA
+- [ ] Run real CAS/object/tuning/script test scenarios, collect game events/logs/screenshots, validate actual state and restore original test snapshots; repeat in clean exported mod profile.
+- [ ] Inject malformed tuning, missing texture, duplicate ID, broken script, route and save-state faults; surface precise diagnostics, remediation, rollback and regression cases.
+- [ ] Verify current installed game build, representative prior fixtures, patch migration, owned-pack combinations, repeated game sessions and no bridge in ordinary play.
+
+## R-0078 Sims 4 resource and dependency health, project maintenance and publishing
+- [ ] Create conflict/pack/manifest diagnostics from actual resources, apply previewable reversible fix and validate independent package plus game test; no destructive blind cleanup.
+- [ ] Publish-ready clean local ZIP with correct `.package`/`.ts4script` or tray content and manifest, verify no development dependencies or unowned content; standard install instructions and clean launch.
+- [ ] Demonstrate normal/docked external Sims tools, native alternatives and release status/versioning, original files preserved.
+
+## R-0079 Sims 4 complete tool parity and education
+- [ ] Reconcile source and tool inventory with verified links/releases, explicit unresolved leads, every operation and parity row; compare candidates and native migration proof.
+- [ ] Build searchable full Academy and turn at least three representative recent tutorials into tested native recipes (CAS, object, gameplay), retain direct source and actual applicable runtime evidence.
+- [ ] Continue until all Sims capability groups have real implementation and independent validation; source gaps stay open with exact recovery action.
+
+## R-0080 Unified CLI, API, agent automation and workshop-wide recipes
+- [ ] Execute shared and game-specific workflows entirely via CLI/SDK and through native GUI; compare exact plans, resulting files, game receipts and undo semantics.
+- [ ] Test incompatible game/backend, invalid input, failed launch, reconnect, cancellation, partial success and restart policy; agent reports truthful structured status with source/artifact identity.
+- [ ] Create and run native Bethesda and Sims tutorial-derived recipes including clean release and repeatable tests; no fake automation or UI-only feature.
+
+## R-0081 Shared implementation milestones and dependency-aware concurrency
+- [ ] Dependency-aware plan maps all 82 R-IDs and all checklist/prose acceptance to actual paths, proof, milestones and versioned status; migrate prior verified ledger by unchanged IDs and evidence validity.
+- [ ] Deliver playable native runtime slices and clean mod artifacts for both game families early; continue all scope, preserve existing Bethesda work and independent progress across blockers.
+- [ ] Verify no native performance regression, no lost old functionality/research, no unresolved required parity/checklist item silently removed, and all artifact provenance/checkpoints valid.
+
+## R-0082 Full universal studio convergence, runtime proof and delivery
+- [ ] Reconcile all previous and new requirements and every acceptance check; actual game builds, window/process identity, before/after capture, engine logs, release hashes and benchmarks linked to final artifact.
+- [ ] Clean ordinary-game acceptance across representative mods for every primary profile demonstrates end users never require Mod Workshop or dev tools.
+- [ ] Pass actual full native runtime, parity, preservation, equivalent-work performance, failure/recovery, artifact integrity and delivery gates; unmet cases remain open, no substitution with HTML mockup or source research.
+
+## R-0083 Canonical Mod Workshop repository and zero-loss consolidation
+- [ ] Pin both source lineages and recover the complete Sims4Foundry bundle by SHA-256, exact commit and tracked-file count; retain actual source/tests with provenance and execute original baseline tests.
+- [ ] Reconcile every useful legacy capability and regression fixture against native Rust owners and evidence; keep no duplicate active product or separate game-specific copy of shared services.
+- [ ] Verify the actual canonical repo commit and complete checkpoint backup; prove equivalent functionality before retirement. Preserve older sources; do not promote source recovery as migrated parity.
+
+## R-0084 Universal non-destructive asset vault (first-class product)
+- [ ] Import an actual original, deduplicate its bytes but preserve distinct source/rights records, create different game-specific derivative records, verify lineage and restore byte-identical original. Test concurrent import, cancellation, crash recovery, corrupt bytes, malicious paths, and duplicate IDs.
+- [ ] Regenerate derivatives from the immutable master with deterministic pinned recipes; show source, intermediate and final hashes, actual format validation, compatible target versions and quality measurements.
+- [ ] Verify changes to one target or working version cannot alter any original or other target; backup/restore, relocation, history and reference-aware cleanup preserve every retained master and derivative.
+
+## R-0085 Quality-aware cross-game asset build pipeline
+- [ ] Convert one permitted synthetic/owned master to validated Skyrim/Sims4/standalone derivatives; compare full-quality original, target constraints, quality and output; preserve exact original digest and show reversible rebuild.
+- [ ] Prove asset class-specific fidelity and runtime compatibility using independent format oracles and actual games; no cumulative degradation or silent metadata loss, no automatic downscaling of master.
+- [ ] Verify incremental rebuild, content hash invalidation, cancellation, parallel distinct targets and output conflict isolation; use equivalent workload benchmarks.
+
+## R-0086 Gorgeous universal Asset Library and scene integration
+- [ ] Native runtime: browse/search entire representative large vault, switch profiles, compare real asset variants/quality deltas, play preview, drag into a real game or native scene, restore original and inspect lineage; verify no unrelated asset or source changed.
+- [ ] Real UI screenshot/keyboard/focus/multi-monitor/geometry and performance review with complete data, useful actions and responsive direct navigation. Prove preview is never used as source for export.
+
+## R-0087 Original game development workspace
+- [ ] Create a complete small playable original game from a fresh template with asset library content, edit scene/prefab, build, live play, save/load, package and launch outside Workshop on a clean machine with no Workshop dependency.
+- [ ] Prove shared asset/scene/workflow components are reused by mod and standalone lanes, with target adapters not duplicate engines; test target conversion, licensing boundaries, reproducible exports and native runtime performance.
+- [ ] Maintain full original game development scope as tested feature groups, not an unchecked demo or fake claim of Unreal parity.
+
+## R-0088 Gorgeous live wiki and durable knowledge base
+- [ ] Publish and verify live Wiki with accessible sidebar, home, linked topic pages, coherent branding, actual evidence and no missing or misleading links; preserve pre-existing wiki content and history.
+- [ ] Source docs and live wiki reconcile against actual canonical commit; validate navigation, accurate current feature status, migration and asset workflows, and future updates without duplicate manuals.
+
+## R-0089 Unified implementation progression and evidence after consolidation
+- [ ] Map all 89 requirements to native implementation and evidence, preserve earlier scope, test relevant legacy baseline and independently verify the native implementation.
+- [ ] Run real native/game/standalone, performance, fidelity, rollback, release and documentation gates; publish the complete source and recoverable checkpoint, and verify no required functionality or original asset quality was lost.
