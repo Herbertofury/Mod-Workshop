@@ -2,9 +2,10 @@ use clap::{Parser, Subcommand};
 use std::{path::PathBuf, process::ExitCode};
 use workshop_core::{profile::Profile, vault::Vault};
 mod browser;
+mod catalog;
 #[derive(Parser)] #[command(version,about="Mod Workshop native authoring foundation")]
 struct Args { #[arg(long,global=true,default_value=".mw-vault")] vault:PathBuf, #[command(subcommand)] command:Command }
-#[derive(Subcommand)] enum Command { Profiles, Asset { #[command(subcommand)] action:Asset }, Browser { #[command(subcommand)] action:browser::BrowserAction } }
+#[derive(Subcommand)] enum Command { Profiles, Asset { #[command(subcommand)] action:Asset }, Browser { #[command(subcommand)] action:browser::BrowserAction }, Catalog { #[command(subcommand)] action:catalog::CatalogAction } }
 #[derive(Subcommand)] enum Asset {
     Import { path:PathBuf, #[arg(long)] origin:String, #[arg(long)] rights:String },
     List,
@@ -17,6 +18,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
     let action=match args.command {
         Command::Profiles => {println!("{}",serde_json::to_string_pretty(&Profile::ALL.iter().map(|p|p.id()).collect::<Vec<_>>())?);return Ok(())}
         Command::Browser{action} => return browser::run(action),
+        Command::Catalog{action} => return catalog::run(action),
         Command::Asset{action} => action,
     };
     let v=Vault::open(args.vault)?;

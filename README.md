@@ -8,6 +8,8 @@ Universal native Rust mod development studio, with game-specific workspaces for 
 | --- | --- |
 | **Bethesda Workshop** | Creation Kit / xEdit parity, plugin authoring, assets, live game testing |
 | **Sims 4 Workshop** | DBPF, CAS/CC, tuning, meshes, script and patch-day authoring |
+| **Asset Discovery** | Unified free/paid asset marketplace, agent acquisition and source browser (target); offline source directory is implemented |
+| **App Studio** | Shared design assets, application authoring and supported modification (target) |
 | **Asset Library** | Immutable full-quality masters, provenance, non-destructive target variants |
 | **Game Studio** | Original game authoring using the shared scene/editor/runtime stack |
 
@@ -26,3 +28,9 @@ The historical reference implementations under `migration/oracles` are regressio
 ## Browser technology
 
 The [Noxviola integration](docs/wiki/Noxviola-Browser.md) is the sole browser path. The CLI's opt-in native host candidate pins shared source at `1839a90d42a20731469970e4b3de0bb4792db7b9`; use `cargo run -p mw -- browser status` to inspect it. Docked rendering and native compatibility remain open.
+
+## Asset Discovery
+
+[Discovery documentation](docs/wiki/Asset-Discovery.md) · [Public source registry](spec/asset-source-registry.json) · [Offline design prototype](docs/asset-discovery.html)
+
+Run `cargo run -p mw -- catalog status` and `cargo run -p mw -- catalog sources --query "Poly Haven"`. The source directory contains research records, not live offers or qualified marketplace integrations. All actual acquisition will reuse Noxviola and the shared Athena provider/transfer lane.

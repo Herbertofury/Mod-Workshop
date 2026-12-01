@@ -18,3 +18,5 @@ jobs:
       - run: cargo run -p mw --features noxviola-browser -- browser status
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo run -p mw -- profiles
+      - run: cargo run -p mw -- catalog status
+      - run: cargo run -p mw -- catalog sources --query "Poly Haven"

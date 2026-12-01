@@ -389,3 +389,66 @@ Generated from MASTER-SPEC.md. This is not a test result.
 ## R-0094 Evidence-backed native browser promotion and cross-repo rollout
 - [ ] Pass targeted core/CLI tests, build actual Noxviola native executable, verify installed binary/provenance, exercise real standalone and Workshop native browser and then the actual MO2 host. Prove behavior, complete equivalent workload and measurable target improvement before promoting a replacement.
 - [ ] Record exact commit/build/CI/run identities, upstream contributions, consumer versions and current evidence; preserve all 89 prior requirement blocks and every new requirement and acceptance gate through full IIS convergence.
+
+## R-0095 Flagship universal Asset Discovery workspace
+- [ ] Exercise native full-grid/list discovery, search, provider filters, price, license, format and target facets, keyboard, saved collections, selection, comparison, source browse, split/undock/re-attach, DPI, theme and restart persistence; keep all results accessible with no arbitrary caps, viewport culling or hidden omission.
+- [ ] Inspect actual native screenshots at typical widescreen, multi-monitor and compact sizes, compare approved feature intent and action cost, correct wasted space/clipping and inaccessible actions, and verify existing studio UI unaffected.
+- [ ] Verify card/inspector data is bound to real normalized source/offer/file records; show stale, unknown, unavailable, partial, auth-required and browse-only states distinctly; no simulated data, fake previews or inactive controls in production.
+
+## R-0096 Exhaustive ongoing source coverage and provider registry
+- [ ] Reconcile all 232 seed records and the full 463-record upstream inventory with actual source metadata and reviewed disposition; keep per-source status, evidence, license/terms, capability, test fixture, priority, freshness and provenance. Add newly discovered families without fixed limits; report counts of merged, confirmed, unsupported, deprecated and unresolved.
+- [ ] Demonstrate adding an authorized new provider and paste-an-exact-asset-link without rebuilding the UI; support source grouping, custom sources, aliases, source disable and export/import without destroying records or changing personal bookmark data.
+- [ ] Prove provider availability changes and incomplete/failed pagination remain explicit, last-good metadata survives, and lead-only entries cannot be misrepresented as implemented discovery/acquisition.
+
+## R-0097 Canonical shared acquisition engine — no scraper or browser fork
+- [ ] Prove shared upstream primitive reuse with exact source pins, adapter contract, sanitized fixtures, upstream contribution receipt and at least two consumer workflows, without duplicate production scraper/browser code.
+- [ ] Demonstrate actual API-first results/asset acquisition for Poly Haven and ambientCG and another supported source, exact variants, credits and data; demonstrate provider-appropriate interactive/manual fallback for restricted/unsupported sites through Noxviola.
+- [ ] Run real and synthetic provider tests for auth expiration, invalid/changed schema, redirects, 403/429, CAPTCHA and partial responses; fail safe and preserve authorized access, last-good result, rate budgets and existing app behavior.
+
+## R-0098 Full-fidelity asset identity, offer and rights ledger
+- [ ] Test same item on two marketplaces, different variants/versions/rights, title collisions, alias redirects, packs with multiple licenses and missing metadata; preserve each source/offer and exact file.
+- [ ] Use current actual license and file provenance for sample free, paid, creator and engine-specific records; produce `CREDITS`/notices and release rights report with unresolved/restricted export gates, preserve earlier acquired license evidence when a later source changes.
+- [ ] Show source link and version/format/price timestamp, complete missing fields as unknown, and let user verify evidence directly; do not fabricate price, original resolution or a license classification.
+
+## R-0099 Agent-first acquisition, selection and project integration
+- [ ] Exercise one real agent and one human GUI flow over the same source records, CLI and native API: search, compare, inspect rights/variants, request free/owned acquisition, import, verify, place, refresh and export; prove shared state and idempotency across entrypoints.
+- [ ] Test blocked/missing capability, stale quote/license, wrong file, duplicate requests, agent cancellation/restart, unsupported provider, malicious third-party page content and cross-account scope; no false success or leaked secrets.
+- [ ] Provide discoverable versioned tool schema, examples, machine-readable receipts and full cursor/count semantics. Verify agent can traverse all available results and retrieve exact source evidence without scraping the GUI.
+
+## R-0100 Free, owned, paid and subscription purchase control
+- [ ] Use local synthetic transaction fixtures to prove explicit approval, quote expiry/change, cancellation, retry/reconcile without duplicate charge, already-owned and free claims, bundles and recurring disclosure, unsupported checkout and user-controlled fallback.
+- [ ] With explicit user authorization and a legitimate supported provider workflow, prove actual allowed acquisition and entitlement/import; never perform a live paid test without specific approval. Mark provider purchase integration unverified when no permitted live proof exists.
+- [ ] Verify no payment/secret data is exposed to agent/telemetry/public repo and no asset release or redistribution is inferred from purchase alone.
+
+## R-0101 Immutable acquisition pipeline into the existing Asset Library
+- [ ] Real download of highest available authorized variant into vault: compare exact delivered bytes/hash, original archive and unpacked files, license/source receipts, create two target derivatives and restore original byte-for-byte; test target switching without degradation.
+- [ ] Exercise interruption, resume, 304/ETag change, corrupted/incomplete download, unsafe archive, duplicate paths, wrong file/offer, rollback, full disk, permissions, stale signed URL and existing vault state; preserve original source and actual license.
+- [ ] Verify private asset storage never publishes purchased/proprietary files in GitHub/Drive backups without explicit authorized scope; project export contains only allowed runtime variants, credits, dependencies and no Workshop/Noxviola requirement unless intentionally chosen.
+
+## R-0102 Creator and mature-rated content source handling
+- [ ] Test safe defaults, opt-in mature-rated category visibility, unknown-rating behavior, disabled sources, private/individual scope, source-access and user choice; no leakage in shared search, telemetry, agent output or public artifacts.
+- [ ] Verify supported creator-storefront assets through actual authorized non-explicit development-asset workflows, preserve original rights/receipt, and show unsupported content/access clearly rather than scraping restricted posts or using mirrors.
+
+## R-0103 Asset preview, compare and creator-ready quality analysis
+- [ ] Verify real representative 3D, PBR, 2D, animation, audio, font/vector and UI previews and compare against actual source files and authorized previews, including unsupported/corrupt formats and cache invalidation.
+- [ ] Drag authorized assets from discovery/browser/local library into both a real game-specific mod workspace and an original game/app scene, with no restart where the runtime capability has been proven, and demonstrate transaction, undo and master preservation.
+- [ ] Test accessibility, keyboard, preview focus/audio, source links, direct actions, large datasets and repeated compare; prove accurate quality reports and no loss of output fidelity.
+
+## R-0104 Full application creation and supported application modification profile
+- [ ] Demonstrate a complete real original desktop app from editable screens/components, assets, navigation, working state/input, accessibility, build, launch, persist/reopen and export, with an app-native dependency manifest and no Workshop installation required.
+- [ ] Prove supported web/mobile project exports where target platform is qualified, actual working UI and packaging, and supported application theme/plugin modification with backup/rollback on a real permitted app; record unqualified target limitations instead of pretending parity.
+- [ ] Reuse assets and design components between game UI and app UI, preserving high-quality masters, variant provenance, rendering state, licenses, responsive layout and agent/CLI parity without breaking any earlier mod/game workflows.
+
+## R-0105 Shared scraper efficiency, cache, streaming and full result completeness
+- [ ] Measure cold/warm first useful result, full all-provider result completion, p50/p95/p99 interactive latency, CPU/GPU/RAM, requests/bytes, original transfer integrity and total output counts against best existing baseline; show actual no-loss improvement, not just lower request count because of less content.
+- [ ] Test overlapping agent+UI queries, single-flight, stale concurrent results, cancellation without killing other subscriber, repeated/short pages, 304, invalidated cache, 429 Retry-After, auth partition, source failure, offline last-good, and full result reconstruction; no bypass or hidden cap.
+- [ ] Contribute generic verified improvement plus regression fixtures to upstream owner(s), pin the new version in at least two affected consumers and prove preserved workflows; keep source-specific Workshop logic local.
+
+## R-0106 Proven vertical slices, integration and release gates
+- [ ] Pass full 94 earlier requirements and R-0095–R-0107 with evidence, prove at least one genuine supported path per source family and explicitly track remaining individual provider dispositions and unresolved sites.
+- [ ] Complete actual installed native studio and real Noxviola browsing workflows; compare screenshots and functionality, agent tools, purchase review/receipt, vault, all runtime/export/performance tests and local rollback, preserve exact source/license provenance.
+- [ ] Publish verified source/checkpoint, complete IIS and real GitHub Wiki where supported; ensure references/registry are synchronized, private inputs excluded from public commits, and record precise remaining implementation gaps honestly.
+
+## R-0107 Source registry semantics and implementation-grade interface contracts
+- [ ] Validate schema, unique IDs, complete source inventory, exact links/evidence dates, unimplemented status and machine-readable results; reject invalid or duplicate identity, bad origin and overclaimed unsupported actions.
+- [ ] Verify normalized service contracts across CLI/MCP/GUI and persistence/upgrade migrations; run adversarial fixtures and explicit provider capability/quote/rights/receipt gates before activation, with no hidden data loss.
