@@ -41,7 +41,7 @@ Run `cargo run -p mw -- catalog status` and `cargo run -p mw -- catalog sources 
 
 [Start here: Project Compass](docs/wiki/Project-Compass.md) · [Tool Lab](docs/wiki/Tool-Lab.md) · [Release Doctor](docs/wiki/Release-Doctor.md) · [Source registry](spec/tool-registry.json) · [Offline interactive Tool Lab](docs/tool-lab.html)
 
-426 research source records, 125 source-confirmed, 301 open verification; 57 P0 references (254 historical Vault observations, 181 added rows, 73 attached to existing records). Source observations are not verified installations or benchmark victories. One registry, one IIS, one evidence ledger. Query the Rust CLI with `cargo run -p mw -- tools status`, `cargo run -p mw -- tools list --priority P0`, `cargo run -p mw -- tools show TOOL-143` or `cargo run -p mw -- tools compare TOOL-143 TOOL-144`.
+542 research source records, 137 source-confirmed, 405 open verification; 79 P0 references (254 historical Vault observations, 181 added rows, 73 attached to existing records). Source observations are not verified installations or benchmark victories. One registry, one IIS, one evidence ledger. Query the Rust CLI with `cargo run -p mw -- tools status`, `cargo run -p mw -- tools list --priority P0`, `cargo run -p mw -- tools show TOOL-143` or `cargo run -p mw -- tools compare TOOL-143 TOOL-144`.
 
 ## Block-game development
 
@@ -61,3 +61,7 @@ mw testgrid validate manifest.json
 ```
 
 Active [Minecraft project collection](projects/minecraft/README.md) includes SLR Shared Mana with exact original source. `mw catalog packs --query Excalibur` searches 110 historical resource-pack observations; current compatibility is not qualified.
+
+## Universal web game creation
+
+[Web Game Studio roadmap and research](docs/wiki/Game-Development.md) · R-0133–R-0144 in [master specification](spec/MASTER-SPEC.md). Owner-selected immediate PixiJS 3D pilot in INTA Free Roam, seamless 2D/3D options, embedded fun map editing in every web game, lossless-first asset pipeline, and mandatory Rust Anything / Fast Anything / Shrink Anything performance loop. Native Rust host and one shared vault/Tool Lab remain canonical. All new runtime work is open; source observations are not implementation or benchmark results.

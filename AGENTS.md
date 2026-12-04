@@ -22,3 +22,7 @@ Follow R-0115–R-0124 and [block-game research](spec/BLOCK-GAME-RESEARCH.md). R
 ## Minecraft Mod Vault retirement
 
 Read R-0125–R-0132, [MMV consolidation](spec/MMV-CONSOLIDATION.md), and the exact source-ref inventory. Reuse shared owners; native artifact identity, historical evidence, finite test process and private import contract are first slices, not parity. Do not copy the old app, vendor tree, private workbook or obsolete staging. Resolve every independent project and held PR using actual ancestry, rights, source and runtime evidence. Never delete the legacy repo or certify retirement with open gates.
+
+## Universal web games — required web lane
+
+Read R-0133–R-0144 and [Game Development](docs/wiki/Game-Development.md). PixiJS 3D is the immediate owner-selected web target; baseline real INTA Free Roam first, retain working fallback until beta qualification, keep one authoritative world across rendering modes and provide a fun embedded map editor in every web game. Continuous Rust Anything, Fast Anything and Shrink Anything review is required, with browser-compatible Rust/WASM only where measured and verified. Preserve quality, feature coverage, immutable source assets, saves, original maps, optional runtime paths and existing native scope. Use existing Tool Lab, Asset Discovery, TestGrid and evidence ledger; do not create new parallel apps/backlogs or auto-delete uncertain files. Work in dependency order and mark checks only after actual proof.

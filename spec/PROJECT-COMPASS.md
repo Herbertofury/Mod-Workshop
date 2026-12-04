@@ -63,3 +63,7 @@ Mod Workshop r005 source commit `8a68a89e88131b84c9af1e3ffc6e953f16f40698`; [Win
 ## Revision 8 consolidation (current)
 
 [Vault consolidation and retirement evidence](mmv-consolidation.md): R-0125–R-0132. Artifact identity belongs to the existing vault; recommendation data to Asset Discovery, historical diagnostics to Release Doctor/Tool Lab, finite and live proof to the shared TestGrid service. Enderloom owns Minecraft Dev Kit/launcher. Keep project source at canonical project owners, not a second Vault app. Retirement is blocked until all useful source, 191 branches, 23 open PRs, release history, data and native behavior are reconciled.
+
+## Revision 9 — Web Game Studio and Performance Lab (2026-12-04)
+
+[Game Development roadmap and source links](../docs/wiki/Game-Development.md) · R-0133–R-0144. Game Studio owns the reusable embedded editor and target web runtime; native Rust and immutable Asset Library remain canonical. P0: baseline INTA Free Roam, immediately prototype PixiJS 3D, prove shared 2D/3D scene state and one real creative edit/play/export, then broaden features. Tool Lab owns web research; Release Doctor/TestGrid owns measured quality/size/performance evidence; Asset Discovery reuses Athena/Noxviola, and validated findings may flow to Engineering Atlas under authorized scope. Each active build/PR/release runs defined evidence checks; daily/weekly development research is a requirement, not a deployed background crawler. No other scope retired.

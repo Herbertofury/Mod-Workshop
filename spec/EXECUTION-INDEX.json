@@ -1877,9 +1877,225 @@
       "line": 2077,
       "requirement": "R-0132",
       "text": "All R-0125–R-0131 leaf and runtime gates evidenced; no outstanding useful branch/PR/project/release/issue/consumer dependency and no lost original data."
+    },
+    "R-0133-C-21cfdd705238907f-1": {
+      "existing_id": false,
+      "line": 2087,
+      "requirement": "R-0133",
+      "text": "Prove one real in-game edit → play → save → reload → share/export workflow in both 3D and 2D, with no installation of the native Workshop required by players."
+    },
+    "R-0133-C-56e623169116f8ea-1": {
+      "existing_id": false,
+      "line": 2088,
+      "requirement": "R-0133",
+      "text": "Provide an integration template and documented capability contract for subsequent games; preserve the previous working rendering backend until validated."
+    },
+    "R-0133-C-deb04ed9a5a8f424-1": {
+      "existing_id": false,
+      "line": 2086,
+      "requirement": "R-0133",
+      "text": "Record INTA source and baseline commit, same-map screenshots, input replays, resource use and FPS/frame-time distribution before changes; prototype actual PixiJS 3D in the existing game rather than a fake showcase."
+    },
+    "R-0134-C-aa0b177afe735fbe-1": {
+      "existing_id": false,
+      "line": 2093,
+      "requirement": "R-0134",
+      "text": "Benchmark pinned PixiJS 3D on actual devices and browsers; compare WebGPU and fallback paths, verify beta feature availability and device loss recovery, and expose capability gaps honestly."
+    },
+    "R-0134-C-b523ffe3596e4201-1": {
+      "existing_id": false,
+      "line": 2094,
+      "requirement": "R-0134",
+      "text": "Prove simultaneous 2D HUD/3D view and mixed 2D/3D per-object representations, including a synchronized overhead and 3D editor viewport."
+    },
+    "R-0134-C-b93b716783e577e8-1": {
+      "existing_id": false,
+      "line": 2092,
+      "requirement": "R-0134",
+      "text": "Switch during actual gameplay without losing entity identity, position, player progress, edits or save compatibility; test camera, controller/touch/keyboard, aiming, occlusion, vertical paths and collisions in each supported mode."
+    },
+    "R-0135-C-2fad1ccae02ccdb1-1": {
+      "existing_id": false,
+      "line": 2100,
+      "requirement": "R-0135",
+      "text": "Measure editor-open and editor-closed overhead, selection/placement latency on dense maps, incremental updates and responsive galleries; lazy-load editor and dispose unused resources."
+    },
+    "R-0135-C-488a7be4cb347dea-1": {
+      "existing_id": false,
+      "line": 2098,
+      "requirement": "R-0135",
+      "text": "Exercise drag/drop from local GLB and sprite files, selection, transforms, surface snapping, physics placement, brush, prefab copy, hierarchy, undo/redo and playtest with actual game assets."
+    },
+    "R-0135-C-ca5f12a8772f2a54-1": {
+      "existing_id": false,
+      "line": 2099,
+      "requirement": "R-0135",
+      "text": "Demonstrate the same edits from first-person, free-fly, 2D/isometric and split views; verify mouse, touch, controller and keyboard-only navigation, focus and accessible shortcuts."
+    },
+    "R-0136-C-4b5db30fb359ee16-1": {
+      "existing_id": false,
+      "line": 2105,
+      "requirement": "R-0136",
+      "text": "Show incremental chunk, collision and navigation rebuilds after edits without blocking the main thread; undo every destructive operation; preserve procedural seeds and editable source."
+    },
+    "R-0136-C-848572066409ab65-1": {
+      "existing_id": false,
+      "line": 2106,
+      "requirement": "R-0136",
+      "text": "Validate graph actions, routes, objectives and NPC navigation in real playtests, including invalid/cyclic graph and inaccessible spawn cases."
+    },
+    "R-0136-C-b88396e1c54e493f-1": {
+      "existing_id": false,
+      "line": 2104,
+      "requirement": "R-0136",
+      "text": "Build and play a driving/free-roam map, a 2D tile/platform map and a gameplay-objective map from templates; prove terrain, spline, prefab, trigger and save/export round trips."
+    },
+    "R-0137-C-35adf15454f5f51e-1": {
+      "existing_id": false,
+      "line": 2111,
+      "requirement": "R-0137",
+      "text": "Verify source hashes unchanged, deterministic derived hashes and deduplication; download only required variants and validate optimized assets against originals, including documented lossy operations."
+    },
+    "R-0137-C-3c0ddf0c40d1ed15-1": {
+      "existing_id": false,
+      "line": 2112,
+      "requirement": "R-0137",
+      "text": "Prove searchable source-linked asset browser, license/provenance filters, preview, drag-and-drop import and authorized export, with blocked unsupported or restricted assets."
+    },
+    "R-0137-C-faa1aa55401bda07-1": {
+      "existing_id": false,
+      "line": 2110,
+      "requirement": "R-0137",
+      "text": "Round-trip a model, animated character, vehicle, terrain, modular building and sprite pack across both modes; verify material, rig, texture, animation, scale and collision semantics with visual evidence."
+    },
+    "R-0138-C-3a21f28c6ce5e375-1": {
+      "existing_id": false,
+      "line": 2118,
+      "requirement": "R-0138",
+      "text": "Prove shrink review protects lazy-loaded assets, dynamically referenced modules, mods, modes and save compatibility; compare full feature/asset coverage and refuse unsafe deletion."
+    },
+    "R-0138-C-e51cc47cf94855bc-1": {
+      "existing_id": false,
+      "line": 2116,
+      "requirement": "R-0138",
+      "text": "Pin and exercise each of the three owner-selected upstream workflows against a representative source fixture; record exact commands, before/after tests, held-out data, benchmark, runtime compatibility and safe rollback."
+    },
+    "R-0138-C-e7bb534ba869bb85-1": {
+      "existing_id": false,
+      "line": 2117,
+      "requirement": "R-0138",
+      "text": "Prove a Rust/WASM hotspot improvement in the real game with end-to-end browser evidence, and reject a slower candidate; measure startup, transfer overhead, CPU/GPU/memory and compressed bytes."
+    },
+    "R-0139-C-b4c1219199eaddbf-1": {
+      "existing_id": false,
+      "line": 2122,
+      "requirement": "R-0139",
+      "text": "Compare same seeded simulation with Rapier and challenger engines, including collisions, stacking, characters, projectiles, vehicles, dense worlds and navigation; measure p95/p99 and memory with identical outputs."
+    },
+    "R-0139-C-d30e1a3fcb492432-1": {
+      "existing_id": false,
+      "line": 2123,
+      "requirement": "R-0139",
+      "text": "Qualify single-worker and multithreaded/SIMD paths on Chrome, Firefox, Safari, mobile and constrained hardware; test unsupported capabilities, worker failures, cancellation and device recovery."
+    },
+    "R-0139-C-f61ebddf9d68862d-1": {
+      "existing_id": false,
+      "line": 2124,
+      "requirement": "R-0139",
+      "text": "Measure frame pacing and worker transfer costs; use bounded queues and incremental rebuilds and prove a real improvement without dropped simulation fidelity."
+    },
+    "R-0140-C-1ee4c24a4b17d470-1": {
+      "existing_id": false,
+      "line": 2128,
+      "requirement": "R-0140",
+      "text": "Run exact-camera/render comparison, audio and simulation replay for each optimization; archive raw/perceptual metrics, original assets, build IDs, tolerances and rollback; reject material regressions."
+    },
+    "R-0140-C-8fe688fa03cb215a-1": {
+      "existing_id": false,
+      "line": 2130,
+      "requirement": "R-0140",
+      "text": "Prove normal gameplay does not load the editor or unrelated mode assets, optional WebGPU features degrade safely, and WebGL/host fallback preserves a working game."
+    },
+    "R-0140-C-9c9db993692feba1-1": {
+      "existing_id": false,
+      "line": 2129,
+      "requirement": "R-0140",
+      "text": "Record cold/warm startup, downloaded/decoded bytes, peak/steady memory, p50/p95/p99 frame times, long frames, CPU/GPU and input latency across representative maps and real devices."
+    },
+    "R-0141-C-5bc0e3ab3508b252-1": {
+      "existing_id": false,
+      "line": 2136,
+      "requirement": "R-0141",
+      "text": "Measure actual editor/gameplay responsiveness and disclose any unmet target; maintain full-quality baseline and reversible settings."
+    },
+    "R-0141-C-715c3dfdf21adc5b-1": {
+      "existing_id": false,
+      "line": 2135,
+      "requirement": "R-0141",
+      "text": "Prove settings preserve save/world/progression, controller/input, artistic intent and clean device recovery; compare 2D and 3D against each intended reference."
+    },
+    "R-0141-C-b9c4bfaad0e53c74-1": {
+      "existing_id": false,
+      "line": 2134,
+      "requirement": "R-0141",
+      "text": "Test calibration and settings on low, mid and high hardware; record exact hardware/browser, frame pacing and user-facing reason for each recommendation."
+    },
+    "R-0142-C-bc236e084c4474ba-1": {
+      "existing_id": false,
+      "line": 2141,
+      "requirement": "R-0142",
+      "text": "Demonstrate user import/remix/credits and actual publish/download when service exists; test moderation, authorization, untrusted data and multiuser conflict resolution before release."
+    },
+    "R-0142-C-c8f17d6340f66ea9-1": {
+      "existing_id": false,
+      "line": 2142,
+      "requirement": "R-0142",
+      "text": "Test collaboration undo/redo, concurrent edits, disconnected changes, network jitter and authoritative playtest separation; document unsupported cross-game capabilities."
+    },
+    "R-0142-C-fcef2c324cf600c3-1": {
+      "existing_id": false,
+      "line": 2140,
+      "requirement": "R-0142",
+      "text": "Prove local save, crash recovery, version migration, map round trip and standalone export on real browsers; invalid packages fail safely with original project intact."
+    },
+    "R-0143-C-1172b11c7fa6b2ac-1": {
+      "existing_id": false,
+      "line": 2148,
+      "requirement": "R-0143",
+      "text": "Verify skills and tool source/version/license; run representative tasks against baseline and only promote reproducible quality and speed improvements."
+    },
+    "R-0143-C-36ef18f755e2adcb-1": {
+      "existing_id": false,
+      "line": 2147,
+      "requirement": "R-0143",
+      "text": "Run automated input replays, bot traversal, accessibility, map/asset validation, cold/warm perf and visual comparisons with fixed fixtures; use TestGrid as one evidence owner."
+    },
+    "R-0143-C-42d992f6eb8b1221-1": {
+      "existing_id": false,
+      "line": 2146,
+      "requirement": "R-0143",
+      "text": "Demonstrate approved agent-driven edit/inspect/playtest through the same command API, reversible changes, real browser trace, valid asset import and safe failure handling."
+    },
+    "R-0144-C-92f08c486c670897-1": {
+      "existing_id": false,
+      "line": 2152,
+      "requirement": "R-0144",
+      "text": "Track every candidate with unique stable TOOL ID or explicit alias, exact source and honest evidence state; reconcile prior asset sources rather than create a second catalog; retain stale observations."
+    },
+    "R-0144-C-97ec6cd2e797c046-1": {
+      "existing_id": false,
+      "line": 2153,
+      "requirement": "R-0144",
+      "text": "Compare fixed workloads with equal quality and complete feature coverage; record raw data, reproducible procedure, source/build IDs, hardware, dates and rejection/rollback; protect source/asset fidelity."
+    },
+    "R-0144-C-f0e732238427b08f-1": {
+      "existing_id": false,
+      "line": 2154,
+      "requirement": "R-0144",
+      "text": "Exercise build, PR and release gates through existing TestGrid; demonstrate a validated improvement shared across at least two compatible web games and feed findings to Engineering Atlas when authorized."
     }
   },
-  "master_sha256": "e77fcf06282d54d3b7b1076f44b57e4142e22b5df2134a053a24f62465d8badc",
+  "master_sha256": "5d1d5a38349449adc1984db1eb2d0affb772cb630340975f98a00a056f09a1a1",
   "requirements": {
     "R-0001": {
       "checks": [
@@ -2985,6 +3201,114 @@
       ],
       "line": 2075,
       "title": "— Retirement gate and professional GitHub organization"
+    },
+    "R-0133": {
+      "checks": [
+        "R-0133-C-deb04ed9a5a8f424-1",
+        "R-0133-C-21cfdd705238907f-1",
+        "R-0133-C-56e623169116f8ea-1"
+      ],
+      "line": 2084,
+      "title": "— Universal web game product contract and first vertical slice"
+    },
+    "R-0134": {
+      "checks": [
+        "R-0134-C-b93b716783e577e8-1",
+        "R-0134-C-aa0b177afe735fbe-1",
+        "R-0134-C-b523ffe3596e4201-1"
+      ],
+      "line": 2090,
+      "title": "— Shared simulation, renderer adapters and seamless dimension switching"
+    },
+    "R-0135": {
+      "checks": [
+        "R-0135-C-488a7be4cb347dea-1",
+        "R-0135-C-ca5f12a8772f2a54-1",
+        "R-0135-C-2fad1ccae02ccdb1-1"
+      ],
+      "line": 2096,
+      "title": "— Delightful embedded Creative Mode and precise Advanced Mode"
+    },
+    "R-0136": {
+      "checks": [
+        "R-0136-C-b88396e1c54e493f-1",
+        "R-0136-C-4b5db30fb359ee16-1",
+        "R-0136-C-848572066409ab65-1"
+      ],
+      "line": 2102,
+      "title": "— World building, terrain, prefabs and gameplay authoring"
+    },
+    "R-0137": {
+      "checks": [
+        "R-0137-C-faa1aa55401bda07-1",
+        "R-0137-C-35adf15454f5f51e-1",
+        "R-0137-C-3c0ddf0c40d1ed15-1"
+      ],
+      "line": 2108,
+      "title": "— Immutable Asset Factory and multi-representation exports"
+    },
+    "R-0138": {
+      "checks": [
+        "R-0138-C-e51cc47cf94855bc-1",
+        "R-0138-C-e7bb534ba869bb85-1",
+        "R-0138-C-3a21f28c6ce5e375-1"
+      ],
+      "line": 2114,
+      "title": "— Mandatory Rust Anything / Fast Anything / Shrink Anything optimization loop"
+    },
+    "R-0139": {
+      "checks": [
+        "R-0139-C-b4c1219199eaddbf-1",
+        "R-0139-C-d30e1a3fcb492432-1",
+        "R-0139-C-f61ebddf9d68862d-1"
+      ],
+      "line": 2120,
+      "title": "— High-performance web runtime, physics and worker architecture"
+    },
+    "R-0140": {
+      "checks": [
+        "R-0140-C-1ee4c24a4b17d470-1",
+        "R-0140-C-9c9db993692feba1-1",
+        "R-0140-C-8fe688fa03cb215a-1"
+      ],
+      "line": 2126,
+      "title": "— Rendering, loading, build and runtime quality optimization"
+    },
+    "R-0141": {
+      "checks": [
+        "R-0141-C-b9c4bfaad0e53c74-1",
+        "R-0141-C-715c3dfdf21adc5b-1",
+        "R-0141-C-5bc0e3ab3508b252-1"
+      ],
+      "line": 2132,
+      "title": "— Performance Center and quality-preserving adaptive modes"
+    },
+    "R-0142": {
+      "checks": [
+        "R-0142-C-fcef2c324cf600c3-1",
+        "R-0142-C-bc236e084c4474ba-1",
+        "R-0142-C-c8f17d6340f66ea9-1"
+      ],
+      "line": 2138,
+      "title": "— Local-first projects, secure Workshop community and collaboration"
+    },
+    "R-0143": {
+      "checks": [
+        "R-0143-C-42d992f6eb8b1221-1",
+        "R-0143-C-36ef18f755e2adcb-1",
+        "R-0143-C-1172b11c7fa6b2ac-1"
+      ],
+      "line": 2144,
+      "title": "— Agent skills, browser testing and AI-assisted creation"
+    },
+    "R-0144": {
+      "checks": [
+        "R-0144-C-92f08c486c670897-1",
+        "R-0144-C-97ec6cd2e797c046-1",
+        "R-0144-C-f0e732238427b08f-1"
+      ],
+      "line": 2150,
+      "title": "— Continuous Tool Lab, Engineering Atlas and release evidence"
     }
   },
   "version": 1

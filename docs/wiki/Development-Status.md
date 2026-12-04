@@ -9,3 +9,5 @@
 | Full native and standalone game studio | Open scope; no completion claims. |
 
 Read the IIS and maintain evidence per requirement. Current code must pass native and game-specific gates before it is promoted as a release.
+
+**Revision 9:** owner-approved web game lane, R-0133–R-0144, and tool research recorded in the master/index/Tool Lab. No actual PixiJS pilot, rendering switch, embedded editor, Rust migration, benchmark, skills installation or community service is verified yet. See [Game Development](Game-Development) for exact next action and source links.
