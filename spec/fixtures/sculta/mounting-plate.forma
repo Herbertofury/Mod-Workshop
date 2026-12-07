@@ -1,0 +1,5 @@
+units("mm")
+mounting_plate = box(310, 170, 12)
+  | mat("anodized_navy", color=(0.09, 0.17, 0.29), metallic=0.55, roughness=0.42)
+  | cut(cyl(16, 28), at=[(-108,0,0),(108,0,0)])
+  | unwrap(angle=45, margin=0.01)

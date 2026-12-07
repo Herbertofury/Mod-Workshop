@@ -44,7 +44,8 @@ fn output(action: ToolAction) -> Result<Value> {
     let rows = load()?;
     let confirmed = rows.iter().filter(|r| r["source_status"] == "Source confirmed").count();
     let p0 = rows.iter().filter(|r| r["comparison"]["priority"] == "P0").count();
-    let summary = json!({"mode":"offline_tool_research","as_of":"2026-11-30","source_records":rows.len(),"source_confirmed":confirmed,"unresolved":rows.len()-confirmed,"p0":p0,"runtime_comparisons_proven":0});
+    let latest = rows.iter().filter_map(|r| r["observed_on"].as_str()).max();
+    let summary = json!({"mode":"offline_tool_research","as_of":latest,"source_records":rows.len(),"source_confirmed":confirmed,"unresolved":rows.len()-confirmed,"p0":p0,"runtime_comparisons_proven":0});
     let lookup = |id: &str| -> Result<&Value> {
         rows.iter().find(|r| r["id"].as_str().is_some_and(|s| s.eq_ignore_ascii_case(id))).ok_or_else(|| format!("unknown tool ID: {id}").into())
     };
@@ -77,10 +78,17 @@ mod tests {
     #[test]
     fn complete_catalog_and_owner_reference() {
         let s = output(ToolAction::Status).unwrap();
-        assert_eq!(s["source_records"], 426);
-        assert_eq!(s["source_confirmed"], 125);
-        assert_eq!(s["unresolved"], 301);
-        assert_eq!(s["p0"], 57);
+        let rows: Vec<Value> = serde_json::from_str(REGISTRY).unwrap();
+        // Additions must not erase the historical catalog, but exact counts grow.
+        assert!(rows.len() >= 542);
+        assert_eq!(s["source_records"], rows.len());
+        let confirmed = rows.iter().filter(|r| r["source_status"] == "Source confirmed").count();
+        assert_eq!(s["source_confirmed"], confirmed);
+        assert_eq!(s["unresolved"], rows.len() - confirmed);
+        assert!(s["p0"].as_u64().unwrap() >= 79);
+        assert_eq!(s["as_of"].as_str(), rows.iter().filter_map(|r| r["observed_on"].as_str()).max());
+        let candidate = output(ToolAction::Show { id:"TOOL-543".into() }).unwrap();
+        assert_eq!(candidate["record"]["name"], "Sculta (Forma CLI)");
         assert_eq!(s["runtime_comparisons_proven"], 0);
         let a = output(ToolAction::Show { id:"TOOL-143".into() }).unwrap();
         assert_eq!(a["record"]["name"], "SkyrimModToolkit");
@@ -88,7 +96,11 @@ mod tests {
     #[test]
     fn filters_and_comparison() {
         let a = output(ToolAction::List { query:None, game:None, category:None, evidence:None, priority:Some("P0".into()) }).unwrap();
-        assert_eq!(a["total"], 57);
+        let expected = load().unwrap().into_iter()
+            .filter(|row| row["comparison"]["priority"] == "P0")
+            .collect::<Vec<_>>();
+        assert_eq!(a["total"], expected.len());
+        assert_eq!(a["records"], serde_json::json!(expected));
         let c = output(ToolAction::Compare { ids:vec!["TOOL-143".into(),"TOOL-144".into()] }).unwrap();
         assert_eq!(c["records"].as_array().unwrap().len(), 2);
         assert!(output(ToolAction::Show { id:"unknown".into() }).is_err());
