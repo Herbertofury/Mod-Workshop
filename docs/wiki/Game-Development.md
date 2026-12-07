@@ -28,6 +28,10 @@ The `standalone` profile extends the same asset vault, editor, scenes, workflow 
 
 **First vertical slice:** baseline actual INTA Free Roam → pinned PixiJS 3D proof with fallback → one shared scene/save and 2D/3D switch → fun in-world drag/drop, transforms, undo, save/reload and playtest → browser traces and visual/behavior equivalence → extract reusable integration template. Keep all previously accepted native/modding work. P0s can proceed in parallel with existing authorized work where dependencies permit.
 
+### Procedural prop pilot
+
+[Sculta asset pilot (TOOL-543)](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/SCULTA-ASSET-PILOT.md): independently imported a repeatable static GLB with correct scale and UVs. Candidate authoring helper, not a runtime or Bethesda exporter.
+
 ### Technology research links
 
 The canonical registry owns tool status, comparison plans and evidence; this is a readable source-link index for the web cohort, not a second machine-readable registry. All links were gathered from the prior research; a subset of primary pages was reopened today. Source confirmed means a page was observed, not that an implementation, exact latest version, license or benchmark has been qualified. Never invent a release or adopt an unverified repo automatically.

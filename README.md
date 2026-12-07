@@ -41,7 +41,7 @@ Run `cargo run -p mw -- catalog status` and `cargo run -p mw -- catalog sources 
 
 [Start here: Project Compass](docs/wiki/Project-Compass.md) · [Tool Lab](docs/wiki/Tool-Lab.md) · [Release Doctor](docs/wiki/Release-Doctor.md) · [Source registry](spec/tool-registry.json) · [Offline interactive Tool Lab](docs/tool-lab.html)
 
-542 research source records, 137 source-confirmed, 405 open verification; 79 P0 references (254 historical Vault observations, 181 added rows, 73 attached to existing records). Source observations are not verified installations or benchmark victories. One registry, one IIS, one evidence ledger. Query the Rust CLI with `cargo run -p mw -- tools status`, `cargo run -p mw -- tools list --priority P0`, `cargo run -p mw -- tools show TOOL-143` or `cargo run -p mw -- tools compare TOOL-143 TOOL-144`.
+543 research source records, 138 source-confirmed, 405 open verification; 79 P0 references (254 historical Vault observations, 181 added rows, 73 attached to existing records). Source observations are not verified installations or benchmark victories. One registry, one IIS, one evidence ledger. Query the Rust CLI with `cargo run -p mw -- tools status`, `cargo run -p mw -- tools list --priority P0`, `cargo run -p mw -- tools show TOOL-143` or `cargo run -p mw -- tools compare TOOL-143 TOOL-144`.
 
 ## Block-game development
 
