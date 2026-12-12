@@ -117,6 +117,9 @@ pub(super) fn gltf(doc: &Value, out: &mut Value, vrm: bool) {
         "license_name":name(&meta["licenseName"]),"avatar_permission":name(&meta[if modern{"avatarPermission"}else{"allowedUserName"}]),
         "commercial_usage":name(&meta[if modern{"commercialUsage"}else{"commercialUssageName"}]),
         "redistribution_declared":meta["allowRedistribution"].as_bool()});
+    if modern {
+        out["vrm"]["modification"] = json!(name(&meta["modification"]).unwrap_or("prohibited"));
+    }
 }
 
 pub(super) fn bvh(path: &Path) -> io::Result<Value> {

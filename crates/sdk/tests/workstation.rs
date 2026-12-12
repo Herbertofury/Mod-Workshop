@@ -33,7 +33,10 @@ fn creative_conversions() {
                     assert!(result.bytes > 0);
                     if result.format == "glb" {
                         let model = mw_sdk::mesh::Model::load(&lib, &result).unwrap();
-                        vertices.push(model.triangles);
+                        assert!(model.triangles > 0);
+                        if matches!(*f, "glb" | "glb-lod50" | "glb-lod25") {
+                            vertices.push(model.triangles);
+                        }
                     }
                     println!(
                         "{f}: {} bytes in {:?} · triangles {:?}",
@@ -48,7 +51,8 @@ fn creative_conversions() {
                 }
             }
         }
-        if vertices.len() == 3 {
+        if recipes::supported(&item).contains(&"glb-lod25") {
+            assert_eq!(vertices.len(), 3, "missing static mesh or LOD");
             println!("Rendered triangle counts alongside all node instances {vertices:?}");
             assert!(vertices[2] < vertices[1] && vertices[1] < vertices[0]);
         }

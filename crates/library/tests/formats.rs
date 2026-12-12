@@ -234,12 +234,19 @@ fn bvh_and_vrm_rig_evidence() {
     assert_eq!(a.technical["fps"], 25.);
     assert_eq!(a.technical["duration_ms"], 80);
     let file = dir.path().join("character.vrm");
-    for modern in [true, false] {
-        let ext = if modern {
+    for (modern, modification) in [
+        (true, None),
+        (true, Some("allowModification")),
+        (false, None),
+    ] {
+        let mut ext = if modern {
             serde_json::json!({"VRMC_vrm":{"specVersion":"1.0","meta":{"name":"Sample","authors":["Workshop"],"allowRedistribution":true},"humanoid":{"humanBones":{"hips":{"node":0}}},"expressions":{"preset":{"blink":{}}}}})
         } else {
             serde_json::json!({"VRM":{"specVersion":"0.0","meta":{"title":"Sample","author":"Workshop"},"humanoid":{"humanBones":[{"bone":"hips","node":0}]},"blendShapeMaster":{"blendShapeGroups":[{}]}}})
         };
+        if let Some(rule) = modification {
+            ext["VRMC_vrm"]["meta"]["modification"] = serde_json::json!(rule);
+        }
         let doc = serde_json::json!({"asset":{"version":"2.0"},"accessors":[{"min":[1.0],"max":[2.5],"count":3}],"nodes":[{"name":"hips"}],"skins":[{"joints":[0]}],"animations":[{"name":"Hop","channels":[{"target":{"path":"rotation","node":0}}],"samplers":[{"input":0}]}],"extensions":ext});
         let mut bytes = serde_json::to_vec(&doc).unwrap();
         while !bytes.len().is_multiple_of(4) {
@@ -254,6 +261,14 @@ fn bvh_and_vrm_rig_evidence() {
         fs::write(&file, raw).unwrap();
         let a = lib.import(&file, Source::default()).unwrap();
         assert_eq!(a.technical["vrm"]["name"], "Sample");
+        if modern {
+            assert_eq!(
+                a.technical["vrm"]["modification"],
+                modification.unwrap_or("prohibited")
+            );
+        } else {
+            assert!(a.technical["vrm"].get("modification").is_none());
+        }
         assert_eq!(a.technical["vrm"]["humanoid_bones"], 1);
         assert_eq!(a.technical["vrm"]["expressions"], 1);
         assert_eq!(a.technical["clips"][0]["duration_seconds"], 1.5);

@@ -1,6 +1,6 @@
 //! Fixed workstation recipes are available to scoped clients. Raw vendor CLI
-//! arguments stay in the user's terminal. Each recipe produces one standalone
-//! file and records the exact installed executable and original content digest.
+//! arguments stay in the user's terminal. Single-source recipes attach a
+//! verified derivative. Sprite atlases carry all source IDs in a companion file.
 use super::*;
 use library::Derivative;
 use std::{
@@ -9,8 +9,25 @@ use std::{
 };
 use tools::{Workstation, app_command};
 
+pub mod atlas;
+mod geometry;
+
+/// Availability for menus. Each vendor executable is checked again by digest
+/// at execution time, without rehashing multi-megabyte applications per frame.
+pub fn installed(ws: &Workstation, format: &str) -> bool {
+    provider(format).is_some_and(|id| id == "workshop" || ws.tools.contains_key(id))
+}
+
 pub fn supported(a: &Asset) -> &'static [&'static str] {
-    if a.derivative.is_some() || a.source.mature || a.source.rights.modification == Some(false) {
+    if a.derivative.is_some()
+        || a.source.mature
+        || a.source.rights.modification == Some(false)
+        || a.technical["vrm"]["modification"] == "prohibited"
+        || matches!(
+            a.technical["vrm"]["license_name"].as_str(),
+            Some("CC_BY_ND" | "CC_BY_NC_ND")
+        )
+    {
         return &[];
     }
     match a.format.as_str() {
@@ -28,6 +45,8 @@ pub fn supported(a: &Asset) -> &'static [&'static str] {
                     "fbx",
                     "usdc",
                     "tcraft",
+                    "glb-collision",
+                    "godot-collision",
                 ]
             } else {
                 &["glb", "blend", "obj", "fbx", "usdc", "tcraft"]
@@ -41,7 +60,14 @@ pub fn supported(a: &Asset) -> &'static [&'static str] {
             "obj",
             "fbx",
             "usdc",
+            "glb-static",
+            "glb-collision",
+            "godot-collision",
         ],
+        "obj" | "fbx" => &["glb-static", "glb-collision", "godot-collision"],
+        "vrm" if a.technical["unresolved_references"] != true && a.technical["vrm"].is_object() => {
+            &["glb-static", "glb-collision", "godot-collision"]
+        }
         "jpg" | "jpeg" | "png" | "bmp" | "tga" | "webp" | "tiff" => {
             &["png", "webp", "tif", "exr", "pcraft", "psd"]
         }
@@ -53,6 +79,8 @@ pub fn provider(format: &str) -> Option<&'static str> {
     Some(match format {
         "glb" | "glb-lod50" | "glb-lod25" | "blend" | "obj" | "fbx" | "usdc" => "blender",
         "tcraft" => "texturecraft",
+        "glb-static" => "workshop",
+        "glb-collision" | "godot-collision" => "hullyeah",
         "tif" | "exr" | "psd" | "pcraft" => "photocraft",
         "png" | "webp" | "wav" | "flac" | "ogg" => "ffmpeg",
         _ => return None,
@@ -98,18 +126,42 @@ pub(crate) fn check_model(lib: &Library, a: &Asset) -> Result<()> {
     {
         return Err("Model outside the interactive processing budget".into());
     }
-    if !matches!(a.format.as_str(), "glb" | "gltf") {
+    if !matches!(a.format.as_str(), "glb" | "gltf" | "vrm") {
         return Ok(());
     }
     let bytes = fs::read(lib.path(a).map_err(msg)?).map_err(msg)?;
     let glb;
-    let json = if a.format == "glb" {
+    let json = if a.format != "gltf" {
         glb = gltf::binary::Glb::from_slice(&bytes).map_err(msg)?;
         glb.json.as_ref()
     } else {
         &bytes
     };
     let v: Value = serde_json::from_slice(json).map_err(msg)?;
+    // Check the document too. Older library records may lack these fields.
+    let modern = &v["extensions"]["VRMC_vrm"];
+    let legacy = &v["extensions"]["VRM"];
+    if !modern.is_null()
+        && !matches!(
+            modern["meta"]["modification"].as_str(),
+            Some("allowModification" | "allowModificationRedistribution")
+        )
+    {
+        return Err("VRM 1.0 has no modification permission".into());
+    }
+    if !legacy.is_null() {
+        match legacy["meta"]["licenseName"].as_str() {
+            Some("CC_BY_ND" | "CC_BY_NC_ND") => {
+                return Err("VRM has a no-derivatives declaration".into());
+            }
+            Some("CC0" | "CC_BY" | "CC_BY_NC" | "CC_BY_SA" | "CC_BY_NC_SA") => {}
+            _ if a.source.rights.modification == Some(true) => {}
+            _ => return Err("VRM 0.x requires a recorded modification permission".into()),
+        }
+    }
+    if a.format == "vrm" && !modern.is_object() && !legacy.is_object() {
+        return Err("Missing VRM extension".into());
+    }
     for group in ["images", "buffers"] {
         for obj in v[group].as_array().into_iter().flatten() {
             let Some(uri) = obj["uri"].as_str() else {
@@ -137,6 +189,9 @@ pub(crate) fn create(ws: &Workstation, lib: &Library, a: &Asset, f: &str) -> Res
         return Err("Unsupported conversion for this master".into());
     }
     let vendor = provider(f).ok_or("No registered recipe")?;
+    if matches!(vendor, "workshop" | "hullyeah") {
+        return geometry::create(ws, lib, a, f);
+    }
     let t = ws.tool(vendor)?;
     let input = lib.path(a).map_err(msg)?;
     let temp = tempfile::Builder::new()

@@ -375,6 +375,17 @@ impl Model {
     pub fn materials(&self) -> &[Material] {
         &self.materials
     }
+    /// Static, transformed triangles in the source coordinate space for the export recipes.
+    /// Consume the rest frame so large meshes do not require a second vertex allocation.
+    pub(crate) fn into_rest_vertices(self) -> impl ExactSizeIterator<Item = [f32; 9]> {
+        let Bounds { center, extent } = self.bounds;
+        self.rest.points.into_iter().map(move |p| {
+            let position = Vec3::from_slice(&p) * extent + center;
+            [
+                position.x, position.y, position.z, p[3], p[4], p[5], p[6], p[7], p[8],
+            ]
+        })
+    }
     pub fn lod_count(&self) -> usize {
         self.rig.as_ref().map_or(1, |r| r.lod_count)
     }

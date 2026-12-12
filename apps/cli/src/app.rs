@@ -2,6 +2,7 @@ use clap::{Args, Subcommand};
 use mw_sdk::{
     Settings,
     library::{Derivative, Library},
+    recipes::atlas,
     tools::Workstation,
 };
 use serde_json::json;
@@ -65,7 +66,7 @@ enum Action {
     Recipes {
         master: String,
     },
-    /// Produce a derivative with Blender, TextureCraft, PhotoCraft or FFmpeg.
+    /// Produce a verified derivative with Workshop or a registered artist tool.
     Convert {
         master: String,
         format: String,
@@ -75,6 +76,24 @@ enum Action {
         format: String,
         #[arg(required = true)]
         masters: Vec<String>,
+    },
+    /// Pack ordered PNG originals into an immutable atlas and JSON frame map.
+    Atlas {
+        /// Maximum width including edge padding.
+        #[arg(long, default_value_t = 2048)]
+        width: u32,
+        /// Repeat each edge by this many pixels on each side.
+        #[arg(long, default_value_t = 2)]
+        padding: u32,
+        /// Check the layout and compute hashes without writing the atlas.
+        #[arg(long)]
+        dry_run: bool,
+        #[arg(required = true)]
+        masters: Vec<String>,
+    },
+    /// Compare a saved atlas with a fresh build from its original PNGs.
+    VerifyAtlas {
+        key: String,
     },
     /// Check the existing workstation manager, without applying an update.
     Updates {
@@ -126,6 +145,8 @@ pub fn run(o: Options) -> Result<(), Box<dyn std::error::Error>> {
             let code = ws.run(&id, &args, &cwd.unwrap_or(std::env::current_dir()?))?;
             std::process::exit(code)
         }
+        Action::Atlas{width,padding,dry_run,masters}=>json!(atlas::build(&lib()?, &masters, atlas::Options{width,padding},dry_run)?),
+        Action::VerifyAtlas{key}=>json!(atlas::verify(&lib()?, &key)?),
         Action::Batch{format,masters}=>{
             let l=lib()?;
             let mut seen=std::collections::BTreeSet::new();
@@ -150,7 +171,7 @@ pub fn run(o: Options) -> Result<(), Box<dyn std::error::Error>> {
             let work = work.unwrap_or_else(|| l.root().join("Working Files"));
             ws.open(&id, asset.as_deref().map(|a| (&l, a)), &work)?
         }
-        Action::Recipes{master}=>json!(mw_sdk::recipes::supported(&lib()?.verify(&master)?).iter().map(|f|json!({"format":f,"tool":mw_sdk::recipes::provider(f),"installed":mw_sdk::recipes::provider(f).is_some_and(|t|ws.tools.contains_key(t))})).collect::<Vec<_>>()),
+        Action::Recipes{master}=>json!(mw_sdk::recipes::supported(&lib()?.verify(&master)?).iter().map(|f|json!({"format":f,"tool":mw_sdk::recipes::provider(f),"installed":mw_sdk::recipes::installed(&ws,f)})).collect::<Vec<_>>()),
         Action::Convert { master, format } => json!(ws.convert(&lib()?, &master, &format)?),
         Action::Collect {
             id,
