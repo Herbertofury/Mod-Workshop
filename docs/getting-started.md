@@ -96,6 +96,10 @@ Read the [agent instructions](../skills/cli-anything-mod-workshop/SKILL.md). Use
 
 Run `scope` to check permissions. Only add flags needed for the current job. Use `--allow-download polyhaven --max-bytes 16777216` for bounded acquisition, `--allow-edit` for annotations, `--allow-convert` for fixed recipes, `--import-from FOLDER` for intake, or `--export-to FOLDER` for new projects. Supply a [progress token](https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/progress) to receive download events. Close stdin when done.
 
+Use `semantic_search` and `related_assets` for [offline discovery](intelligence.md). Review `suggest_metadata` before calling `apply_metadata` with edit scope. For the [separate agent bookmark list](library-sdk.md#agent-bookmarks), `saved_list` requires `--allow-saved`. Its `save` and `unsave` methods require both `--allow-saved` and `--allow-edit`. These methods have no access to personal saved items, provider profiles or synced follows.
+
+To check [GitHub readiness](account-sync.md) without returning a profile name or email, grant `--allow-account-status` and call `account_status` with `{}`. The check uses the bound GitHub CLI and can contact GitHub. The agent cannot switch accounts, start sign-in or change stars and follows.
+
 ## Reuse selected assets
 
 ```powershell

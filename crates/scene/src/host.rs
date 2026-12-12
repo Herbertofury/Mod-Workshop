@@ -28,7 +28,7 @@ const RUNTIME_FILES: [&str; 14] = [
     "pixijs-3d-meshopt.min.mjs",
     "THIRD-PARTY.txt",
 ];
-const STUDIO_FILES: [&str; 2] = ["media.mjs","studio.mjs"];
+const STUDIO_FILES: [&str; 2] = ["media.mjs", "studio.mjs"];
 const MAX_FILE: u64 = 128 << 20;
 const MAX_PACKAGE: u64 = 384 << 20;
 const MAX_FILES: usize = 8192;
@@ -217,7 +217,7 @@ impl Snapshot {
             "mw-scene-web/2" => &STUDIO_FILES,
             _ => return Err(bad("unexpected web runtime version")),
         };
-        if manifest.files.len() != RUNTIME_FILES.len()+extra.len() {
+        if manifest.files.len() != RUNTIME_FILES.len() + extra.len() {
             return Err(bad("unexpected web runtime version or file list"));
         }
         let mut site = Self {
@@ -319,6 +319,7 @@ impl Snapshot {
                 include_str!("../embed/game-bridge.mjs"),
             ),
             ("_mw/embedded.mjs", include_str!("../embed/embedded.mjs")),
+            ("_mw/models.mjs", include_str!("../embed/models.mjs")),
             ("_mw/embedded.css", include_str!("../embed/embedded.css")),
             ("_mw/embedded.html", include_str!("../embed/embedded.html")),
         ] {
@@ -337,7 +338,11 @@ impl Snapshot {
     pub fn runtime_files(&self) -> impl Iterator<Item = (&str, &[u8])> {
         self.files
             .iter()
-            .filter(|(k, _)| k.as_str() == "runtime.json" || RUNTIME_FILES.contains(&k.as_str()) || STUDIO_FILES.contains(&k.as_str()))
+            .filter(|(k, _)| {
+                k.as_str() == "runtime.json"
+                    || RUNTIME_FILES.contains(&k.as_str())
+                    || STUDIO_FILES.contains(&k.as_str())
+            })
             .map(|(k, v)| (k.as_str(), v.as_slice()))
     }
     /// Bind IPv4 loopback only. Passing zero selects an available ephemeral port.

@@ -799,9 +799,9 @@
       "home": "https://godotengine.org/asset-library/asset",
       "login": "https://godotengine.org/asset-library/login",
       "library": null,
-      "help": null,
+      "help": "https://docs.godotengine.org/en/stable/community/asset_library/using_assetlib.html",
       "kind": "browser",
-      "note": "Use the Godot Asset Library account for community features. Check the project source before installing an add-on.",
+      "note": "Public asset pages and KayKit downloads need no account. Use the Godot Asset Library account for community features. Verify the license for each project.",
       "evidence": "https://godotengine.org/asset-library/login",
       "private": false
     },
@@ -3407,6 +3407,30 @@
       "kind": "browser",
       "note": "Zenodo hosts the public dataset. Its account is separate from Freesound. Review the metadata license and each recording’s license independently.",
       "evidence": "https://zenodo.org/login/",
+      "private": false
+    },
+    {
+      "id": "oga-quaternius",
+      "name": "Quaternius via Zuujis",
+      "home": "https://github.com/zuujis-cc0/opengameart-quaternius-3d-art",
+      "login": "https://github.com/login",
+      "library": null,
+      "help": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github",
+      "kind": "browser",
+      "note": "The mirror uses GitHub. Choose Quaternius or OpenGameArt separately for the original sites.",
+      "evidence": "https://github.com/login",
+      "private": false
+    },
+    {
+      "id": "kitpile",
+      "name": "Kitpile",
+      "home": "https://kitpile.com/en/",
+      "login": "https://kitpile.com/en/login",
+      "library": null,
+      "help": "https://kitpile.com/en/faq",
+      "kind": "browser",
+      "note": "No sign-in is needed for public downloads. Kitpile uses an email code for uploads.",
+      "evidence": "https://kitpile.com/en/faq",
       "private": false
     }
   ]

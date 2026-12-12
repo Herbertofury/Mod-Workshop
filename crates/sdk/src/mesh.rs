@@ -1,13 +1,138 @@
 //! Bounded local glTF/GLB preview. Reads only the verified model and manifest siblings.
-//! Static geometry, node transforms and material factors; no external URI fetching.
+//! Node animation, skinning and material previews stay local. Orbit changes reuse the uploaded pose.
+mod asset;
+mod motion;
+mod renderer;
+mod rig;
 use super::*;
+pub use asset::Material;
 use glam::{Mat4, Vec3};
+use renderer::Renderer;
+use rig::{Frame, Rig};
 use std::sync::{Mutex, OnceLock};
 use wgpu::{self as gpu, util::DeviceExt};
-type Vertex = [f32; 9];
+type Vertex = [f32; 16];
+use std::sync::atomic::{AtomicU64, Ordering};
+static NEXT_MODEL: AtomicU64 = AtomicU64::new(1);
+const SIZE: u32 = 640;
+/// Diffuse image-based lighting projected from an HDR or OpenEXR panorama.
+/// Copy this small value into the camera. The source image can then be released.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Lighting(pub(crate) [[f32; 4]; 9]);
+
+/// Angles are radians, pan uses viewport fractions (+right, +down), exposure uses stops.
+/// Time is in seconds, clamped to the track endpoints. None shows the authored rest pose.
+#[derive(Clone, Copy, Debug)]
+pub struct View {
+    pub yaw: f32,
+    pub pitch: f32,
+    pub zoom: f32,
+    pub pan: [f32; 2],
+    pub wire: bool,
+    pub light: f32,
+    pub lighting: Option<Lighting>,
+    pub exposure: f32,
+    pub clip: Option<usize>,
+    pub time: f32,
+    pub skeleton: bool,
+    pub morph: f32,
+    pub target: usize,
+    pub material: Option<usize>,
+    pub lod: usize,
+}
+impl Default for View {
+    fn default() -> Self {
+        Self {
+            yaw: 0.52,
+            pitch: 0.32,
+            zoom: 1.55,
+            pan: [0.; 2],
+            wire: false,
+            light: 0.,
+            lighting: None,
+            exposure: 0.,
+            clip: None,
+            time: 0.,
+            skeleton: false,
+            morph: 0.,
+            target: 0,
+            material: None,
+            lod: 0,
+        }
+    }
+}
+#[derive(Clone, Debug)]
+pub struct Clip {
+    pub name: String,
+    pub duration: f32,
+}
 pub struct Model {
-    points: Vec<Vertex>,
+    key: u64,
+    rest: Frame,
+    bounds: Bounds,
+    rig: Option<Rig>,
     pub triangles: usize,
+    clips: Vec<Clip>,
+    materials: Vec<Material>,
+    textures: Vec<image::RgbaImage>,
+}
+#[derive(Clone, Copy)]
+struct Bounds {
+    center: Vec3,
+    extent: f32,
+}
+impl Bounds {
+    fn measure(points: &[Vertex]) -> Result<Self> {
+        if points.is_empty() || points.len() > 3_000_000 || !points.len().is_multiple_of(3) {
+            return Err("Triangle budget or alignment invalid".into());
+        }
+        let mut lo = Vec3::splat(f32::MAX);
+        let mut hi = -lo;
+        for p in points {
+            let v = Vec3::from_slice(p);
+            lo = lo.min(v);
+            hi = hi.max(v);
+        }
+        let center = (lo + hi) * 0.5;
+        let extent = (hi - lo).max_element();
+        if !center.is_finite() || !extent.is_finite() || extent <= 0. {
+            return Err("Empty model bounds".into());
+        }
+        Ok(Self { center, extent })
+    }
+    fn apply(&self, frame: &mut Frame) -> Result<()> {
+        let normalize = |p: Vec3| (p - self.center) / self.extent;
+        for p in &mut frame.points {
+            let v = normalize(Vec3::from_slice(p));
+            p[..3].copy_from_slice(&v.to_array());
+            if p.iter().any(|x| !x.is_finite()) {
+                return Err("Non-finite model attributes".into());
+            }
+        }
+        for (a, b) in &mut frame.bones {
+            *a = normalize(*a);
+            *b = normalize(*b)
+        }
+        Ok(())
+    }
+}
+fn array<const N: usize>(v: &Value, default: [f32; N]) -> Result<[f32; N]> {
+    if v.is_null() {
+        return Ok(default);
+    }
+    let a = v
+        .as_array()
+        .filter(|a| a.len() == N)
+        .ok_or("Invalid vector length")?;
+    let mut result = default;
+    for (out, value) in result.iter_mut().zip(a) {
+        *out = value
+            .as_f64()
+            .map(|x| x as f32)
+            .filter(|n| n.is_finite())
+            .ok_or("Invalid vector component")?
+    }
+    Ok(result)
 }
 fn component(b: &[u8], kind: u64, norm: bool) -> Result<f32> {
     let (f, scale) = match kind {
@@ -33,59 +158,118 @@ fn number(v: &Value) -> Result<usize> {
         .filter(|x| *x <= 256 << 20)
         .ok_or_else(|| "Invalid buffer index".to_owned())
 }
-fn values<const N: usize>(doc: &Value, buf: &[Vec<u8>], idx: &Value) -> Result<Vec<[f32; N]>> {
-    let a = &doc["accessors"][number(idx)?];
-    if !a["sparse"].is_null() || a["type"] != if N == 1 { "SCALAR" } else { "VEC3" } {
-        return Err("Unsupported sparse or typed accessor".into());
-    }
-    let v = &doc["bufferViews"][number(&a["bufferView"])?];
-    let data = buf
-        .get(number(&v["buffer"])?)
-        .ok_or("Missing model buffer")?;
-    let offset = |v: &Value| {
-        if v["byteOffset"].is_null() {
-            Ok(0)
-        } else {
-            number(&v["byteOffset"])
+struct Source<'a> {
+    doc: &'a Value,
+    buf: &'a [Vec<u8>],
+    remaining: std::cell::Cell<usize>,
+}
+impl Source<'_> {
+    fn read<const N: usize>(
+        &self,
+        a: &Value,
+        k: u64,
+        norm: bool,
+        count: usize,
+        sparse: bool,
+    ) -> Result<impl Iterator<Item = Result<[f32; N]>> + '_> {
+        let v = &self.doc["bufferViews"][number(&a["bufferView"])?];
+        let offset = |v: &Value| {
+            v.get("byteOffset")
+                .map(number)
+                .transpose()
+                .map(|v| v.unwrap_or(0))
+        };
+        let start = offset(v)?;
+        let len = number(&v["byteLength"])?;
+        let data = self
+            .buf
+            .get(number(&v["buffer"])?)
+            .and_then(|b| b.get(start..start + len))
+            .ok_or("Bad model buffer view")?
+            .get(offset(a)?..)
+            .ok_or("Bad accessor offset")?;
+        let bytes = match k {
+            5120 | 5121 => 1,
+            5122 | 5123 => 2,
+            5125 | 5126 => 4,
+            _ => return Err("Invalid component".into()),
+        };
+        let stride = v
+            .get("byteStride")
+            .map(number)
+            .transpose()?
+            .unwrap_or(bytes * N);
+        if (sparse && v.get("byteStride").is_some())
+            || stride < bytes * N
+            || stride > 252
+            || (count - 1) * stride + bytes * N > data.len()
+        {
+            return Err("Accessor outside preview limits".into());
         }
-    };
-    let start = offset(v)?;
-    let len = number(&v["byteLength"])?;
-    let data = data
-        .get(start..start + len)
-        .ok_or("Bad buffer view")?
-        .get(offset(a)?..)
-        .ok_or("Bad accessor offset")?;
-    let k = a["componentType"].as_u64().ok_or("No component type")?;
-    let bytes = match k {
-        5120 | 5121 => 1,
-        5122 | 5123 => 2,
-        5125 | 5126 => 4,
-        _ => return Err("Invalid component".into()),
-    };
-    let stride = if v["byteStride"].is_null() {
-        bytes * N
-    } else {
-        number(&v["byteStride"])?
-    };
-    let count = number(&a["count"])?;
-    if count == 0
-        || count > 3_000_000
-        || stride < bytes * N
-        || stride > 252
-        || (count - 1) * stride + bytes * N > data.len()
-    {
-        return Err("Accessor outside preview limits".into());
-    }
-    (0..count)
-        .map(|i| {
+        Ok((0..count).map(move |i| {
             let mut p = [0.; N];
             for (j, x) in p.iter_mut().enumerate() {
-                *x = component(&data[i * stride + j * bytes..], k, a["normalized"] == true)?;
+                *x = component(&data[i * stride + j * bytes..], k, norm)?
             }
             Ok(p)
-        })
-        .collect()
+        }))
+    }
+    fn values<const N: usize>(&self, idx: &Value) -> Result<Vec<[f32; N]>> {
+        let kind = match N {
+            1 => "SCALAR",
+            2 => "VEC2",
+            3 => "VEC3",
+            4 => "VEC4",
+            16 => "MAT4",
+            _ => return Err("Unsupported element size".into()),
+        };
+        let a = &self.doc["accessors"][number(idx)?];
+        let count = number(&a["count"])?;
+        let k = a["componentType"].as_u64().ok_or("No component type")?;
+        let norm = a["normalized"] == true;
+        if a["type"] != kind
+            || !(1..=3_000_000).contains(&count)
+            || (norm && matches!(k, 5125 | 5126))
+        {
+            return Err("Inconsistent accessor type or count".into());
+        }
+        self.remaining.set(
+            self.remaining
+                .get()
+                .checked_sub(count * N)
+                .ok_or("Combined attribute limit exceeded")?,
+        );
+        let mut values = if !a["bufferView"].is_null() {
+            self.read::<N>(a, k, norm, count, false)?
+                .collect::<Result<_>>()?
+        } else if a["sparse"].is_object() {
+            vec![[0.; N]; count]
+        } else {
+            return Err("Accessor has no data".into());
+        };
+        if let Some(sparse) = a.get("sparse") {
+            let n = number(&sparse["count"])?;
+            let indices = &sparse["indices"];
+            let index_type = indices["componentType"]
+                .as_u64()
+                .ok_or("Missing sparse index type")?;
+            if !(1..=count).contains(&n) || !matches!(index_type, 5121 | 5123 | 5125) {
+                return Err("Invalid sparse accessor".into());
+            }
+            let ids = self.read::<1>(indices, index_type, false, n, true)?;
+            let overrides = self.read::<N>(&sparse["values"], k, norm, n, true)?;
+            let mut next = 0;
+            for (id, entry) in ids.zip(overrides) {
+                let i = id?[0] as usize;
+                if i < next || i >= count {
+                    return Err("Invalid sparse index order or range".into());
+                }
+                values[i] = entry?;
+                next = i + 1;
+            }
+        }
+        Ok(values)
+    }
 }
 impl Model {
     pub fn supports(ext: &str) -> bool {
@@ -113,332 +297,136 @@ impl Model {
                 .iter()
                 .any(|f| ext.eq_ignore_ascii_case(f))
         }) {
-            return Self::normalized(lib.preview_vertices(&a).map_err(msg)?);
+            let points = lib
+                .preview_vertices(&a)
+                .map_err(msg)?
+                .into_iter()
+                .map(|[x, y, z, nx, ny, nz, r, g, b]| {
+                    [x, y, z, nx, ny, nz, r, g, b, 0., 0., -1., -1., 0., 1., -1.]
+                })
+                .collect();
+            return Self::new(
+                Frame {
+                    points,
+                    bones: vec![],
+                },
+                None,
+                vec![],
+                vec![],
+                vec![],
+            );
         }
         if fs::metadata(&path).map_err(msg)?.len() > 96 << 20 {
             return Err("Large embedded mesh".into());
         }
-        let file = fs::read(&path).map_err(msg)?;
+        let file = asset::bounded_file(
+            &path,
+            96 << 20,
+            (a.format != "tcraft").then_some(a.sha256.as_str()),
+        )?;
         let (json, bin) = if file.starts_with(b"glTF") {
             let glb = gltf::binary::Glb::from_slice(&file).map_err(msg)?;
             (glb.json.into_owned(), glb.bin.map(|v| v.into_owned()))
         } else {
             (file, None)
         };
+        if json.len() > 32 << 20 {
+            return Err("Large model document".into());
+        }
         let doc: Value = serde_json::from_slice(&json).map_err(msg)?;
-        let mut buffers = vec![];
-        let mut bin = bin;
-        let mut budget = 256usize << 20;
-        for b in doc["buffers"].as_array().ok_or("Missing buffers")? {
-            let bytes = if let Some(uri) = b["uri"].as_str() {
-                let d = a
-                    .dependencies
-                    .iter()
-                    .find(|d| d.path == uri)
-                    .ok_or("Buffer is not a verified sibling")?;
-                if d.bytes > budget as u64 {
-                    return Err("Large buffer".into());
-                }
-                fs::read(path.parent().unwrap().join(&d.path)).map_err(msg)?
-            } else {
-                bin.take().ok_or("No binary chunk")?
-            };
-            budget = budget
-                .checked_sub(bytes.len())
-                .ok_or("Oversized buffer set")?;
-            buffers.push(bytes);
-        }
-        let mut points = vec![];
-        let scene = doc["scene"].as_u64().unwrap_or(0) as usize;
-        let mut todo = vec![];
-        for n in doc["scenes"][scene]["nodes"]
-            .as_array()
-            .ok_or("Missing default scene")?
-        {
-            todo.push((number(n)?, Mat4::IDENTITY));
-        }
-        let mut seen = std::collections::HashSet::new();
-        while let Some((id, parent)) = todo.pop() {
-            if !seen.insert(id) || seen.len() > 100_000 {
-                return Err("Invalid scene tree".into());
-            }
-            let node = &doc["nodes"][id];
-            let matrix = if node["matrix"].is_array() {
-                Mat4::from_cols_array(&serde_json::from_value(node["matrix"].clone()).map_err(msg)?)
-            } else {
-                let arr = |s: &str, def: [f32; 3]| {
-                    Vec3::from_array(serde_json::from_value(node[s].clone()).unwrap_or(def))
-                };
-                Mat4::from_scale_rotation_translation(
-                    arr("scale", [1.; 3]),
-                    glam::Quat::from_array(
-                        serde_json::from_value(node["rotation"].clone())
-                            .unwrap_or([0., 0., 0., 1.]),
-                    ),
-                    arr("translation", [0.; 3]),
-                )
-            };
-            let transform = parent * matrix;
-            for n in node["children"].as_array().into_iter().flatten() {
-                todo.push((number(n)?, transform))
-            }
-            if node["mesh"].is_null() {
-                continue;
-            }
-            for p in doc["meshes"][number(&node["mesh"])?]["primitives"]
-                .as_array()
-                .ok_or("Missing primitives")?
-            {
-                if p["mode"].as_u64().unwrap_or(4) != 4 {
-                    return Err("Only triangle meshes supported".into());
-                }
-                let positions = values::<3>(&doc, &buffers, &p["attributes"]["POSITION"])?;
-                let idx: Vec<usize> = if p["indices"].is_null() {
-                    (0..positions.len()).collect()
-                } else {
-                    values::<1>(&doc, &buffers, &p["indices"])?
-                        .into_iter()
-                        .map(|v| v[0] as usize)
-                        .collect()
-                };
-                if points.len() + idx.len() > 3_000_000 || !idx.len().is_multiple_of(3) {
-                    return Err("Geometry outside preview limits".into());
-                }
-                let c: [f32; 4] = p["material"]
-                    .as_u64()
-                    .and_then(|m| {
-                        serde_json::from_value(
-                            doc["materials"][m as usize]["pbrMetallicRoughness"]["baseColorFactor"]
-                                .clone(),
-                        )
-                        .ok()
-                    })
-                    .unwrap_or([0.59, 0.65, 0.72, 1.]);
-                for tri in idx.as_chunks::<3>().0 {
-                    let mut pos = [Vec3::ZERO; 3];
-                    for (i, j) in tri.iter().enumerate() {
-                        pos[i] = transform.transform_point3(Vec3::from_array(
-                            *positions.get(*j).ok_or("Bad triangle")?,
-                        ));
-                        if !pos[i].is_finite() {
-                            return Err("Invalid position".into());
-                        }
-                    }
-                    let normal = (pos[1] - pos[0]).cross(pos[2] - pos[0]).normalize_or_zero();
-                    for v in pos {
-                        points.push([
-                            v.x, v.y, v.z, normal.x, normal.y, normal.z, c[0], c[1], c[2],
-                        ])
-                    }
-                }
-            }
-        }
-        Self::normalized(points)
+        drop(json);
+        let base = path.parent().ok_or("Missing model path")?;
+        let buffers = asset::buffers(&doc, base, &a, bin)?;
+        let input = Source {
+            doc: &doc,
+            buf: &buffers,
+            remaining: std::cell::Cell::new(48 << 20),
+        };
+        let (materials, textures) = asset::materials(&input, base, &a)?;
+        let (rig, clips) = Rig::read(&input, &materials)?;
+        drop(buffers);
+        drop(doc);
+        let rest = rig.sample(&View::default())?;
+        Self::new(rest, Some(rig), clips, materials, textures)
     }
-    fn normalized(mut points: Vec<Vertex>) -> Result<Self> {
-        if points.is_empty() || points.len() > 3_000_000 || !points.len().is_multiple_of(3) {
-            return Err("Triangle budget or alignment invalid".into());
-        }
-        let mut lo = Vec3::splat(f32::MAX);
-        let mut hi = -lo;
-        for p in &points {
-            if p.iter().any(|v| !v.is_finite()) {
-                return Err("Non-finite vertex data".into());
-            }
-            let v = Vec3::from_slice(p);
-            lo = lo.min(v);
-            hi = hi.max(v)
-        }
-        let center = (lo + hi) * 0.5;
-        let extent = (hi - lo).max_element();
-        if !extent.is_finite() || extent <= 0. {
-            return Err("Empty bounds".into());
-        }
-        for p in &mut points {
-            let v = (Vec3::from_slice(p) - center) / extent;
-            p[..3].copy_from_slice(&v.to_array())
-        }
+    fn new(
+        mut rest: Frame,
+        rig: Option<Rig>,
+        clips: Vec<Clip>,
+        materials: Vec<Material>,
+        textures: Vec<image::RgbaImage>,
+    ) -> Result<Self> {
+        let bounds = Bounds::measure(&rest.points)?;
+        bounds.apply(&mut rest)?;
+        let key = NEXT_MODEL.fetch_add(1, Ordering::Relaxed);
+        let triangles = rest.points.len() / 3;
+        let rig = rig.filter(|r| r.lod_count > 1 || r.morph_count > 0 || !clips.is_empty());
         Ok(Self {
-            triangles: points.len() / 3,
-            points,
+            key,
+            rest,
+            bounds,
+            rig,
+            triangles,
+            clips,
+            materials,
+            textures,
         })
     }
+    pub fn materials(&self) -> &[Material] {
+        &self.materials
+    }
+    pub fn lod_count(&self) -> usize {
+        self.rig.as_ref().map_or(1, |r| r.lod_count)
+    }
+    pub fn clips(&self) -> &[Clip] {
+        &self.clips
+    }
+    pub fn joint_count(&self) -> usize {
+        self.rest.bones.len()
+    }
+    pub fn morph_count(&self) -> usize {
+        self.rig.as_ref().map_or(0, |r| r.morph_count)
+    }
+    pub fn texture_count(&self) -> usize {
+        self.textures.len()
+    }
     pub fn render(&self, yaw: f32, pitch: f32, zoom: f32, wire: bool) -> Result<image::RgbaImage> {
+        self.render_view(&View {
+            yaw,
+            pitch,
+            zoom,
+            wire,
+            ..View::default()
+        })
+    }
+    pub fn render_view(&self, view: &View) -> Result<image::RgbaImage> {
+        if [
+            view.yaw,
+            view.pitch,
+            view.zoom,
+            view.pan[0],
+            view.pan[1],
+            view.light,
+            view.exposure,
+            view.morph,
+            view.time,
+        ]
+        .iter()
+        .any(|x| !x.is_finite())
+            || !(0.01..=100.).contains(&view.zoom)
+            || view.pan.iter().any(|p| p.abs() > 100.)
+            || view.clip.is_some_and(|v| v >= self.clips.len())
+            || view.material.is_some_and(|v| v >= self.materials.len())
+            || view.lod >= self.lod_count()
+            || (view.morph != 0. && view.target >= self.morph_count())
+        {
+            return Err("Invalid model preview controls".into());
+        }
         static GPU: OnceLock<Result<Mutex<Renderer>>> = OnceLock::new();
         let gpu = GPU
             .get_or_init(|| Renderer::new().map(Mutex::new))
             .as_ref()
             .map_err(Clone::clone)?;
-        gpu.lock()
-            .map_err(msg)?
-            .draw(&self.points, yaw, pitch, zoom, wire)
-    }
-}
-struct Renderer {
-    device: gpu::Device,
-    queue: gpu::Queue,
-    pipeline: gpu::RenderPipeline,
-}
-const SIZE: u32 = 640;
-impl Renderer {
-    fn new() -> Result<Self> {
-        let mut desc = gpu::InstanceDescriptor::new_without_display_handle();
-        desc.backends = gpu::Backends::DX12;
-        let instance = gpu::Instance::new(desc);
-        let adapter =
-            pollster::block_on(instance.request_adapter(&gpu::RequestAdapterOptions::default()))
-                .map_err(msg)?;
-        let (device, queue) =
-            pollster::block_on(adapter.request_device(&gpu::DeviceDescriptor::default()))
-                .map_err(msg)?;
-        let shader = device.create_shader_module(gpu::ShaderModuleDescriptor {
-            label: Some("Workshop model"),
-            source: gpu::ShaderSource::Wgsl(include_str!("model.wgsl").into()),
-        });
-        let pipeline = device.create_render_pipeline(&gpu::RenderPipelineDescriptor {
-            label: Some("Workshop preview"),
-            layout: None,
-            vertex: gpu::VertexState {
-                module: &shader,
-                entry_point: Some("vs"),
-                compilation_options: Default::default(),
-                buffers: &[Some(gpu::VertexBufferLayout {
-                    array_stride: 36,
-                    step_mode: gpu::VertexStepMode::Vertex,
-                    attributes: &gpu::vertex_attr_array![0=>Float32x3,1=>Float32x3,2=>Float32x3],
-                })],
-            },
-            primitive: Default::default(),
-            depth_stencil: Some(gpu::DepthStencilState {
-                format: gpu::TextureFormat::Depth32Float,
-                depth_write_enabled: Some(true),
-                depth_compare: Some(gpu::CompareFunction::Less),
-                stencil: Default::default(),
-                bias: Default::default(),
-            }),
-            multisample: Default::default(),
-            fragment: Some(gpu::FragmentState {
-                module: &shader,
-                entry_point: Some("fs"),
-                compilation_options: Default::default(),
-                targets: &[Some(gpu::TextureFormat::Rgba8UnormSrgb.into())],
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
-        Ok(Self {
-            device,
-            queue,
-            pipeline,
-        })
-    }
-    fn draw(
-        &self,
-        verts: &[Vertex],
-        yaw: f32,
-        pitch: f32,
-        zoom: f32,
-        wire: bool,
-    ) -> Result<image::RgbaImage> {
-        let d = &self.device;
-        let size = gpu::Extent3d {
-            width: SIZE,
-            height: SIZE,
-            depth_or_array_layers: 1,
-        };
-        let tex = |format, usage| {
-            d.create_texture(&gpu::TextureDescriptor {
-                label: None,
-                size,
-                mip_level_count: 1,
-                sample_count: 1,
-                dimension: gpu::TextureDimension::D2,
-                format,
-                usage,
-                view_formats: &[],
-                texture_binding_view_dimension: None,
-            })
-        };
-        let color = tex(
-            gpu::TextureFormat::Rgba8UnormSrgb,
-            gpu::TextureUsages::RENDER_ATTACHMENT | gpu::TextureUsages::COPY_SRC,
-        );
-        let depth = tex(
-            gpu::TextureFormat::Depth32Float,
-            gpu::TextureUsages::RENDER_ATTACHMENT,
-        );
-        let v = d.create_buffer_init(&gpu::util::BufferInitDescriptor {
-            label: None,
-            contents: bytemuck::cast_slice(verts),
-            usage: gpu::BufferUsages::VERTEX,
-        });
-        let uni = d.create_buffer_init(&gpu::util::BufferInitDescriptor {
-            label: None,
-            contents: bytemuck::cast_slice(&[yaw, pitch, zoom, if wire { 1. } else { 0. }]),
-            usage: gpu::BufferUsages::UNIFORM,
-        });
-        let bind = d.create_bind_group(&gpu::BindGroupDescriptor {
-            label: None,
-            layout: &self.pipeline.get_bind_group_layout(0),
-            entries: &[gpu::BindGroupEntry {
-                binding: 0,
-                resource: uni.as_entire_binding(),
-            }],
-        });
-        let out = d.create_buffer(&gpu::BufferDescriptor {
-            label: None,
-            size: u64::from(SIZE * SIZE * 4),
-            usage: gpu::BufferUsages::COPY_DST | gpu::BufferUsages::MAP_READ,
-            mapped_at_creation: false,
-        });
-        let mut enc = d.create_command_encoder(&Default::default());
-        {
-            let mut pass = enc.begin_render_pass(&gpu::RenderPassDescriptor {
-                color_attachments: &[Some(gpu::RenderPassColorAttachment {
-                    view: &color.create_view(&Default::default()),
-                    depth_slice: None,
-                    resolve_target: None,
-                    ops: gpu::Operations {
-                        load: gpu::LoadOp::Clear(gpu::Color::TRANSPARENT),
-                        store: gpu::StoreOp::Store,
-                    },
-                })],
-                depth_stencil_attachment: Some(gpu::RenderPassDepthStencilAttachment {
-                    view: &depth.create_view(&Default::default()),
-                    depth_ops: Some(gpu::Operations {
-                        load: gpu::LoadOp::Clear(1.),
-                        store: gpu::StoreOp::Discard,
-                    }),
-                    stencil_ops: None,
-                }),
-                ..Default::default()
-            });
-            pass.set_pipeline(&self.pipeline);
-            pass.set_bind_group(0, &bind, &[]);
-            pass.set_vertex_buffer(0, v.slice(..));
-            pass.draw(0..verts.len() as u32, 0..1);
-        }
-        enc.copy_texture_to_buffer(
-            color.as_image_copy(),
-            gpu::TexelCopyBufferInfo {
-                buffer: &out,
-                layout: gpu::TexelCopyBufferLayout {
-                    offset: 0,
-                    bytes_per_row: Some(SIZE * 4),
-                    rows_per_image: Some(SIZE),
-                },
-            },
-            size,
-        );
-        self.queue.submit([enc.finish()]);
-        let (tx, rx) = std::sync::mpsc::channel();
-        out.slice(..).map_async(gpu::MapMode::Read, move |r| {
-            let _ = tx.send(r);
-        });
-        d.poll(gpu::PollType::wait_indefinitely()).map_err(msg)?;
-        rx.recv().map_err(msg)?.map_err(msg)?;
-        let data = out.slice(..).get_mapped_range().map_err(msg)?.to_vec();
-        out.unmap();
-        image::RgbaImage::from_vec(SIZE, SIZE, data).ok_or("Failed to read preview".into())
+        gpu.lock().map_err(msg)?.draw(self, view)
     }
 }

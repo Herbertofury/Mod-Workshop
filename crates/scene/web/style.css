@@ -54,6 +54,8 @@ nav button[aria-pressed=true],nav button[aria-pressed=true]:enabled:hover { back
 #help span { white-space:nowrap }
 kbd { font:650 .84rem "Segoe UI",system-ui,sans-serif; padding:2px 7px; border-radius:5px; color:#c9f7e2; background:#ffffff1d; border-bottom:2px solid #ffffff40; margin-right:3px }
 #notice { z-index:10; bottom:82px; padding:10px 18px; pointer-events:none }
+#interact {position:absolute;left:50%;bottom:145px;transform:translateX(-50%);box-shadow:var(--shadow);max-width:75%;overflow:hidden;text-overflow:ellipsis}
+.editing #interact {display:none}
 #viewTools { position:absolute; bottom:21px; right:22px }
 #zoomIn,#zoomOut { font-size:1.2rem }
 #dialog {
@@ -87,6 +89,17 @@ kbd { font:650 .84rem "Segoe UI",system-ui,sans-serif; padding:2px 7px; border-r
 #creator [type=color] { padding:3px; min-height:30px }
 #creator .flag { display:flex; gap:5px; align-items:center; margin:4px 0 }
 #creator .flag input { width:auto }
+#creator summary {padding:7px 0;border-top:1px solid #15374320;color:#135951}
+#creator button[aria-pressed=true] {background:var(--teal);color:white}
+#creator #recover {margin-top:7px}
+#creator input[type=range] {padding:0;accent-color:var(--teal)}
+#creator #keyList {overflow:auto;justify-content:flex-start;scrollbar-width:thin}
+#creator #keyList button {flex:none}
+#creator #sourceInfo {word-break:break-word}
+#creator #animation .row>button {flex:none}
+#creator #gizmos {gap:4px;align-items:center}
+#creator #gizmos button {padding:5px 6px}
+#creator #gizmos label {font-size:.76rem}
 @media (max-width:900px) {
   :root { font-size:14px }
   header { top:12px; left:12px; right:12px }

@@ -35,8 +35,17 @@ pub enum Field {
     Local,
     SampleRate,
     Vertices,
+    Votes,
+    Variants,
+    Bones,
+    Meshes,
+    Materials,
+    Textures,
+    Bitrate,
+    Bpm,
+    Channels,
 }
-pub const FIELDS: [Field; 27] = [
+pub const FIELDS: [Field; 36] = [
     Field::Relevance,
     Field::Name,
     Field::Source,
@@ -64,6 +73,15 @@ pub const FIELDS: [Field; 27] = [
     Field::Local,
     Field::SampleRate,
     Field::Vertices,
+    Field::Votes,
+    Field::Variants,
+    Field::Bones,
+    Field::Meshes,
+    Field::Materials,
+    Field::Textures,
+    Field::Bitrate,
+    Field::Bpm,
+    Field::Channels,
 ];
 impl Field {
     pub fn at(index: usize) -> Self {
@@ -98,6 +116,15 @@ impl Field {
             Self::Local => ("local", "Local first", true),
             Self::SampleRate => ("sample-rate", "Sample rate", true),
             Self::Vertices => ("vertices", "Vertex count", true),
+            Self::Votes => ("votes", "Rating count", true),
+            Self::Variants => ("variants", "File variants", true),
+            Self::Bones => ("bones", "Bones", true),
+            Self::Meshes => ("meshes", "Meshes", true),
+            Self::Materials => ("materials", "Materials", true),
+            Self::Textures => ("textures", "Textures", true),
+            Self::Bitrate => ("bitrate", "Bit rate", true),
+            Self::Bpm => ("bpm", "Tempo", true),
+            Self::Channels => ("channels", "Audio channels", true),
         }
     }
     pub fn parse(text: &str) -> Result<Field> {
@@ -185,6 +212,58 @@ fn text(v: &str) -> Option<Metric> {
     let v = v.trim();
     (!v.is_empty() && !v.eq_ignore_ascii_case("unknown")).then(|| Metric::Text(v.to_lowercase()))
 }
+fn natural_name(v: &str) -> Option<Metric> {
+    let Metric::Text(lower) = text(v)? else {
+        return None;
+    };
+    if !lower.bytes().any(|c| c.is_ascii_digit()) {
+        return Some(Metric::Text(lower));
+    }
+    let mut key = String::with_capacity(lower.len() + 10);
+    let mut rest = lower.as_str();
+    while let Some(n) = rest.find(|c: char| c.is_ascii_digit()) {
+        key.push_str(&rest[..n]);
+        rest = &rest[n..];
+        let digits = rest
+            .find(|c: char| !c.is_ascii_digit())
+            .unwrap_or(rest.len());
+        let number = rest[..digits].trim_start_matches('0');
+        // A length prefix sorts numeric runs without integer overflow.
+        key.push_str(&format!("0{:0>10}{number}", number.len()));
+        rest = &rest[digits..];
+    }
+    key.push_str(rest);
+    Some(Metric::Text(key))
+}
+fn rating(meta: &Value) -> Option<u64> {
+    if num(&meta["rating_count"]).or_else(|| num(&meta["num_ratings"])) == Some(0) {
+        return None;
+    }
+    let value = ["user_rating", "average_rating", "rating", "ratingAvg"]
+        .into_iter()
+        .find_map(|k| decimal(&meta[k]))?;
+    let (min, max) = match (decimal(&meta["rating_min"]), decimal(&meta["rating_max"])) {
+        (None, None) if meta["rating_max"].is_null() => (0, 5000),
+        (a, Some(b)) => (a.unwrap_or(0), b),
+        _ => return None,
+    };
+    if min >= max || !(min..=max).contains(&value) {
+        return None;
+    }
+    Some((((value - min) as u128 * 5000 + (max - min) as u128 / 2) / (max - min) as u128) as u64)
+}
+/// Short, locale-neutral formatting for crowded numeric columns.
+pub fn grouped(n: u64) -> String {
+    let raw = n.to_string();
+    let mut out = String::with_capacity(raw.len() + raw.len() / 3);
+    for (i, b) in raw.bytes().enumerate() {
+        if i != 0 && (raw.len() - i).is_multiple_of(3) {
+            out.push(',')
+        }
+        out.push(b as char);
+    }
+    out
+}
 fn dimension(fragment: &str) -> Option<u64> {
     fragment
         .split(|c: char| !c.is_ascii_alphanumeric())
@@ -248,7 +327,7 @@ impl Card<'_> {
         };
         let v = match field {
             Relevance => None,
-            Name => text(name),
+            Name => natural_name(name),
             Source => text(site),
             Creator => text(creator),
             Category => text(category),
@@ -264,11 +343,7 @@ impl Card<'_> {
                     .or_else(|| num(&meta["stats"]["fileSize"])),
             ),
             Rank => number(num(&meta["rank"]).filter(|n| *n > 0).or(rank)),
-            Rating => number(
-                ["user_rating", "average_rating", "rating", "ratingAvg"]
-                    .into_iter()
-                    .find_map(|k| decimal(&meta[k])),
-            ),
+            Rating => number(rating(meta)),
             Downloads => number(num(&meta["download_count"]).or_else(|| num(&meta["downloads"]))),
             Published => number(timestamp(published).or_else(|| num(&meta["date_published"]))),
             Updated => number(item.and_then(|a| timestamp(&a.source.updated)).or_else(|| {
@@ -302,6 +377,19 @@ impl Card<'_> {
             Resolution => number(resolution()),
             Triangles => number(count("triangles")),
             Vertices => number(count("vertices")),
+            Votes => number(num(&meta["rating_count"]).or_else(|| num(&meta["num_ratings"]))),
+            Variants => number(
+                offer
+                    .filter(|a| !a.variants.is_empty())
+                    .map(|a| a.variants.len() as u64),
+            ),
+            Bones => number(count("bones")),
+            Meshes => number(count("meshes")),
+            Materials => number(count("materials")),
+            Textures => number(count("textures")),
+            Bitrate => number(count("bitrate").filter(|r| *r > 0)),
+            Bpm => number(count("bpm").filter(|r| *r > 0)),
+            Channels => number(count("channels").filter(|r| *r > 0)),
             Animations => number(count("animations").or_else(|| {
                 meta["stats"]["animations"]
                     .as_array()
@@ -309,7 +397,10 @@ impl Card<'_> {
             })),
             SampleRate => number(count("sample_rate").or_else(|| num(&meta["sampleRate"]))),
             Duration => number(
-                decimal(&tech["duration_seconds"]).or_else(|| decimal(&meta["durationSeconds"])),
+                count("duration_ms")
+                    .or_else(|| decimal(&tech["duration_seconds"]))
+                    .or_else(|| decimal(&meta["durationSeconds"]))
+                    .or_else(|| decimal(&meta["duration_seconds"])),
             ),
             Views => number(count("views").or_else(|| num(&meta["view_count"]))),
             Likes => number(count("likes").or_else(|| num(&meta["like_count"]))),
@@ -325,7 +416,17 @@ impl Card<'_> {
             return None;
         };
         Some(match field {
-            Field::Downloads => format!("{n} downloads"),
+            Field::Downloads => format!("{} downloads", grouped(n)),
+            Field::Votes => format!("{} votes", grouped(n)),
+            Field::Variants => format!("{} files", grouped(n)),
+            Field::Bones => format!("{} bones", grouped(n)),
+            Field::Meshes => format!("{} meshes", grouped(n)),
+            Field::Materials => format!("{} materials", grouped(n)),
+            Field::Textures => format!("{} textures", grouped(n)),
+            Field::Bitrate => format!("{} bit/s", grouped(n)),
+            Field::Bpm => format!("{} BPM", grouped(n)),
+            Field::Channels => format!("{} ch", grouped(n)),
+            Field::Projects => format!("{} uses", grouped(n)),
             Field::Rating => format!("{:.2} rating", n as f64 / 1000.),
             Field::Mine => format!("{n}/5"),
             Field::Resolution => format!("{n} px"),
@@ -339,6 +440,9 @@ impl Card<'_> {
             Field::Animations => format!("{n} clips"),
             Field::SampleRate => format!("{n} Hz"),
             Field::Duration => format!("{:.1} s", n as f64 / 1000.),
+            Field::Size if n < 1024 => format!("{n} B"),
+            Field::Size if n < 1048576 => format!("{:.1} KiB", n as f64 / 1024.),
+            Field::Size if n >= 1073741824 => format!("{:.1} GiB", n as f64 / 1073741824.),
             Field::Size => format!("{:.1} MiB", n as f64 / 1048576.),
             Field::Added | Field::Published | Field::Updated => {
                 time::OffsetDateTime::from_unix_timestamp(n.try_into().ok()?)
@@ -354,6 +458,45 @@ impl Card<'_> {
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn compare_counts_ratings_and_natural_names() {
+        assert_eq!(grouped(0), "0");
+        assert_eq!(grouped(9282342), "9,282,342");
+        assert_eq!(
+            rating(&json!({"rating":9.5,"rating_max":10,"rating_count":20})),
+            Some(4750)
+        );
+        for data in [
+            json!({"rating":3,"rating_count":0}),
+            json!({"rating":8}),
+            json!({"rating":1,"rating_max":0}),
+        ] {
+            assert!(rating(&data).is_none())
+        }
+        assert!(natural_name("Ice 4 A") < natural_name("ice 11"));
+        assert!(natural_name("Rock 9 sheet 2") < natural_name("Rock 9 sheet 10"));
+        let a = RemoteAsset {
+            metadata: json!({"duration_ms":4300,"rating_count":91,"bpm":128}),
+            ..Default::default()
+        };
+        let card = Card::Listing(&a);
+        assert_eq!(
+            card.annotation(Field::Duration, None).as_deref(),
+            Some("4.3 s")
+        );
+        assert_eq!(
+            card.annotation(Field::Votes, None).as_deref(),
+            Some("91 votes")
+        );
+        assert_eq!(
+            card.annotation(Field::Bpm, None).as_deref(),
+            Some("128 BPM")
+        );
+        for (i, f) in FIELDS.iter().enumerate() {
+            assert_eq!(i, *f as usize);
+            assert_eq!(Field::parse(f.info().0), Ok(*f))
+        }
+    }
     #[test]
     fn reported_values_before_missing_both_directions() {
         let a = RemoteAsset {

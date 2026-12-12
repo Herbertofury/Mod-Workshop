@@ -189,6 +189,12 @@ struct Rights {
     max_seconds: Option<u64>,
     #[arg(long)]
     allow_edit: bool,
+    /// Read the dedicated local agent bookmarks. Writes also need --allow-edit.
+    #[arg(long)]
+    allow_saved: bool,
+    /// Check GitHub readiness only. Never exposes the profile or account controls.
+    #[arg(long)]
+    allow_account_status: bool,
     #[arg(long)]
     allow_convert: bool,
     #[arg(long)]
@@ -203,6 +209,8 @@ impl From<Rights> for Scope {
             max_bytes: r.max_bytes,
             max_seconds: r.max_seconds,
             edit: r.allow_edit,
+            saved: r.allow_saved,
+            account_status: r.allow_account_status,
             convert: r.allow_convert,
             import: r.import_from,
             export: r.export_to,

@@ -44,7 +44,12 @@ fn public_catalogs() {
             });
             assert!(filtered.items.iter().all(|item| matches!(
                 item.source.as_str(),
-                "3dassets" | "huggingface" | "ambientcg"
+                "3dassets"
+                    | "huggingface"
+                    | "ambientcg"
+                    | "oga-kenney"
+                    | "kitpile"
+                    | "godot-library"
             )));
             assert_eq!(
                 filtered
@@ -147,6 +152,18 @@ fn public_files() {
         ("github-icons", "maki--aerialway", "svg"),
         ("github-icons", "temaki--abseiling", "svg"),
         ("oga-kenney", "art--tiny-city--4cb2522d35f3add6", "png"),
+        ("oga-kenney", "models--cube-pets--af2594bd1d5664d1", "glb"),
+        ("oga-kenney", "models--food-kit--ced170c6b3cbfc2e", "glb"),
+        (
+            "oga-kenney",
+            "cues--85-short-music-jingles--20243cf45c656b84",
+            "ogg",
+        ),
+        (
+            "oga-kenney",
+            "cues--50-rpg-sound-effects--81445cb784fd024e",
+            "ogg",
+        ),
         (
             "oga-kenney",
             "art--platformer-pack-redux-360-assets--a8c2692a49e0c440",
@@ -275,7 +292,34 @@ fn public_files() {
                         .unwrap()
                         .starts_with("https://opengameart.org/content/")
                 );
-                assert_eq!(fs::read(&receipt.path).unwrap(), preview);
+                match variant {
+                    "png" => assert_eq!(fs::read(&receipt.path).unwrap(), preview),
+                    "ogg" => assert_eq!(
+                        mw_discovery::waveform(&fs::read(&receipt.path).unwrap())?,
+                        preview
+                    ),
+                    "glb" => {
+                        assert_eq!(receipt.dependencies.len(), 1);
+                        assert_eq!(
+                            item.metadata["thumbnail_sha256"],
+                            format!("{:x}", Sha256::digest(&preview))
+                        );
+                        let glb = fs::read(&receipt.path).unwrap();
+                        let len = u32::from_le_bytes(glb[12..16].try_into().unwrap()) as usize;
+                        let scene: serde_json::Value =
+                            serde_json::from_slice(&glb[20..20 + len]).unwrap();
+                        let uri = scene["images"][0]["uri"].as_str().unwrap();
+                        assert_eq!(
+                            receipt.path.parent().unwrap().join(uri),
+                            receipt.dependencies[0].path
+                        );
+                        assert_eq!(
+                            item.metadata["dependency_sha256"][uri],
+                            receipt.dependencies[0].sha256
+                        );
+                    }
+                    _ => panic!("new format requires evidence"),
+                }
                 let artwork = image::load_from_memory(&preview).unwrap();
                 assert!(artwork.width() >= 32 && artwork.height() >= 32);
                 if id.contains("tiny-city") {
@@ -386,12 +430,26 @@ fn public_files() {
 }
 
 #[test]
-#[ignore = "reads only the eight explicitly reviewed, digest-bound CC0 WAV ranges (under 1 MiB compressed in total)"]
+#[ignore = "checks all rated loops and reads eight selected WAV ranges per invocation"]
 fn historical_loop_metrics_and_selected_ranges() {
     let site = "freesound-loops";
     let page = search_page("", &[site.into()], 32, 0);
     assert!(page.errors.is_empty(), "{:?}", page.errors);
-    assert_eq!(page.items.len(), 8);
+    assert_eq!(page.items.len(), 32);
+    // Four independent, explicitly selected groups keep live checks within
+    // the public service's per-minute guest budget.
+    let group = std::env::var("MW_LOOP_TEST_PAGE")
+        .ok()
+        .map_or(0, |v| v.parse::<usize>().unwrap());
+    assert!(group < 4);
+    let mut ids = page
+        .items
+        .iter()
+        .map(|item| item.id.as_str())
+        .collect::<Vec<_>>();
+    ids.sort_unstable();
+    ids.dedup();
+    assert_eq!(ids.len(), 32);
     let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
@@ -415,8 +473,13 @@ fn historical_loop_metrics_and_selected_ranges() {
                 .is_some_and(|n| (0.0..=5.0).contains(&n))
         );
         assert!(item.metadata["rating_count"].as_u64().unwrap() > 0);
-        total += item.metadata["member_range_bytes"].as_u64().unwrap();
+        assert_eq!(item.metadata["bitrate"], 705600);
         let thumb = preview(item).unwrap();
+        assert!(thumb.starts_with(b"\x89PNG"));
+        if !ids[group * 8..group * 8 + 8].contains(&item.id.as_str()) {
+            continue;
+        }
+        total += item.metadata["member_range_bytes"].as_u64().unwrap();
         let wav = if item.id == "150088" {
             assert_eq!(item.metadata["download_count"], 10072);
             assert_eq!(item.metadata["rating_count"], 53);
@@ -463,7 +526,89 @@ fn historical_loop_metrics_and_selected_ranges() {
         );
     }
     eprintln!("Total reviewed ZIP member range bytes {total}");
-    assert!(total < 1 << 20);
+    assert!(total < 2 << 20);
+}
+
+#[test]
+#[ignore = "checks the Godot records, two publisher pack thumbnails and two original animated GLBs"]
+fn godot_verified_characters() {
+    let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("target");
+    let temp = tempfile::tempdir_in(target).unwrap();
+    let site = "godot-library";
+    let page = search_page("", &[site.into()], 16, 0);
+    assert!(page.errors.is_empty(), "{:?}", page.errors);
+    assert_eq!(page.items.len(), 9);
+    for item in &page.items {
+        assert_eq!(item.creator, "Kay Lousberg");
+        assert_eq!(item.license, "CC0-1.0");
+        assert_eq!(
+            mw_discovery::identify_url(&item.url).unwrap(),
+            (site.to_string(), item.id.clone())
+        );
+        assert_eq!(item.variants.len(), 1);
+        assert_eq!(item.variants[0].id, "glb");
+        assert!(item.metadata["user_rating"].is_null());
+        assert_eq!(item.metadata["max_resolution"][0], 1024);
+        assert_eq!(item.metadata["stats"]["bones"], 41);
+        assert!(
+            item.metadata["license_document_sha256"]
+                .as_str()
+                .is_some_and(|s| s.len() == 64)
+        );
+    }
+    for (id, expected_size, clips) in [
+        ("godot-2129--mage", 3_589_240, 76),
+        ("godot-2566--skeleton-mage", 4_761_048, 95),
+    ] {
+        let item = page.items.iter().find(|m| m.id == id).unwrap();
+        let thumbnail = preview(item).unwrap();
+        assert!(thumbnail.starts_with(b"\x89PNG"));
+        let mut swapped = item.clone();
+        swapped.preview_url = page
+            .items
+            .iter()
+            .find(|r| r.version != item.version)
+            .unwrap()
+            .preview_url
+            .clone();
+        assert!(preview(&swapped).is_err());
+        let receipt = download_controlled(
+            item,
+            "glb",
+            temp.path(),
+            &TransferControl::default(),
+            |_, _| true,
+        )
+        .unwrap();
+        assert_eq!(receipt.bytes, expected_size);
+        assert_eq!(receipt.sha256, item.metadata["sha256"]);
+        assert!(receipt.dependencies.is_empty());
+        let bytes = fs::read(receipt.path).unwrap();
+        assert_eq!(&bytes[..4], b"glTF");
+        let length = u32::from_le_bytes(bytes[12..16].try_into().unwrap()) as usize;
+        let model: serde_json::Value = serde_json::from_slice(&bytes[20..20 + length]).unwrap();
+        assert_eq!(model["animations"].as_array().unwrap().len(), clips);
+        assert_eq!(item.metadata["stats"]["animations"], clips);
+        assert!(model["images"][0]["bufferView"].is_u64());
+        eprintln!(
+            "{site} {id} verified {expected_size} bytes, {clips} animations, {} preview bytes",
+            thumbnail.len()
+        );
+    }
+    let icon = mw_discovery::site_icon(site, temp.path()).unwrap();
+    assert_eq!(
+        mw_discovery::cached_site_icon(site, temp.path()).unwrap(),
+        Some(icon.clone())
+    );
+    eprintln!(
+        "Godot site icon {:?}",
+        image::image_dimensions(icon).unwrap()
+    );
 }
 
 #[test]
@@ -472,10 +617,46 @@ fn mirrored_sheet_provenance() {
     let source = ["oga-kenney".to_string()];
     let mut page = search_page("", &source, 500, 0);
     assert!(page.errors.is_empty(), "{:?}", page.errors);
-    let rest = search_page("", &source, 500, page.providers[0].next_offset.unwrap());
-    assert!(rest.errors.is_empty());
-    page.items.extend(rest.items);
-    assert_eq!(page.items.len(), 505);
+    let mut next = page.providers[0].next_offset;
+    while let Some(offset) = next {
+        let rest = search_page("", &source, 500, offset);
+        assert!(rest.errors.is_empty());
+        next = rest.providers[0].next_offset;
+        assert!(next.is_none_or(|n| n > offset));
+        page.items.extend(rest.items);
+    }
+    let count = |kind: &str| {
+        page.items
+            .iter()
+            .filter(|row| row.variants[0].format == kind)
+            .count()
+    };
+    assert_eq!(count("png"), 505);
+    assert_eq!(count("glb"), 2818);
+    assert_eq!(count("ogg"), 236);
+    let mut textures = 0;
+    for asset in page.items.iter().filter(|a| a.variants[0].id == "glb") {
+        assert_eq!(
+            asset
+                .variants
+                .iter()
+                .map(|v| v.id.as_str())
+                .collect::<Vec<_>>(),
+            ["glb", "fbx", "obj"]
+        );
+        let count = asset.variants[0].includes.len();
+        assert!(count <= 1);
+        assert_eq!(asset.variants[1].includes.len(), count);
+        assert_eq!(asset.variants[2].includes.len(), count + 1);
+        textures += count;
+    }
+    assert_eq!(textures, 2816);
+    eprintln!(
+        "Original files by format: {} PNG, {} Ogg, {} model sets with GLB/FBX/OBJ ({textures} textured)",
+        count("png"),
+        count("ogg"),
+        count("glb")
+    );
     let mut hashes = std::collections::HashSet::new();
     let mut packs = std::collections::HashSet::new();
     let mut records = 0;
@@ -498,10 +679,217 @@ fn mirrored_sheet_provenance() {
         }
     }
     eprintln!(
-        "OpenGameArt via Zuujis {} unique PNG sheets across {} entries in {} packs",
+        "OpenGameArt via Zuujis {} unique files across {} entries in {} packs",
         hashes.len(),
         records,
         packs.len()
     );
     assert!(records > hashes.len());
+}
+
+#[test]
+#[ignore = "downloads a verified Blender thumbnail input from each of five public releases"]
+fn mirrored_blend_previews() {
+    let source = "oga-quaternius";
+    let page = search_page("", &[source.to_owned()], 100, 0);
+    assert!(page.errors.is_empty(), "{:?}", page.errors);
+    assert_eq!(page.items.len(), 55);
+    for asset in &page.items {
+        assert_eq!(
+            asset
+                .variants
+                .iter()
+                .map(|v| v.id.as_str())
+                .collect::<Vec<_>>(),
+            ["blend", "fbx", "obj"]
+        );
+        assert_eq!(asset.variants[2].includes.len(), 1);
+        assert_eq!(asset.variants[2].includes[0].format, "mtl");
+    }
+    let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target")
+        .canonicalize()
+        .unwrap();
+    let stage = tempfile::tempdir_in(target).unwrap();
+    for (id, filename) in [
+        (
+            "blend--animated-animales-low-poly--3adf631bcb0115a5",
+            "Cat.blend",
+        ),
+        ("blend--animated-fish--4c5128571357785d", "Dolphin.blend"),
+        ("blend--furniture-low-poly--e30ebc9e99ea2293", "Bed.blend"),
+        (
+            "blend--lowpoly-animated-farm-animal-pack--187bb2ac8b3814f7",
+            "Cow.blend",
+        ),
+        (
+            "blend--lowpoly-nature-pack--c2a1521deff9c383",
+            "Bush1.blend",
+        ),
+    ] {
+        let item = page.items.iter().find(|a| a.id == id).unwrap();
+        assert_eq!(item.creator, "Quaternius");
+        assert_eq!(item.variants[0].filename, filename);
+        assert_eq!(
+            mw_discovery::identify_url(&item.url).unwrap(),
+            (source.into(), id.into())
+        );
+        let png = preview(item).unwrap();
+        let pixels = image::load_from_memory(&png).unwrap().into_rgba8();
+        assert!(pixels.width() >= 32 && pixels.height() >= 32);
+        let corner = pixels.get_pixel(0, 0);
+        assert!(pixels.pixels().any(|pixel| pixel != corner));
+        eprintln!(
+            "{filename} {:?} embedded PNG {} bytes",
+            pixels.dimensions(),
+            png.len()
+        );
+        if filename == "Dolphin.blend" {
+            let receipt =
+                mw_discovery::download(source, id, Some("blend"), stage.path(), |_, _| true)
+                    .unwrap();
+            assert_eq!(receipt.bytes, 539900);
+            assert_eq!(
+                receipt.sha256,
+                "875fd6451f3ea286a47ab8a49aaf41890628f80debef840f41b6e87284d3a1bd"
+            );
+            let bytes = fs::read(receipt.path).unwrap();
+            assert_eq!(mw_blend::thumbnail(&bytes).unwrap(), pixels);
+            for (variant, hash) in [
+                (
+                    "fbx",
+                    "4b6f1ff9487bf25bd3dd7e3397723a356579ee9e3d62e915f978c003ee41644f",
+                ),
+                (
+                    "obj",
+                    "55fa0ed3a84b5a71a920729ae773babc5cb035b08663250f8bf3ae0310b7e5f0",
+                ),
+            ] {
+                let selected =
+                    mw_discovery::download(source, id, Some(variant), stage.path(), |_, _| true)
+                        .unwrap();
+                assert_eq!(selected.sha256, hash);
+                assert_eq!(selected.asset.metadata["sha256"], hash);
+                assert_eq!(selected.asset.metadata["variant_sha256"][variant], hash);
+                let raw = fs::read(&selected.path).unwrap();
+                if variant == "fbx" {
+                    assert!(raw.starts_with(b"Kaydara FBX Binary"));
+                    assert!(raw.windows(14).any(|w| w == b"AnimationStack"));
+                } else {
+                    assert_eq!(selected.dependencies.len(), 1);
+                    let mtl = &selected.dependencies[0];
+                    assert_eq!(
+                        selected.asset.metadata["dependency_sha256"]["Dolphin.mtl"],
+                        mtl.sha256
+                    );
+                    assert_eq!(mtl.bytes, 411);
+                    assert!(
+                        std::str::from_utf8(&raw)
+                            .unwrap()
+                            .lines()
+                            .any(|line| line == "mtllib Dolphin.mtl")
+                    );
+                }
+                eprintln!(
+                    "Dolphin {variant} verified {} bytes",
+                    selected.variant.total_bytes().unwrap()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore = "checks the official Kitpile API, three small file versions and first-party artwork"]
+fn kitpile_verified_offers() {
+    let source = "kitpile";
+    let page = search_page("", &[source.to_owned()], 300, 0);
+    assert!(page.errors.is_empty(), "{:?}", page.errors);
+    assert!(page.items.len() >= 90);
+    let count = |label: &str| {
+        page.items
+            .iter()
+            .filter(|item| item.variants[0].format == label)
+            .count()
+    };
+    eprintln!(
+        "Kitpile {} offers, {} PNG, {} GLB, {} with AI disclosure, {} animated",
+        page.items.len(),
+        count("png"),
+        count("glb"),
+        page.items
+            .iter()
+            .filter(|item| item.metadata["ai_generated"] == true)
+            .count(),
+        page.items
+            .iter()
+            .filter(|item| item.metadata["animated"] == true)
+            .count()
+    );
+    let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("target");
+    let stage = tempfile::tempdir_in(target).unwrap();
+    let logo = mw_discovery::site_icon(source, stage.path()).unwrap();
+    eprintln!(
+        "Kitpile favicon {:?}",
+        image::image_dimensions(&logo).unwrap()
+    );
+    for (id, format, bytes, hash) in [
+        (
+            "pixel-oak-tree-1",
+            "png",
+            2436,
+            "710bccb4e703b33cd1a6b4de48e3980f42e093da81a177a13053d018fc731372",
+        ),
+        (
+            "wooden-mugs-30",
+            "glb",
+            47292,
+            "f7e4a2bccd866372d19a7d371e3d45f28497b3561c86ebe701830a2b381eda8e",
+        ),
+        (
+            "mage-19",
+            "glb",
+            981252,
+            "473663c92ef3f3940bde4202dcede5c8c301b2ffac28855641bb4f10a2b5be7d",
+        ),
+    ] {
+        let item = page.items.iter().find(|item| item.id == id).unwrap();
+        assert_eq!(item.metadata["ai_generated"], id == "pixel-oak-tree-1");
+        assert!(item.metadata["download_count"].is_u64());
+        assert!(item.published.is_some());
+        assert_eq!(item.version.as_deref(), Some(&hash[..12]));
+        assert_eq!(item.metadata["delivery"]["bits"], 48);
+        assert!(item.metadata["sha256"].is_null());
+        assert_eq!(
+            mw_discovery::from_url(&item.url).unwrap().variants,
+            item.variants
+        );
+        let png = preview(item).unwrap();
+        let image = image::load_from_memory(&png).unwrap();
+        assert!(image.width() >= 16 && image.height() >= 16);
+        let receipt =
+            mw_discovery::download(source, id, Some(format), stage.path(), |_, _| true).unwrap();
+        assert_eq!(receipt.sha256, hash);
+        assert_eq!(receipt.bytes, bytes);
+        if id == "mage-19" {
+            let glb = fs::read(&receipt.path).unwrap();
+            let len = u32::from_le_bytes(glb[12..16].try_into().unwrap()) as usize;
+            let gltf: serde_json::Value = serde_json::from_slice(&glb[20..20 + len]).unwrap();
+            let clips = gltf["animations"].as_array().unwrap();
+            assert_eq!(clips.len(), 25);
+            assert_eq!(item.metadata["clip_count"], clips.len());
+            assert!(gltf["images"][0]["bufferView"].is_u64());
+        }
+        eprintln!(
+            "{id} {} {format} {bytes} bytes verified, {} preview bytes, {} downloads",
+            item.creator,
+            png.len(),
+            item.metadata["download_count"]
+        );
+    }
 }

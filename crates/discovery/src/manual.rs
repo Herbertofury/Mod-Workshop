@@ -15,6 +15,8 @@ pub struct ManualProvider {
     pub reason: String,
     pub mature: bool,
     pub listing_supported: bool,
+    /// Whether the site has a reviewed public browser search destination.
+    pub search_supported: bool,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -126,6 +128,10 @@ fn read_directory(private: bool) -> Vec<ManualProvider> {
             }
             Some(ManualProvider {
                 listing_supported: !private && entry.id != "mixamo",
+                search_supported: !private
+                    && search_route(&entry.id)
+                        .and_then(|(site, _)| http::clean_url(site).ok())
+                        .is_some_and(|site| site.host_str() == url.host_str()),
                 id: entry.id.clone(),
                 name: entry.name.clone(),
                 url: entry.url.clone(),
@@ -150,6 +156,53 @@ fn general() -> &'static [ManualProvider] {
 /// General manual routes only. Never merged into automatic discovery.
 pub fn manual_sources() -> Vec<ManualProvider> {
     general().to_vec()
+}
+
+// Official search forms and destinations. The application does not retrieve
+// or parse search results, make account requests or attach these addresses
+// to an asset record. The user chooses which site receives the public terms.
+fn search_route(provider: &str) -> Option<(&'static str, &'static str)> {
+    Some(match provider {
+        "blenderkit" => ("https://www.blendkit.com/", "query"),
+        "sketchfab" => ("https://sketchfab.com/search?type=models", "q"),
+        "fab" => ("https://www.fab.com/search", "q"),
+        "kenney" => ("https://kenney.nl/assets", "search"),
+        "oga" => ("https://opengameart.org/art-search", "keys"),
+        // c.2 is the Game assets facet linked by itch.io's search form.
+        "itch" => ("https://itch.io/search?facets=c.2", "q"),
+        "freesound" => ("https://freesound.org/search/", "q"),
+        "github" => ("https://github.com/search?type=repositories", "q"),
+        "hugging-face" => ("https://huggingface.co/datasets", "search"),
+        "unity" => ("https://assetstore.unity.com/search", "q"),
+        _ => return None,
+    })
+}
+
+/// Pure local check for reviewed destinations in the general directory.
+pub fn manual_search_supported(provider: &str) -> bool {
+    general()
+        .iter()
+        .any(|entry| entry.id == provider && entry.search_supported)
+}
+
+/// Build a public browser destination. No HTTP call or account operation.
+/// The caller must let the user choose the site before opening this URL.
+pub fn manual_search(provider: &str, query: &str) -> Result<String> {
+    let (base, key) = search_route(provider)
+        .filter(|_| manual_search_supported(provider))
+        .ok_or("This site has no reviewed public search address")?;
+    let query = query.trim_matches(' ');
+    if query.chars().count() > 120
+        || !query.chars().any(char::is_alphanumeric)
+        || !query
+            .chars()
+            .all(|c| c.is_alphanumeric() || " -_.,'()&+".contains(c))
+    {
+        return Err("Enter up to 120 characters of public keywords. Omit addresses, private details and links".into());
+    }
+    let mut url = http::clean_url(base)?;
+    url.query_pairs_mut().append_pair(key, query);
+    Ok(url.into())
 }
 
 /// Separate opt-in metadata only. Neither public lookup nor transfer routes
@@ -386,6 +439,56 @@ pub fn manual_listing(raw: &str) -> Result<ManualListing> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reviewed_search_addresses_are_local_and_separate_from_listings() {
+        let mut supported = 0;
+        for row in manual_sources() {
+            assert_eq!(manual_search_supported(&row.id), row.search_supported);
+            if !row.search_supported {
+                assert!(manual_search(&row.id, "forest").is_err());
+                continue;
+            }
+            let query = "forest & lake + 森林";
+            let destination = manual_search(&row.id, query).unwrap();
+            let url = http::clean_url(&destination).unwrap();
+            assert_eq!(
+                url.host_str(),
+                http::clean_url(&row.url).unwrap().host_str()
+            );
+            let pairs = url.query_pairs().collect::<Vec<_>>();
+            assert_eq!(pairs.last().unwrap().1, query);
+            assert!(pairs.len() <= 2);
+            assert!(manual_listing(&destination).is_err());
+            supported += 1;
+        }
+        assert_eq!(supported, 10);
+        assert_eq!(
+            manual_search("itch", "  UI icons  ").unwrap(),
+            "https://itch.io/search?facets=c.2&q=UI+icons"
+        );
+        assert_eq!(
+            manual_search("oga", "grass & trees").unwrap(),
+            "https://opengameart.org/art-search?keys=grass+%26+trees"
+        );
+        for entry in private_manual_sources(true) {
+            assert!(!entry.search_supported && !manual_search_supported(&entry.id));
+            assert!(manual_search(&entry.id, "forest").is_err());
+        }
+        for invalid in [
+            "",
+            "  ",
+            "...",
+            "https://example.test",
+            "one\nother",
+            "account@example.org",
+            "q=hello",
+            "a?b",
+            &"a".repeat(121),
+        ] {
+            assert!(manual_search("kenney", invalid).is_err());
+        }
+        assert!(manual_search("https://kenney.nl", "forest").is_err());
+    }
     use std::collections::BTreeSet;
 
     #[test]

@@ -38,7 +38,9 @@ mw scene export harbor.json PrivateProject --reference --root "D:\Library"
 
 The node IDs in this example start immediately after the 13 template nodes. Follow `node_id` returned by each command in your own project. The CLI stores undo history in a digest-bound `.mw-history.json` sibling. Changes made by other editors invalidate that history. The map remains portable. A failed command batch leaves the scene unchanged. A `.mw-writing` sibling protects a save while it is in progress.
 
-Both package and web export verify every referenced asset hash and apply redistribution checks to the complete selected set. The package contains `scene.json`, `assets.json`, scoped asset files, their declared dependencies and `CREDITS.txt`. Private references contain receipts and hashes only. Unsupported render formats can appear as box proxies. Imported GLB and raster assets use the corresponding PixiJS loaders where supported. Collision shapes are scaled boxes, objective sensors and an upright player capsule. The default browser template provides its own procedural scenery. It does not reproduce a proprietary game.
+Both package and web export verify every referenced asset hash and apply redistribution checks to the complete selected set. The package contains `scene.json`, `assets.json`, scoped asset files, their declared dependencies and `CREDITS.txt`. Private references contain receipts and hashes only. Unsupported render formats can appear as box proxies. Imported GLB and raster assets use the corresponding PixiJS loaders where supported. Collision shapes include boxes, spheres, cylinders and capsules, with separate objective sensors and an upright player capsule. The default browser template provides its own procedural scenery.
+
+See the [web editor guide](../crates/scene/web/README.md) for transform handles, authored clips and keyframes, terrain, NPC patrols, interactions, local drafts and recovery.
 
 ## Native and agent commands
 
@@ -73,7 +75,7 @@ node crates/scene/tests/web-smoke.mjs target/HarborSite
 
 The build uses Node, npm, Rust 1.99.1 with the wasm32-unknown-unknown target, and wasm-bindgen 0.2.130. The Windows build script can obtain the pinned CLI archive from the [official wasm-bindgen release](https://github.com/wasm-bindgen/wasm-bindgen/releases/tag/0.2.130) and verify its SHA-256. The test launches isolated headless Chrome and accepts requests from the preview server only. Keep browser output under `target/mw-scene-tests`. Runtime notices are included in `THIRD-PARTY.txt`.
 
-For distribution, deploy all 15 files in `target/mw-scene-web` in a sibling `mw-scene-web` directory next to the executable. An explicit `--runtime` takes precedence. The CLI verifies all 14 payload hashes against the manifest. The optional build-time `MW_WEB_SHA256` also pins that manifest. Recompute it deliberately after a runtime change.
+For distribution, deploy all 17 files in `target/mw-scene-web` in a sibling `mw-scene-web` directory next to the executable. An explicit `--runtime` takes precedence. The CLI verifies all 16 payload hashes against the version 2 manifest. A development build with no compile-time pin also understands version 1 packages. The optional build-time `MW_WEB_SHA256` pins the exact manifest. Recompute it deliberately after a runtime change.
 
 [PixiJS 3D registration and supported package versions](https://pixijs.com/3d/guides/getting-started/installation) informed the pinned web target. [Rapier PhysicsWorld](https://docs.rs/rapier3d/0.36.1/rapier3d/pipeline/struct.PhysicsWorld.html) supplies native and WASM physics. The independent browser smoke exercised WebGPU and software WebGL through a win on tick 128, save/load, view changes, map editing and a portrait viewport. This covers one workstation. It does not certify real touch input, device loss, a clean-system install or cross-device performance.
 

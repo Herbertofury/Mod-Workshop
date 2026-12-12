@@ -27,6 +27,18 @@ pub struct RemoteAsset {
     pub metadata: serde_json::Value,
 }
 
+impl RemoteAsset {
+    /// Prefer the exact offered variant. A preselected original and its
+    /// exports can have different checksums despite sharing one asset ID.
+    fn transfer_digest(&self, variant: &str) -> &serde_json::Value {
+        if self.metadata["variant_sha256"].is_object() {
+            &self.metadata["variant_sha256"][variant]
+        } else {
+            &self.metadata["sha256"]
+        }
+    }
+}
+
 /// A named, provider-hosted file. An include is a member of the same selection.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
 pub struct Variant {
@@ -88,6 +100,7 @@ mod http;
 mod huggingface;
 mod icons;
 mod kitbitz;
+mod kitpile;
 mod loops;
 mod manual;
 mod svg;
@@ -104,7 +117,8 @@ pub use icons::{
     cached_site_icon, fetch_account_icon, private_site_icon, site_icon, site_icon_url,
 };
 pub use manual::{
-    ManualListing, ManualProvider, manual_listing, manual_sources, private_manual_sources,
+    ManualListing, ManualProvider, manual_listing, manual_search, manual_search_supported,
+    manual_sources, private_manual_sources,
 };
 pub use svg::svg_preview;
 pub use transfer::{
@@ -142,9 +156,12 @@ enum Source {
     Blender,
     OgaKenney,
     FreesoundLoops,
+    OgaQuaternius,
+    Kitpile,
+    Godot,
 }
 
-const SOURCES: [Source; 11] = [
+const SOURCES: [Source; 14] = [
     Source::PolyHaven,
     Source::AmbientCg,
     Source::ThreeDAssets,
@@ -156,12 +173,16 @@ const SOURCES: [Source; 11] = [
     Source::Blender,
     Source::OgaKenney,
     Source::FreesoundLoops,
+    Source::OgaQuaternius,
+    Source::Kitpile,
+    Source::Godot,
 ];
 
 impl Source {
     fn check_id(self, id: &str) -> Result<()> {
         match self {
             Self::Kitbitz => kitbitz::check_asset_id(id).map(|_| ()),
+            Self::Kitpile => kitpile::number(id).map(|_| ()),
             _ => check_id(id),
         }
     }
@@ -169,10 +190,13 @@ impl Source {
         matches!(
             self,
             Self::PolyHaven
+                | Self::Kitpile
                 | Self::FreeSoundEffects
                 | Self::Kenney
                 | Self::GithubIcons
+                | Self::Godot
                 | Self::OgaKenney
+                | Self::OgaQuaternius
                 | Self::FreesoundLoops
                 | Self::HuggingFace
                 | Self::Blender
@@ -185,11 +209,14 @@ impl Source {
             Self::ThreeDAssets => "3dassets",
             Self::FreeSoundEffects => "free-sound-effects",
             Self::Kitbitz => "kitbitz",
+            Self::Kitpile => "kitpile",
             Self::Kenney => "kenney",
             Self::GithubIcons => "github-icons",
+            Self::Godot => "godot-library",
             Self::HuggingFace => "huggingface",
             Self::Blender => "blender",
             Self::OgaKenney => "oga-kenney",
+            Self::OgaQuaternius => "oga-quaternius",
             Self::FreesoundLoops => "freesound-loops",
         }
     }
@@ -200,11 +227,14 @@ impl Source {
             Self::ThreeDAssets => "3DAssets.dev",
             Self::FreeSoundEffects => "Free Sound Effects",
             Self::Kitbitz => "Kitbitz",
+            Self::Kitpile => "Kitpile",
             Self::Kenney => "Kenney Starter Kits",
             Self::GithubIcons => "GitHub Map Icons",
+            Self::Godot => "Godot Asset Library",
             Self::HuggingFace => "Hugging Face 3D",
             Self::Blender => "Blender Asset Libraries",
             Self::OgaKenney => "OpenGameArt via Zuujis",
+            Self::OgaQuaternius => "Quaternius via Zuujis",
             Self::FreesoundLoops => "Freesound Loops via Zenodo",
         }
     }
@@ -215,9 +245,12 @@ impl Source {
             "3dassets"|"3dassets.dev" => Ok(Self::ThreeDAssets),
             "free-sound-effects"|"free sound effects"|"fse" => Ok(Self::FreeSoundEffects),
             "kitbitz" | "kitbitz.art" => Ok(Self::Kitbitz),
+            "kitpile" | "kitpile.com" => Ok(Self::Kitpile),
             "kenney" | "kenney starter kits" => Ok(Self::Kenney),
             "github-icons" | "github map icons" => Ok(Self::GithubIcons),
+            "godot-library" | "godot asset library" | "godot" => Ok(Self::Godot),
             "oga-kenney" | "opengameart via zuujis" => Ok(Self::OgaKenney),
+            "oga-quaternius" | "quaternius via zuujis" => Ok(Self::OgaQuaternius),
             "freesound-loops" | "freesound loops via zenodo" => Ok(Self::FreesoundLoops),
             "blender" | "blender asset libraries" | "blender-libraries" => Ok(Self::Blender),
             "huggingface" | "hugging-face" | "hugging face" | "hugging face 3d" => Ok(Self::HuggingFace),
@@ -227,6 +260,7 @@ impl Source {
     fn page_url(self, id: &str) -> String {
         match self {
             Self::PolyHaven => format!("https://polyhaven.com/a/{id}"),
+            Self::Kitpile => format!("https://kitpile.com/en/assets/{id}"),
             Self::AmbientCg => format!("https://ambientcg.com/a/{id}"),
             Self::ThreeDAssets => format!("https://3dassets.dev/assets/{id}"),
             Self::Blender | Self::FreesoundLoops => String::new(),
@@ -234,8 +268,10 @@ impl Source {
             Self::Kitbitz
             | Self::Kenney
             | Self::GithubIcons
+            | Self::Godot
             | Self::HuggingFace
-            | Self::OgaKenney => String::new(),
+            | Self::OgaKenney
+            | Self::OgaQuaternius => String::new(),
             Self::FreeSoundEffects => {
                 format!("https://hipdiscovery.github.io/Free-Sound-Effects/?q={id}")
             }
@@ -294,6 +330,12 @@ pub fn identify_url(raw: &str) -> Result<(String, String)> {
             ));
         }
         (Some("huggingface.co"), path, None) => return huggingface::identify(path),
+        (Some("kitpile.com"), path, None) => (
+            Source::Kitpile,
+            path.strip_prefix("/en/assets/")
+                .or_else(|| path.strip_prefix("/zh/assets/"))
+                .ok_or("Expected a Kitpile asset page")?,
+        ),
         (Some("cdn.extensions.blender.org"), _, Some(_)) => return blender::identify(&url),
         (Some("kitbitz.art"), path, None) => {
             return Ok((Source::Kitbitz.id().into(), kitbitz::link_alias(path)?));
@@ -339,7 +381,7 @@ pub fn identify_url(raw: &str) -> Result<(String, String)> {
             );
         }
     };
-    check_id(id)?;
+    source.check_id(id)?;
     Ok((source.id().to_owned(), id.to_owned()))
 }
 
@@ -377,6 +419,13 @@ mod tests {
                         "kitbitz".into(),
                         "halloween-kit__spotted-mushroom-28dbe5c2".into()
                     ))
+                );
+                continue;
+            }
+            if provider == Source::Kitpile {
+                assert_eq!(
+                    identify_url(&provider.page_url("mage-19")),
+                    Ok(("kitpile".into(), "mage-19".into()))
                 );
                 continue;
             }

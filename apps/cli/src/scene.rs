@@ -797,7 +797,7 @@ mod tests {
         let check = || invoke(&["serve", path, "--check"]);
         let receipt = check()?;
         assert_eq!(receipt["status"], "checked");
-        assert_eq!(receipt["files"], 19);
+        assert_eq!(receipt["files"], mw_scene::host::Snapshot::runtime(&runtime,None)?.file_count()+4);
         assert!(
             receipt["url"]
                 .as_str()

@@ -31,11 +31,16 @@ impl Studio {
         let mut missing = 0;
         self.rows.sort_by_cached_key(|i| {
             let rank = if field == Field::Rank {
-                self.ranks.get(&i.key()).copied()
+                self.links
+                    .listing_key(i)
+                    .and_then(|k| self.ranks.get(&k).copied())
             } else {
                 None
             };
-            let k = i.metric().key(field, field.desc() ^ self.l.flip, rank);
+            let k = self
+                .links
+                .card(i, field)
+                .key(field, field.desc() ^ self.l.flip, rank);
             if k.missing() {
                 missing += 1
             }
@@ -87,6 +92,8 @@ impl Studio {
                             Field::Downloads,
                             Field::Likes,
                             Field::Views,
+                            Field::Votes,
+                            Field::Variants,
                         ],
                     ),
                     ("Dates", &[Field::Published, Field::Updated, Field::Added]),
@@ -114,6 +121,18 @@ impl Studio {
                             Field::Triangles,
                             Field::Vertices,
                             Field::Animations,
+                            Field::Bones,
+                            Field::Meshes,
+                            Field::Materials,
+                            Field::Textures,
+                        ],
+                    ),
+                    (
+                        "Media",
+                        &[
+                            Field::Bitrate,
+                            Field::Channels,
+                            Field::Bpm,
                             Field::Duration,
                             Field::SampleRate,
                         ],
@@ -150,6 +169,40 @@ impl Studio {
             );
         }
         control.into_any_element()
+    }
+    pub(super) fn metric_label(&self, item: &Item, field: Field, compact: bool) -> Option<String> {
+        let rank = if field == Field::Rank {
+            self.links
+                .listing_key(item)
+                .and_then(|k| self.ranks.get(&k).copied())
+        } else {
+            None
+        };
+        let v = self.links.card(item, field).annotation(field, rank)?;
+        let label = match field {
+            Field::Downloads | Field::Likes | Field::Views | Field::Votes | Field::Rating => {
+                v.split_once(' ').map(|(a, _)| a).unwrap_or(&v)
+            }
+            _ => &v,
+        };
+        if field == Field::Rating {
+            return Some(format!("★ {label} / 5"));
+        }
+        if !compact || label == v {
+            return Some(label.to_owned());
+        }
+        let mark = match field {
+            Field::Downloads => "↓",
+            Field::Likes => "♡",
+            Field::Votes => "votes",
+            Field::Views => "views",
+            _ => return Some(label.to_owned()),
+        };
+        Some(if mark.len() >= 5 {
+            format!("{label} {mark}")
+        } else {
+            format!("{mark} {label}")
+        })
     }
     pub(super) fn rate(&self, a: &Arc<Asset>, cx: &mut C) -> Div {
         let mut row = row().gap(px(3.)).child(small("My rating").w(px(67.)));

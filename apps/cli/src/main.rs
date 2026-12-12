@@ -6,6 +6,7 @@ mod saved;
 mod app;
 mod browser;
 mod catalog;
+mod intelligence;
 mod library;
 mod pack;
 mod preview;
@@ -29,6 +30,8 @@ struct Args {
 enum Command {
     /// Check a supported account or start an interactive user sign-in.
     Account(account::Options),
+    /// Find related assets and review local metadata suggestions.
+    Ai(intelligence::Options),
     /// Keep favorites, collections and followed creators in sync.
     Saved(saved::Options),
     /// Publish, compare or retrieve portable CLI-Hub preview bundles.
@@ -120,6 +123,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         Command::Preview(options) => return preview::run(options),
         Command::Pack(options) => return pack::run(options),
         Command::Account(options) => return account::run(options),
+        Command::Ai(options) => return intelligence::run(options),
         Command::Saved(options) => return saved::run(options),
         Command::Scene(options) => return scene::run(options),
         Command::App(options) => return app::run(options),

@@ -5,6 +5,7 @@ version.workspace = true
 description = "Public asset discovery and verified, explicit source-file acquisition for Mod Workshop"
 
 [dependencies]
+mw-blend = { path = "../blend" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
 sha2.workspace = true
@@ -16,9 +17,9 @@ httpdate = "1"
 lewton = "0.10.2"
 png = "0.18"
 roxmltree = "0.21.3"
-resvg = {version="0.49.0", default-features=false}
+resvg = { version = "0.49.0", default-features = false, features = ["raster-images"] }
 base64 = "0.22.1"
-image = { version = "0.25", default-features = false, features = ["ico", "png"] }
+image = { version = "0.25", default-features = false, features = ["ico", "png", "jpeg", "webp"] }
 flate2 = "1"
 crc32fast = "1"
 

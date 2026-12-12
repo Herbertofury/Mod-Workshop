@@ -2,7 +2,9 @@
 
 Use `mw account sites` for the public directory. Add `--query github`, `--query fab` or another source name to narrow it. This command reads the bundled directory offline. It does not open a session, inspect browser state or start a transfer.
 
-The 12 December 2026 review found 279 public rows after collapsing exact home and login aliases. Of these, 143 have account entry links. Projects on the same host often share a login. This leaves **100 distinct public account destinations** and **9 distinct library or purchase destinations**. The count measures links. A provider’s sign-in page may ask for a new account, consent, a supported browser or another verification step.
+The 12 December 2026 review found 281 public rows after collapsing exact home and login aliases. Of these, 145 have account entry links. Projects on the same host often share a login. This leaves **101 distinct public account destinations** and **9 distinct library or purchase destinations**. These rows represent 283 public IDs. The pairs `polyhaven` and `poly-haven`, and `huggingface` and `hugging-face`, each share one row. The count measures links. A provider’s sign-in page may ask for a new account, consent, a supported browser or another verification step.
+
+For the GitHub CLI bridge, see [accounts and public saves](account-sync.md). An existing OS keyring profile passed read-only GitHub checks. The [website pane](workshop-browser.md) restored one synthetic local profile and kept a second separate. Website logins, persistent provider sessions and client authorization require separate evidence.
 
 ## Use the links
 
@@ -19,6 +21,8 @@ The 12 December 2026 review found 279 public rows after collapsing exact home an
 | Unity | [Unity ID](https://id.unity.com/) and [My Assets](https://assetstore.unity.com/account/assets) | Check the correct organization and use [Unity’s documented workflow](https://docs.unity3d.com/6000.4/Documentation/Manual/AssetPackagesOrganize.html). |
 | itch.io | [Log in](https://itch.io/login), [Purchases](https://itch.io/my-purchases) and [support](https://itch.io/support) | A creator page uses the host account. Keep individual order URLs private. |
 | GitHub | [Web sign-in](https://github.com/login) and [account guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github) | The optional GitHub CLI bridge uses its own existing profile. Its [qualification evidence](qualification.md) is separate from a web sign-in. |
+| Godot Asset Library | [Sign in](https://godotengine.org/asset-library/login) and [official library guide](https://docs.godotengine.org/en/stable/community/asset_library/using_assetlib.html) | Public KayKit project pages are accessible without an account. Check each project's license and Godot version. |
+| Kitpile | [Sign in](https://kitpile.com/en/login) and [FAQ](https://kitpile.com/en/faq) | Public downloads work without an account. Uploads require an email code on the official site. |
 | Hugging Face | [Hub login](https://huggingface.co/login) and [security guide](https://huggingface.co/docs/hub/en/security) | Public data selections work independently. Follow dataset-specific access instructions for other files. |
 | Nexus Mods | [Log in](https://users.nexusmods.com/auth/sign_in) and [download history instructions](https://help.nexusmods.com/article/50-where-can-i-find-my-download-history) | Choose Mods, then My Stuff and Download history. |
 | mod.io | [Games directory](https://mod.io/g) and [account instructions](https://support.mod.io/hc/en-us/articles/9110718302607-How-do-I-create-a-mod-io-account) | Choose Log in on the games directory and use the provider linked to your game. |
@@ -27,7 +31,7 @@ The 12 December 2026 review found 279 public rows after collapsing exact home an
 
 A `public` row describes a public resource. A `browser` row uses provider-controlled account access. An `official-client` row also points to a workflow in the publisher’s software. A `review` row gives a starting page or documentation where more verification is needed. The site can change its controls without notice. Use a supported browser for personal sign-in. Do not enter credentials into an unqualified preview renderer.
 
-Four unresolved leads and the [closed FreePD service](https://freepd.com/) remain historical records. No account route is provided for them. The public view excludes individually controlled sites. Their review was limited to official account entry and network terms. No private library, asset or profile was requested.
+Four unresolved leads and the [closed FreePD service](https://freepd.com/) remain historical records. No account route is provided for them. The public view excludes individually controlled sites. Their review was limited to official account entry and network terms. Anonymous renderer checks showed the account form controls on all three sites. No private library, asset or profile was requested.
 
 ## Evidence record
 
@@ -42,16 +46,16 @@ The following JSON records public evidence for [the route directory](../spec/acc
 {
   "schema": 1,
   "checked_on": "2026-12-12",
-  "public_rows": 279,
-  "public_login_destinations": 100,
+  "public_rows": 281,
+  "public_login_destinations": 101,
   "public_library_destinations": 9,
   "observed_entry": {
-    "provider_page": ["3dtexel", "ambientcg", "audiojungle", "bigsoundbank", "blender-studio", "blenderkit", "blendswap", "booth", "builtbybit", "buymeacoffee", "ccmixter", "chunkfactory", "creative-market", "creativetim", "da-font", "daz", "drawkit", "elite-creatures", "envato", "figma", "fmod", "fontawesome", "framer", "free-music-archive", "free3d", "freesound", "freesound-loops", "gamedev-market", "github", "gitlab", "godot-library", "godot-shaders", "graphicriver", "gumroad", "hangar", "huggingface", "jinxxy", "kofi", "lemonsqueezy", "mcmodels", "mcpedl", "minecraft-maps", "minecraft-marketplace", "minecraft-schematics", "minemev", "moddb", "models-resource", "modrinth", "musopen", "myminifactory", "nexus", "openstreetmap", "patreon", "payhip", "pexels", "planet-minecraft", "poly-pizza", "polymart", "renderosity", "rive", "schematic-studio", "shapes", "sketchfab", "sonniss", "spigotmc", "steam-workshop", "subscribestar", "superhive", "svgator", "tailwindplus", "textures-com", "textures-resource", "themeforest", "thingiverse", "tsr", "unsplash", "untitled-ui", "usgs", "webflow", "zapsplat"],
+    "provider_page": ["3dtexel", "ambientcg", "audiojungle", "bigsoundbank", "blender-studio", "blenderkit", "blendswap", "booth", "builtbybit", "buymeacoffee", "ccmixter", "chunkfactory", "creative-market", "creativetim", "da-font", "daz", "drawkit", "elite-creatures", "envato", "figma", "fmod", "fontawesome", "framer", "free-music-archive", "free3d", "freesound", "freesound-loops", "gamedev-market", "github", "gitlab", "godot-library", "godot-shaders", "graphicriver", "gumroad", "hangar", "huggingface", "jinxxy", "kitpile", "kofi", "lemonsqueezy", "mcmodels", "mcpedl", "minecraft-maps", "minecraft-marketplace", "minecraft-schematics", "minemev", "moddb", "models-resource", "modrinth", "musopen", "myminifactory", "nexus", "openstreetmap", "patreon", "payhip", "pexels", "planet-minecraft", "poly-pizza", "polymart", "renderosity", "rive", "schematic-studio", "shapes", "sketchfab", "sonniss", "spigotmc", "steam-workshop", "subscribestar", "superhive", "svgator", "tailwindplus", "textures-com", "textures-resource", "themeforest", "thingiverse", "tsr", "unsplash", "untitled-ui", "usgs", "webflow", "zapsplat"],
     "provider_redirect": ["3dassets", "blender", "fab", "syntystore", "unity"],
     "provider_link": ["archive", "boom", "hypage", "itch", "material-maker", "mixamo", "modio", "myfonts", "opentopography", "penpot", "reallusion", "rokoko", "sounds-resource", "splice", "vrchat"]
   },
   "shared_login": {
-    "github": ["awesome-gamedev", "duelyst-sprites", "fgda", "gdq-sprites", "github-icons", "hotpot", "jammyfu", "kelvin-pixels", "lpc-revised", "madjin", "magictools", "oga-kenney", "openmoji", "pinball-common", "pinball-hdrp", "pinball-parts", "shooter-asset-library", "superpowers", "teamgravity", "tiddybub"],
+    "github": ["awesome-gamedev", "duelyst-sprites", "fgda", "gdq-sprites", "github-icons", "hotpot", "jammyfu", "kelvin-pixels", "lpc-revised", "madjin", "magictools", "oga-kenney", "oga-quaternius", "openmoji", "pinball-common", "pinball-hdrp", "pinball-parts", "shooter-asset-library", "superpowers", "teamgravity", "tiddybub"],
     "huggingface": ["hugging-face"],
     "blender": ["blender-extensions"],
     "itch": ["0x72", "ansimuz", "brackeys", "disven-ui", "etahoshi-gui", "finalbossblues", "kaykit", "limezu", "ludicarts-platform", "luizmelo", "mayosplash", "penzilla", "piepzeru", "pixel-frog", "pvfx-foundry", "seliel", "szadiart"],

@@ -5,25 +5,33 @@ use std::{
     process::Stdio,
     time::{Duration, Instant},
 };
+pub mod dock;
+#[path = "../../../scripts/nox-policy.rs"]
+mod policy;
+
+pub fn public_page(raw: &str) -> Result<String> {
+    let raw = raw.trim();
+    if raw
+        .chars()
+        .any(|c| c.is_control() || c.is_whitespace() || c == '\\')
+    {
+        return Err("Enter a public HTTPS address".into());
+    }
+    let url = url::Url::parse(raw).map_err(|_| "Enter a public HTTPS address")?;
+    if !policy::workshop_public_url(&url, false) {
+        return Err(
+            "Use a public HTTPS page. Open account and private pages through Accounts.".into(),
+        );
+    }
+    Ok(url.to_string())
+}
 #[derive(Default)]
 pub struct Browser {
     child: Option<worker::Worker>,
 }
 impl Browser {
     pub fn navigate(&mut self, url: &str) -> Result<u32> {
-        let page = url::Url::parse(url).map_err(msg)?;
-        if page.scheme() != "https"
-            || page.host_str().is_none()
-            || !page.username().is_empty()
-            || page.password().is_some()
-            || page.fragment().is_some()
-            || page.query_pairs().any(|(k, _)| k != "id")
-            || url.len() > 2048
-        {
-            return Err(
-                "Enter a public HTTPS page without credentials or signed parameters".into(),
-            );
-        }
+        let page = public_page(url)?;
         let root = config().join("browser-preview");
         fs::create_dir_all(&root).map_err(msg)?;
         let req = json!({"version":1,"consumer":"mod-workshop","profile":"public","data_root":root,"url":page.as_str()});
@@ -91,6 +99,13 @@ mod tests {
             "https://u:p@example.org/",
             "https://example.org/?token=private",
             "https://example.org/#secret",
+            "https://example.org/login/",
+            "https://www.smutba.se/",
+            "https://sfmlab.com/",
+            "https://open3dlab.com/",
+            "https://127.0.0.1/",
+            "https://example.org:8416/",
+            "https://accounts.example.org/",
         ] {
             let mut b = Browser::default();
             assert!(b.navigate(url).is_err());

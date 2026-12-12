@@ -5,10 +5,16 @@ mod identity;
 mod panels;
 #[path = "saves.rs"]
 mod saves;
+#[path = "site.rs"]
+mod site;
+pub(super) use site::SitePane;
 #[path = "sorting.rs"]
 mod sorting;
+#[path = "web.rs"]
+mod web;
 pub(super) use identity::Accounts;
 pub(super) use saves::{Saves, Section};
+pub(super) use web::{Web, WebLayout};
 const BLACK: u32 = 0x0b0c0e;
 const PANEL: u32 = 0x131518;
 const SURFACE: u32 = 0x1c1f23;
@@ -44,7 +50,15 @@ fn glyph(name: &str) -> Svg {
     svg()
         .path(format!("icons/{name}.svg"))
         .size(px(16.))
+        .text_color(rgb(0xb4bdca))
         .flex_shrink_0()
+}
+#[derive(IntoElement)]
+struct ButtonIcon(String);
+impl RenderOnce for ButtonIcon {
+    fn render(self, w: &mut Window, _: &mut App) -> impl IntoElement {
+        glyph(&self.0).text_color(w.text_style().color)
+    }
 }
 fn line(t: impl Into<SharedString>) -> Div {
     div().min_w_0().truncate().child(t.into())
@@ -56,6 +70,7 @@ fn label(t: impl Into<SharedString>) -> Div {
     small(t)
         .font_weight(FontWeight::SEMIBOLD)
         .text_size(px(10.5))
+        .flex_shrink_0()
         .mt(px(11.))
         .mb(px(4.))
 }
@@ -88,7 +103,7 @@ fn button(
         .bg(rgb(if active { TINT } else { PANEL }))
         .hover(|x| x.bg(rgb(0x292d32)).text_color(rgb(WHITE)))
         .active(|x| x.bg(rgb(0x393d43)))
-        .when(!icon.is_empty(), |d| d.child(glyph(icon)))
+        .when(!icon.is_empty(), |d| d.child(ButtonIcon(icon.to_owned())))
         .when(!text.is_empty(), |d| d.child(line(text)))
         .on_click(cx.listener(move |s, _, w, cx| {
             f(s, w, cx);
@@ -117,7 +132,21 @@ impl Studio {
             .items_center()
             .justify_center();
         if let Some(path) = self.icons.get(key) {
-            let plate = matches!(key, "github" | "github-icons" | "free-sound-effects");
+            let plate = matches!(
+                key,
+                "github"
+                    | "github-icons"
+                    | "free-sound-effects"
+                    | "iconfinder"
+                    | "fab"
+                    | "unsplash"
+                    | "framer"
+                    | "radix"
+                    | "adobe-fonts"
+                    | "mixkit"
+                    | "pond5"
+                    | "modio"
+            ) || path.components().any(|c| c.as_os_str() == "github-icons");
             return icon
                 .when(plate, |x| x.bg(rgb(0xdadce0)).rounded(px(side * 0.5)))
                 .child(
@@ -127,20 +156,7 @@ impl Studio {
                 )
                 .into_any_element();
         }
-        if key.is_empty() {
-            return icon.child(glyph("globe")).into_any_element();
-        }
-        let text = key
-            .chars()
-            .next()
-            .unwrap_or('•')
-            .to_ascii_uppercase()
-            .to_string();
-        icon.bg(rgb(0x30353c))
-            .rounded(px(3.))
-            .text_size(px(side * 0.68))
-            .text_color(rgb(0xbbc2cc))
-            .child(text)
+        icon.child(glyph("globe").size(px(side.min(19.))).text_color(rgb(MID)))
             .into_any_element()
     }
     fn site_line(&self, item: &Item) -> Div {
@@ -178,6 +194,7 @@ impl Studio {
         for (icon, title, t) in [
             ("compass", "Discover", Tab::Discover),
             ("library", "Library", Tab::Library),
+            ("globe", "Browser", Tab::Browser),
             ("arrow-down-to-line", "Downloads", Tab::Downloads),
             ("map", "Map", Tab::Map),
             ("wrench", "Tools", Tab::Workstation),
@@ -187,14 +204,14 @@ impl Studio {
             r = r.child(button(
                 cx,
                 title,
-                if width < 900. { "" } else { icon },
+                if width < 1080. { "" } else { icon },
                 title,
                 active,
                 move |s, w, cx| s.tab(t.clone(), w, cx),
             ));
         }
         r = r.child(spacer());
-        if !self.pinned.is_empty() && width > 970. {
+        if !self.pinned.is_empty() && width > 1130. {
             r = r.child(button(
                 cx,
                 "compare",
@@ -452,6 +469,7 @@ impl Studio {
             Tab::Map => "Map",
             Tab::Workstation => "Tools",
             Tab::Accounts => "Accounts",
+            Tab::Browser => "Browser",
         };
         b = b
             .child(line(title.to_owned()).font_weight(FontWeight::SEMIBOLD))
@@ -606,12 +624,10 @@ impl Studio {
     }
     fn tile(&mut self, i: usize, cx: &mut C) -> impl IntoElement {
         let item = self.rows[i].clone();
-        let active = item.key() == self.l.selected;
+        let active = item.key() == self.links.focus(&self.l.selected);
         let local = match &item {
             Item::Local(_) => true,
-            Item::Web(a) => self.local.iter().any(
-                |j| matches!(j,Item::Local(b) if b.derivative.is_none()&&b.source.site==a.source&&b.source.source_id==a.id),
-            ),
+            Item::Web(a) => self.links.file(a, None).is_some(),
         };
         let mark = if local {
             "Local"
@@ -620,11 +636,9 @@ impl Studio {
         } else {
             "View"
         };
-        let metric = item.metric().annotation(
-            mw_sdk::ordering::Field::at(self.l.sort),
-            self.ranks.get(&item.key()).copied(),
-        );
+        let metric = self.metric_label(&item, mw_sdk::ordering::Field::at(self.l.sort), true);
         let badge = metric.as_deref().unwrap_or(mark).to_string();
+        let local_metric = local && metric.is_some();
         let mut tile = col()
             .flex_1()
             .h_full()
@@ -655,24 +669,37 @@ impl Studio {
                 .child(line(item.name().to_owned()).flex_1())
                 .child(small(item.kind().to_owned()))
                 .child(self.site_line(&item))
-                .child(small(badge.clone()).text_color(rgb(GREEN)));
+                .when(local_metric, |d| {
+                    d.child(glyph("hard-drive").size(px(14.)).text_color(rgb(GOLD)))
+                })
+                .child(small(badge.clone()).text_color(rgb(if local { GOLD } else { GREEN })));
         } else {
-            tile =
-                tile.child(div().flex_1().min_h_0().child(self.picture(&item)))
-                    .child(
-                        col()
-                            .flex_shrink_0()
-                            .p(px(10.))
-                            .gap(px(4.))
-                            .child(
-                                line(item.name().to_owned())
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .text_size(px(13.)),
-                            )
-                            .child(row().child(self.site_line(&item)).child(spacer()).child(
-                                small(badge).text_color(rgb(if local { GOLD } else { GREEN })),
-                            )),
-                    );
+            tile = tile
+                .child(div().flex_1().min_h_0().child(self.picture(&item)))
+                .child(
+                    col()
+                        .flex_shrink_0()
+                        .p(px(10.))
+                        .gap(px(4.))
+                        .child(
+                            line(item.name().to_owned())
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_size(px(13.)),
+                        )
+                        .child(
+                            row()
+                                .gap(px(5.))
+                                .child(self.site_line(&item).flex_1())
+                                .when(local_metric, |d| {
+                                    d.child(glyph("hard-drive").size(px(13.)).text_color(rgb(GOLD)))
+                                })
+                                .child(small(badge).text_color(rgb(if local {
+                                    GOLD
+                                } else {
+                                    GREEN
+                                }))),
+                        ),
+                );
         }
         tile
     }
@@ -746,12 +773,15 @@ impl Studio {
     }
 
     fn inspector(&mut self, cx: &mut C, width: f32) -> AnyElement {
-        let mut p = panel()
-            .w(px(width))
-            .border_l_1()
+        let mut p = col()
+            .w_full()
+            .flex_shrink_0()
             .px(px(14.))
             .pb(px(18.))
-            .gap(px(4.))
+            .gap(px(4.));
+        let scroll = panel()
+            .w(px(width))
+            .border_l_1()
             .id("inspector-scroll")
             .overflow_y_scroll();
         p = p.child(
@@ -765,8 +795,8 @@ impl Studio {
                 })),
         );
         let Some(item) = self.selected.clone() else {
-            return p
-                .child(small("Select an asset to inspect"))
+            return scroll
+                .child(p.child(small("Select an asset to inspect")))
                 .into_any_element();
         };
         p = p.child(
@@ -812,13 +842,14 @@ impl Studio {
                 cx,
                 "browser",
                 "globe",
-                "Noxviola   ·   Public preview",
+                "View in Workshop",
                 false,
-                move |s, _, _| s.browse(&link),
+                move |s, w, cx| s.show_page(&link, w, cx),
             ));
         }
         if item.kind() == "Sound Effect"
             || item.site_id() == "freesound-loops"
+            || matches!(&item,Item::Web(a) if a.source=="oga-kenney" && a.variants.get(self.variant).is_some_and(|v|v.format=="ogg"))
             || matches!(&item,Item::Local(a) if matches!(a.format.as_str(),"ogg"|"flac"|"mp3"|"wav"))
         {
             let sound = item.clone();
@@ -863,8 +894,136 @@ impl Studio {
                 )
             }))
         }
+        p = p.child(actions);
+        if let Item::Local(a) = &item {
+            p = p.child(self.rate(a, cx));
+            if let Some(live) = self.links.offer(a).cloned() {
+                let text = if !a.source.version.is_empty()
+                    && live
+                        .version
+                        .as_ref()
+                        .is_some_and(|v| !v.is_empty() && *v != a.source.version)
+                {
+                    "Review different version"
+                } else {
+                    "Online files and variants"
+                };
+                p = p.child(button(
+                    cx,
+                    "linked-listing",
+                    "layers",
+                    text,
+                    true,
+                    move |s, _, cx| s.select_item(Item::Web(live.clone()), cx),
+                ));
+            }
+        }
+        if let Item::Web(a) = &item {
+            if let Some(v) = a.variants.get(self.variant) {
+                let n = a.variants.len();
+                if n > 1 {
+                    p = p.child(button(
+                        cx,
+                        "files",
+                        "list-filter",
+                        format!("Choose file   ·   {n} variants"),
+                        self.desk.variants,
+                        |s, _, _| s.desk.variants = !s.desk.variants,
+                    ));
+                    if self.desk.variants {
+                        let mut picker = col()
+                            .bg(rgb(BLACK))
+                            .h(px(196.))
+                            .flex_shrink_0()
+                            .id("picker")
+                            .overflow_y_scroll();
+                        for (i, file) in a.variants.iter().enumerate() {
+                            picker = picker.child(
+                                button(
+                                    cx,
+                                    format!("variant-{i}"),
+                                    "",
+                                    file.id.clone(),
+                                    self.variant == i,
+                                    move |s, _, _| {
+                                        s.variant = i;
+                                        s.desk.variants = false
+                                    },
+                                )
+                                .child(spacer())
+                                .child(small(file.total_bytes().map(bytes).unwrap_or_default())),
+                            )
+                        }
+                        p = p.child(picker)
+                    }
+                }
+                p = p
+                    .child(label("FILE VARIANT"))
+                    .child(
+                        row()
+                            .child(button(
+                                cx,
+                                "prev-file",
+                                "chevron-left",
+                                "",
+                                false,
+                                move |s, _, _| s.variant = (s.variant + n - 1) % n,
+                            ))
+                            .child(
+                                line(format!("{} / {}    {}", self.variant + 1, n, v.id)).flex_1(),
+                            )
+                            .child(button(
+                                cx,
+                                "next-file",
+                                "chevron-right",
+                                "",
+                                false,
+                                move |s, _, _| s.variant = (s.variant + 1) % n,
+                            )),
+                    )
+                    .child(field("File", &v.filename))
+                    .child(field(
+                        "Transfer",
+                        &v.total_bytes()
+                            .map(bytes)
+                            .unwrap_or_else(|| "Size unknown".into()),
+                    ));
+                let source = a.source.clone();
+                let id = a.id.clone();
+                let variant = v.id.clone();
+                let title = a.name.clone();
+                let existing = self
+                    .links
+                    .file(a, Some(&variant))
+                    .map(|file| file.id.clone());
+                if let Some(key) = existing {
+                    p = p.child(primary(button(
+                        cx,
+                        "show",
+                        "folder-open",
+                        "Show in library",
+                        false,
+                        move |s, w, cx| s.show_local(key.clone(), w, cx),
+                    )))
+                } else if a.free && a.license == "CC0-1.0" {
+                    p = p.child(primary(button(
+                        cx,
+                        "get",
+                        "download",
+                        "Download to library",
+                        false,
+                        move |s, _, _| {
+                            s.download(source.clone(), id.clone(), variant.clone(), title.clone())
+                        },
+                    )))
+                } else {
+                    p = p.child(small("Review the license at source"))
+                }
+            } else {
+                p = p.child(small("No file details loaded"))
+            }
+        }
         p = p
-            .child(actions)
             .child(label("PROVENANCE"))
             .child(
                 row()
@@ -876,7 +1035,11 @@ impl Studio {
             .child(field("License", item.license()))
             .child(field("Type", item.kind()));
         let metrics = match &item {
-            Item::Local(a) => &a.source.extra["metadata"],
+            Item::Local(a) => self
+                .links
+                .offer(a)
+                .map(|offer| &offer.metadata)
+                .unwrap_or(&a.source.extra["metadata"]),
             Item::Web(a) => &a.metadata,
         };
         use mw_sdk::ordering::Field;
@@ -888,11 +1051,11 @@ impl Studio {
             ("Likes", Field::Likes),
             ("Views", Field::Views),
         ] {
-            if let Some(mut v) = item.metric().annotation(f, None) {
+            if let Some(mut v) = self.metric_label(&item, f, false) {
                 if f == Field::Rating
                     && let Some(n) = metrics["rating_count"].as_u64()
                 {
-                    v.push_str(&format!("  ·  {n} votes"));
+                    v.push_str(&format!("  ·  {} votes", mw_sdk::ordering::grouped(n)));
                 }
                 p = p.child(field(caption, &v))
             }
@@ -937,124 +1100,7 @@ impl Studio {
                             .child(a.description.chars().take(270).collect::<String>()),
                     )
                 }
-                if let Some(v) = a.variants.get(self.variant) {
-                    let n = a.variants.len();
-                    if n > 1 {
-                        p = p.child(button(
-                            cx,
-                            "files",
-                            "list-filter",
-                            format!("Choose file   ·   {n} variants"),
-                            self.desk.variants,
-                            |s, _, _| s.desk.variants = !s.desk.variants,
-                        ));
-                        if self.desk.variants {
-                            let mut picker = col()
-                                .bg(rgb(BLACK))
-                                .h(px(196.))
-                                .flex_shrink_0()
-                                .id("picker")
-                                .overflow_y_scroll();
-                            for (i, file) in a.variants.iter().enumerate() {
-                                picker = picker.child(
-                                    button(
-                                        cx,
-                                        format!("variant-{i}"),
-                                        "",
-                                        file.id.clone(),
-                                        self.variant == i,
-                                        move |s, _, _| {
-                                            s.variant = i;
-                                            s.desk.variants = false
-                                        },
-                                    )
-                                    .child(spacer())
-                                    .child(small(
-                                        file.total_bytes().map(bytes).unwrap_or_default(),
-                                    )),
-                                )
-                            }
-                            p = p.child(picker)
-                        }
-                    }
-                    p = p
-                        .child(label("FILE VARIANT"))
-                        .child(
-                            row()
-                                .child(button(
-                                    cx,
-                                    "prev-file",
-                                    "chevron-left",
-                                    "",
-                                    false,
-                                    move |s, _, _| s.variant = (s.variant + n - 1) % n,
-                                ))
-                                .child(
-                                    line(format!("{} / {}    {}", self.variant + 1, n, v.id))
-                                        .flex_1(),
-                                )
-                                .child(button(
-                                    cx,
-                                    "next-file",
-                                    "chevron-right",
-                                    "",
-                                    false,
-                                    move |s, _, _| s.variant = (s.variant + 1) % n,
-                                )),
-                        )
-                        .child(field("File", &v.filename))
-                        .child(field(
-                            "Transfer",
-                            &v.total_bytes()
-                                .map(bytes)
-                                .unwrap_or_else(|| "Size unknown".into()),
-                        ));
-                    let source = a.source.clone();
-                    let id = a.id.clone();
-                    let variant = v.id.clone();
-                    let title = a.name.clone();
-                    let existing = self.local.iter().find_map(|i| {
-                        if let Item::Local(b) = i {
-                            (b.derivative.is_none()
-                                && b.source.site == source
-                                && b.source.source_id == id
-                                && b.source.variant == variant)
-                                .then_some(b.id.clone())
-                        } else {
-                            None
-                        }
-                    });
-                    if let Some(key) = existing {
-                        p = p.child(primary(button(
-                            cx,
-                            "show",
-                            "folder-open",
-                            "Show in library",
-                            false,
-                            move |s, w, cx| s.show_local(key.clone(), w, cx),
-                        )))
-                    } else if a.free && a.license == "CC0-1.0" {
-                        p = p.child(primary(button(
-                            cx,
-                            "get",
-                            "download",
-                            "Download to library",
-                            false,
-                            move |s, _, _| {
-                                s.download(
-                                    source.clone(),
-                                    id.clone(),
-                                    variant.clone(),
-                                    title.clone(),
-                                )
-                            },
-                        )))
-                    } else {
-                        p = p.child(small("Review the license at source"))
-                    }
-                } else {
-                    p = p.child(small("No file details loaded"))
-                }
+
                 if !a.tags.is_empty() {
                     p = p.child(label("TAGS")).child(
                         div()
@@ -1310,7 +1356,7 @@ impl Studio {
                             })),
                     );
                 let id = a.id.clone();
-                p = p.child(self.rate(&a, cx));
+
                 let note = a.notes.clone();
                 p = p
                     .child(label("NOTES"))
@@ -1386,7 +1432,7 @@ impl Studio {
                 }
             }
         }
-        p.into_any_element()
+        scroll.child(p).into_any_element()
     }
     fn preferences(&self, cx: &mut C) -> AnyElement {
         let mut p = col()
@@ -1562,8 +1608,33 @@ impl Studio {
 impl Render for Studio {
     fn render(&mut self, w: &mut Window, cx: &mut C) -> impl IntoElement {
         self.frames += 1;
+        #[cfg(feature = "render-check")]
+        if std::env::args_os()
+            .nth(1)
+            .is_some_and(|a| a == "--check-site")
+        {
+            return col()
+                .size_full()
+                .bg(rgb(PANEL))
+                .text_color(rgb(TEXT))
+                .child(
+                    row()
+                        .h(px(51.))
+                        .px(px(16.))
+                        .child(glyph("globe"))
+                        .child(line("Mod Workshop     /     Local browser check")),
+                )
+                .child(spacer())
+                .child(row().h(px(32.)).px(px(16.)).child(small(
+                    "Disposable test profile     ·     This window will close automatically.",
+                )))
+                .into_any_element();
+        }
+        if self.site.is_some() {
+            return self.site_view(w, cx);
+        }
         let width: f32 = w.viewport_size().width.into();
-        let nav = self.sidebar && width >= 1020. && self.l.tab != Tab::Map;
+        let nav = self.sidebar && width >= 1020. && !matches!(self.l.tab, Tab::Map | Tab::Browser);
         let iw = if width >= 1280. { 310. } else { 270. };
         let inspect = self.l.inspector && self.l.tab != Tab::Settings;
         let available = width - if nav { 202. } else { 0. } - if inspect { iw } else { 0. };
@@ -1582,6 +1653,8 @@ impl Render for Studio {
         }
         if self.l.tab == Tab::Accounts {
             body = body.child(self.account_panel(cx))
+        } else if self.l.tab == Tab::Browser {
+            body = body.child(self.web_panel(w, cx, width))
         } else if self.l.tab == Tab::Workstation {
             body = body.child(self.workstation(cx))
         } else if self.l.tab == Tab::Map {
@@ -1639,7 +1712,7 @@ impl Render for Studio {
         if !self.sort_note.is_empty()
             && !matches!(
                 self.l.tab,
-                Tab::Map | Tab::Settings | Tab::Accounts | Tab::Workstation
+                Tab::Map | Tab::Settings | Tab::Accounts | Tab::Workstation | Tab::Browser
             )
         {
             footer = footer.child(small(self.sort_note.clone()).text_color(rgb(GOLD)));
@@ -1667,5 +1740,6 @@ impl Render for Studio {
             .child(self.top(cx, width))
             .child(body)
             .child(footer)
+            .into_any_element()
     }
 }

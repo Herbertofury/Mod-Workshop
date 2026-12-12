@@ -70,7 +70,7 @@ impl Record {
                 &asset.creator,
                 &asset.license,
                 &asset.license_url,
-                &asset.metadata["sha256"],
+                asset.transfer_digest(&file.id),
                 file,
             ))
             .map_err(io_error)?,

@@ -47,7 +47,7 @@ async function attach(driver){
   header.hidden=false
   let mode='native',editing=false,testing=false,selection,engine,doc,layout,stage,tools,source,pixi,d,preparing
   let scenery,car,scanned,terrain,frames=0,intervals=[],lastTime=0,prior=0
-  let liveRows
+  let liveRows,leafMask
   const selected=()=>selection
   const select=id=>{selection=id;stage.select(id);tools.render(doc,id)}
   const clearMeshes=()=>{
@@ -59,7 +59,7 @@ async function attach(driver){
     }
     scenery=car=null
   }
-  function addGeometry(group,attributes,texture){
+  function addGeometry(group,attributes,texture,leaves=false){
     if(!attributes.indices.length)return
     // Typed array constructors differ across the iframe boundary. Reuse the same
     // underlying bytes in parent-realm views accepted by Pixi's attribute checks.
@@ -69,7 +69,8 @@ async function attach(driver){
       local[name]=new ctor(array.buffer,array.byteOffset,array.length)
     }
     const geometry=new d.Geometry3D(local)
-    const material=new d.Material3D({baseColor:texture?0xc7d1cc:0xdfdfdf,baseColorTexture:texture,vertexColors:!!local.colors,roughness:.92,metallic:0})
+    const material=new d.Material3D({baseColor:leaves?0xffffff:texture?0xc7d1cc:0xdfdfdf,baseColorTexture:texture,vertexColors:!!local.colors,roughness:.92,metallic:0,
+      ...(leaves?{alphaMode:'mask',alphaCutoff:.3,doubleSided:true}:{})})
     const mesh=new d.Mesh3D({geometry,material,castShadow:!texture,receiveShadow:true})
     group.addChild(mesh)
   }
@@ -81,6 +82,18 @@ async function attach(driver){
       car=new d.Container3D()
       addGeometry(scenery,surface(scanned),terrain)
       addGeometry(scenery,scanned.landscape.attributes)
+      if(scanned.cards?.meshes){
+        if(!leafMask){
+          const {data,w,h}=scanned.foliageMask
+          const canvas=document.createElement('canvas')
+          canvas.width=w;canvas.height=h
+          const image=new ImageData(w,h)
+          for(let i=0;i<data.length;i+=4)image.data.set([255,255,255,data[i]],i)
+          canvas.getContext('2d').putImageData(image,0,0)
+          leafMask=pixi.Texture.from(canvas)
+        }
+        addGeometry(scenery,scanned.cards.attributes,leafMask,true)
+      }
       addGeometry(car,scanned.model.attributes)
     }
     if(actor.actor)actor.actor.avatar.visible=false
@@ -137,6 +150,7 @@ async function attach(driver){
       pixi=graphics;d=three
       source=JSON.stringify(raw)
       engine=new api.SceneEditor(source)
+      await driver.projectionTextures()
       scanned=driver.snapshot()
       stage=await adapter.createProjection($('stage'),manifest,notice)
       terrain=await pixi.Assets.load(scanned.map)
@@ -172,6 +186,7 @@ async function attach(driver){
   }
   function toggleEditor(value){
     editing=value
+    if(!editing)tools?.stop?.()
     $('game').toggleAttribute('data-editing',editing)
     $('creator').hidden=!editing
     $('create').textContent=editing?'Test drive':'Build'
@@ -195,12 +210,22 @@ async function attach(driver){
       applyMode(mode==='native'?'iso':mode)
       notice('Drive paused. Place objects here or open an existing map.')
     }else{
-      driver.apply(doc,layout)
+      const inputs=new Map()
+      $('create').disabled=true
+      try{
+        for(const [i,n] of doc.nodes.entries())if(n.kind==='asset'&&layout[i*stride+1]&&!inputs.has(n.asset_id)){
+          if(!stage.media)throw Error('Repackage the map with the current editor before testing a model.')
+          inputs.set(n.asset_id,await stage.media.get(n))
+        }
+        await driver.apply(doc,layout,inputs,frame=>engine.playback_frame(frame))
+      }finally{$('create').disabled=false}
       testing=true
       $('clear').hidden=false
       toggleEditor(false)
       applyMode('native')
-      notice('Test drive active. Boxes use live physics. Imported models use box previews in Original.')
+      notice(doc.nodes.some(n=>n.components?.interaction||['npc','enemy'].includes(n.kind))?
+        'Test drive active. Character interactions play in the standalone map only.':
+        'Test drive active. Your local objects use the live game renderer and physics.')
     }
   }
   function fail(error){
@@ -230,7 +255,7 @@ async function attach(driver){
       }
       const [cx,cy,cz]=current.position
       const rows=liveRows
-      rows.set(layout)
+      rows.set(testing?driver.layout()??layout:layout)
       assign(rows.subarray(layout.length),doc.nodes.length,[-cx,0,-cz],identity)
       assign(rows.subarray(layout.length+stride),doc.nodes.length+1,[0,cy,0],current.rotation)
       const moving=testing?driver.movement():[]
@@ -242,7 +267,7 @@ async function attach(driver){
         if(!doc.nodes[i].parent){rows[offset+2]-=cx;rows[offset+4]-=cz}
         rows[offset+24]-=cx;rows[offset+26]-=cz
       }
-      stage.frame(rows,[],current.elapsed)
+      stage.frame(rows,[],testing?current.playTime:current.elapsed)
       const unit=stage.part(vehicleID).unit
       unit.scale.x=Math.abs(unit.scale.x)
       frames++
@@ -261,6 +286,7 @@ async function attach(driver){
     return JSON.stringify({schema:'mw-embedded/1',mode,editing,testing,frames,renderer:stage?.renderer,
       frame_ms:{samples:sorted.length,median:pct(.5),p95:pct(.95)},live:driver.pose(),selection,
       visible_meshes:scanned?.landscape.meshes,vehicle_meshes:scanned?.model.meshes,
+      painted_meshes:scanned?scanned.landscape.painted+scanned.model.painted:0,leaf_clusters:scanned?.cards.meshes,
       nodes:doc?.nodes.map(n=>({id:n.id,name:n.name,position:n.transform.position})),
       projected:mode==='native'?undefined:stage?.positions().filter(p=>p.id>0)})
   }

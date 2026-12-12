@@ -1,3 +1,4 @@
+use super::interaction::{Door, EventSource, Events};
 use super::*;
 use rapier3d::prelude::{
     ColliderBuilder, ColliderHandle, PhysicsWorld, QueryFilter, Ray, RigidBodyBuilder,
@@ -105,6 +106,7 @@ pub struct Simulation {
     world: PhysicsWorld,
     moving: Vec<Moving>,
     keyed: Vec<Keyed>,
+    events: Events,
     player: Option<(RigidBodyHandle, ColliderHandle)>,
     sensors: Vec<(Id, ColliderHandle)>,
     objectives: BTreeSet<Id>,
@@ -136,6 +138,7 @@ impl Simulation {
             world,
             moving: Vec::new(),
             keyed,
+            events: Events::default(),
             player: None,
             sensors: Vec::new(),
             objectives: BTreeSet::new(),
@@ -159,6 +162,40 @@ impl Simulation {
             .values()
             .find(|(_, n)| n.kind == Kind::Spawn && worlds[&n.id].visible)
             .map(|(_, n)| n.id);
+        if let Some(id) = spawn {
+            sim.events.origin = worlds[&id].matrix.w_axis.truncate() + Vector::Y * FOOT_TO_CENTER;
+        }
+        for (&id, &(index, n)) in &nodes {
+            let Some(event) = &n.components.interaction else {
+                continue;
+            };
+            if !worlds[&id].visible {
+                continue;
+            }
+            sim.events.sources.push(EventSource {
+                index,
+                base: worlds[&id].matrix.w_axis.truncate(),
+                animated: keyed.get(&index).copied(),
+                inside: false,
+            });
+            if let Some(target) = event.target {
+                let (target_index, _) = nodes[&target];
+                if !worlds[&target].visible || keyed.contains_key(&target_index) {
+                    return Err("Event targets must be visible and outside a keyed branch".into());
+                }
+                if matches!(event.action, Action::Toggle | Action::Open) {
+                    sim.events.doors.insert(
+                        target,
+                        Door {
+                            index: target_index,
+                            matrix: worlds[&target].matrix,
+                            visible: true,
+                            body: None,
+                        },
+                    );
+                }
+            }
+        }
         for (&id, &(index, node)) in &nodes {
             let player = Some(id) == spawn;
             let sensor = node.kind == Kind::Objective;
@@ -226,6 +263,9 @@ impl Simulation {
             };
             if let Some(key) = key {
                 sim.keyed[key].body = Some((handle, transform.scale));
+            }
+            if let Some(door) = sim.events.doors.get_mut(&id) {
+                door.body = Some(handle)
             }
             if moving {
                 sim.moving.push(Moving {
@@ -358,6 +398,9 @@ impl Simulation {
             .is_some_and(|(_, hit)| hit.normal.y > 0.6)
     }
     pub fn step(&mut self, input: Input) -> Result<()> {
+        self.step_action(input, false)
+    }
+    pub fn step_action(&mut self, input: Input, interact: bool) -> Result<()> {
         let [x, z] = input.movement;
         if !x.is_finite() || !z.is_finite() {
             return Err("Movement must be finite".into());
@@ -385,11 +428,82 @@ impl Simulation {
             }
         }
         self.collect();
+        self.evaluate(interact);
         Ok(())
+    }
+    fn evaluate(&mut self, pressed: bool) {
+        let Some((handle, _)) = self.player else {
+            return;
+        };
+        let position = self.world.bodies[handle].translation() - Vector::Y * FOOT_TO_CENTER;
+        let mut closest = f32::INFINITY;
+        let mut closest_index = None;
+        let mut nearby = Vec::new();
+        self.events.prompt = None;
+        for source in &mut self.events.sources {
+            let node = &self.authored.nodes[source.index];
+            let rule = node.components.interaction.as_ref().unwrap();
+            let at = source
+                .animated
+                .map_or(source.base, |i| self.keyed[i].world.w_axis.truncate());
+            let distance = at.distance_squared(position);
+            let inside = distance <= rule.radius * rule.radius;
+            if inside && rule.when == When::Use && distance < closest {
+                self.events.prompt = Some(node.id);
+                closest = distance;
+                closest_index = Some(source.index);
+            }
+            if inside && !source.inside && rule.when == When::Nearby {
+                nearby.push(source.index)
+            }
+            source.inside = inside;
+        }
+        if pressed && let Some(index) = closest_index {
+            nearby.push(index)
+        }
+        for index in nearby {
+            let rule = self.authored.nodes[index]
+                .components
+                .interaction
+                .as_ref()
+                .unwrap();
+            match rule.action {
+                Action::Message => {}
+                Action::Respawn => {
+                    let actor = &mut self.world.bodies[handle];
+                    actor.set_translation(self.events.origin, true);
+                    actor.set_linvel(Vector::ZERO, true);
+                }
+                Action::Complete => {
+                    self.objectives.insert(rule.target.unwrap());
+                }
+                Action::Open | Action::Toggle => {
+                    let door = self.events.doors.get_mut(&rule.target.unwrap()).unwrap();
+                    door.visible = rule.action == Action::Toggle && !door.visible;
+                    if let Some(body) = door.body {
+                        self.world.bodies[body].set_enabled(door.visible)
+                    }
+                }
+            }
+            self.events.revision += 1;
+            self.events.message.clone_from(&rule.message);
+        }
+    }
+    pub fn prompt(&self) -> Option<Id> {
+        self.events.prompt
+    }
+    pub fn message(&self) -> &str {
+        &self.events.message
+    }
+    pub fn event_revision(&self) -> u64 {
+        self.events.revision
     }
     /// Simulated poses are returned in the same parent-local coordinate system as the map.
     pub fn snapshot(&self) -> Result<Scene> {
         let mut scene = self.authored.clone();
+        for door in self.events.doors.values() {
+            scene.nodes[door.index].visible = door.visible;
+        }
         for item in &self.keyed {
             scene.nodes[item.index].transform = item.transform;
         }
@@ -426,6 +540,15 @@ impl Simulation {
         let mut rows = Vec::with_capacity((self.moving.len() + self.keyed.len()) * Scene::STRIDE);
         for item in &self.keyed {
             pack(&mut rows, item.index, item.transform, item.world, true);
+        }
+        for door in self.events.doors.values() {
+            pack(
+                &mut rows,
+                door.index,
+                self.authored.nodes[door.index].transform,
+                door.matrix,
+                door.visible,
+            )
         }
         for moving in &self.moving {
             let transform = self.local_pose(moving)?;

@@ -1,6 +1,8 @@
 //! Local JSON-RPC service over stdio. No listening socket or background daemon.
 use super::*;
 use std::io::{BufRead, Read};
+pub mod bookmarks;
+mod review;
 #[derive(Default, Clone)]
 pub struct Scope {
     pub downloads: Vec<String>,
@@ -8,6 +10,10 @@ pub struct Scope {
     pub max_bytes: Option<u64>,
     pub max_seconds: Option<u64>,
     pub edit: bool,
+    /// Access only the dedicated local partition for agent public links.
+    pub saved: bool,
+    /// Separately granted readiness check only, without profile information.
+    pub account_status: bool,
     pub convert: bool,
     pub import: Option<PathBuf>,
     pub export: Option<PathBuf>,
@@ -45,8 +51,48 @@ const SPEC: &[(&str, &str, &str)] = &[
         "",
     ),
     (
+        "account_status",
+        "With separate account-status scope, check GitHub readiness only. Never returns profile details.",
+        "",
+    ),
+    (
         "suggest_tags",
         "Suggest searchable tags from the receipt and technical observations without writing",
+        "id!",
+    ),
+    (
+        "semantic_search",
+        "Rank local records by terms, concepts and recurring labels. No external model. Page with next_offset.",
+        "query! filter offset limit",
+    ),
+    (
+        "related_assets",
+        "Find similar local records and exact master copies with ranked evidence. Page with next_offset.",
+        "id! filter offset limit",
+    ),
+    (
+        "suggest_metadata",
+        "Verify one master and propose tags and a description for review without applying changes.",
+        "id!",
+    ),
+    (
+        "apply_metadata",
+        "With edit scope, apply selected tags or description from a reviewed fingerprint.",
+        "id! fingerprint! tags description",
+    ),
+    (
+        "saved_list",
+        "With saved scope, list only dedicated agent bookmarks. No personal or synced accounts.",
+        "query offset limit",
+    ),
+    (
+        "save",
+        "With saved and edit scopes, bookmark a recognized public HTTPS listing locally.",
+        "url!",
+    ),
+    (
+        "unsave",
+        "With saved and edit scopes, remove one active agent bookmark by its returned ID.",
         "id!",
     ),
     (
@@ -137,7 +183,13 @@ fn schema((name, desc, fields): &(&str, &str, &str)) -> Value {
             required.push(k)
         }
         properties[k] = match k {
-            "commercial" | "free" | "online" | "favorite" => json!({"type":"boolean"}),
+            "commercial" | "free" | "online" | "favorite" | "description" => {
+                json!({"type":"boolean"})
+            }
+            "limit" if matches!(*name, "semantic_search" | "related_assets" | "saved_list") => {
+                json!({"type":"integer","minimum":1,"maximum":200,"default":24})
+            }
+            "fingerprint" => json!({"type":"string","pattern":"^[a-f0-9]{64}$"}),
             "fields" => json!({"type":"object","additionalProperties":{"type":"string"}}),
             "expected_revision" | "rating" | "limit" | "offset" => {
                 json!({"type":"integer","minimum":0})
@@ -175,17 +227,24 @@ fn execute_in(
     let path = |a: &Asset| lib.path(a).map_err(msg);
     let wrap = |a: Asset| -> Result<Value> { Ok(json!({"local_path":path(&a)?,"asset":a})) };
     match op {
-        "sorts" => Ok(json!(ordering::FIELDS.map(
+        "sorts" => Ok(Value::Array(ordering::FIELDS.into_iter().map(
             |f| json!({"key":f.info().0,"label":f.label(),"order":if f.desc(){"desc"}else{"asc"}})
-        ))),
+        ).collect())),
         "sources" => Ok(json!(online::sources())),
         "transfers" => Ok(json!(checkpoints(root)?)),
         "manual_sources" => Ok(json!(online::manual_sources())),
         "manual_listing" => Ok(json!(online::manual_listing(s("url")?)?)),
         "scope" => Ok(
-            json!({"downloads":scope.downloads,"edit":scope.edit,"convert":scope.convert,
+            json!({"downloads":scope.downloads,"edit":scope.edit,"saved":scope.saved,"convert":scope.convert,"account_status":scope.account_status,
             "import":scope.import.is_some(),"export":scope.export.is_some(),"max_bytes":scope.max_bytes,"max_seconds":scope.max_seconds}),
         ),
+        "account_status"
+            if scope.account_status && args.as_object().is_some_and(|args| args.is_empty()) =>
+        {
+            Ok(json!(accounts::status()))
+        }
+        "semantic_search" | "related_assets" | "suggest_metadata" | "apply_metadata"
+        | "saved_list" | "save" | "unsave" => review::call(lib, scope, op, args),
         "suggest_tags" => {
             let a = lib.get(s("id")?).map_err(msg)?;
             let mut tags = std::collections::BTreeSet::new();

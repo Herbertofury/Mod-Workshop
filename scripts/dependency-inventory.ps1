@@ -201,7 +201,7 @@ function Write-CargoInventory([string]$Label,[string]$Triple,[string]$LockPath,$
             $base = (Join-Path $target 'nox-build') + [IO.Path]::DirectorySeparatorChar
             if (!$path.StartsWith($base,[StringComparison]::OrdinalIgnoreCase)) { throw "Unexpected host source for $key" }
             $folder = $path
-        } elseif ($item.name -notin @('mw','mod-workshop','mw-library','mw-discovery','mw-scene','mw-sdk','workshop-core')) {
+        } elseif ($item.name -notin @('mw','mod-workshop','mw-blend','mw-library','mw-discovery','mw-scene','mw-sdk','workshop-core')) {
             throw "Review additional local dependency $key"
         }
         $scope = if ($normal.ContainsKey($key)) { 'normal' } else { 'build_only' }

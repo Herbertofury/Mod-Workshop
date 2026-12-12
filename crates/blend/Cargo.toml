@@ -1,0 +1,10 @@
+[package]
+name = "mw-blend"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+image = { version = "0.25", default-features = false }
+flate2 = "1"
+zstd = { version = "0.13.3", default-features = false }

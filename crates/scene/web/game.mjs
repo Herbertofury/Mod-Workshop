@@ -3,7 +3,7 @@ import { createProjection } from './adapter.mjs'
 
 const $ = id => document.getElementById(id)
 const keyboard = new Set()
-const codes = ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','Space']
+const codes = ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','Space','KeyE']
 const tickMs = 1000/60
 const query = new URLSearchParams(location.search)
 const manual = query.has('manual')
@@ -45,6 +45,7 @@ async function launch(){
   const stage=await createProjection($('stage'),manifest,notify)
   let state='playing',time=0,previous=performance.now(),acc=0,collected=[],creator,selected
   let queuedJump=false,opened=false,record=[]
+  let queuedUse=false,eventRevision=0
   const active=()=>state==='playing'
   const editing=()=>state==='editing'
   const doc=()=>JSON.parse(engine.authored())
@@ -67,6 +68,15 @@ async function launch(){
     if(current.length>collected.length)sound([523,659,784])
     collected=current
     stage.frame(engine.motion(),current,time)
+    const prompt=stage.part(engine.prompt())
+    $('interact').hidden=!prompt
+    if(prompt)$('interact').textContent='E · '+prompt.node.name
+    if(eventRevision!==engine.event_revision()){
+      eventRevision=engine.event_revision()
+      const message=engine.message()
+      if(message)notify(message)
+      sound([523,659])
+    }
     refreshScore()
     if(active()&&goals()>0&&current.length===goals()) {
       state='won'
@@ -82,6 +92,7 @@ async function launch(){
   function release(){
     keyboard.clear()
     queuedJump=false
+    queuedUse=false
   }
   function pause(){
     if(editing() || state==='won')return
@@ -96,12 +107,12 @@ async function launch(){
     previous=performance.now()
     renderSaveButtons()
   }
-  function runTick(x,z,jump) {
+  function runTick(x,z,jump,use) {
     if(jump&&engine.grounded())sound([360,527])
-    engine.step(x,z,jump)
+    engine.step_action(x,z,jump,use)
     const last=record.at(-1)
-    if(last&&last[1]===x&&last[2]===z&&last[3]===jump)last[0]++
-    else record.push([1,x,z,jump])
+    if(last&&last[1]===x&&last[2]===z&&last[3]===jump&&!!last[4]===use)last[0]++
+    else record.push([1,x,z,jump,use])
   }
   function advance(ms){
     if(!active())return
@@ -111,8 +122,8 @@ async function launch(){
     const z=pressed('ArrowDown','KeyS')-pressed('ArrowUp','KeyW')
     let changes=false
     while (acc+1e-7>=tickMs && active()){
-      runTick(x,z,queuedJump)
-      queuedJump=false
+      runTick(x,z,queuedJump,queuedUse)
+      queuedJump=queuedUse=false
       acc-=tickMs
       changes=true
       if(goals()&&engine.completed().length===goals())break
@@ -129,6 +140,7 @@ async function launch(){
     requestAnimationFrame(loop)
   }
   function reset(){
+    creator?.stop()
     notify('')
     try{engine.start_play()}
     catch(e){notify(String(e),0);return}
@@ -136,6 +148,7 @@ async function launch(){
     release()
     selected=undefined
     record=[]
+    eventRevision=0
     document.body.classList.remove('editing')
     $('creator').hidden=true
     $('dialog').hidden=true
@@ -169,13 +182,17 @@ async function launch(){
       if(!raw)throw Error('There is no saved run for this map.')
       const saved=JSON.parse(raw)
       if(saved.schema!==1 || saved.authored!==engine.authored() || !Array.isArray(saved.record)) throw Error('Open the matching map to load this run.')
+      let total=0
       for(const row of saved.record) {
-        if(!Array.isArray(row)||row.length!==4||!Number.isSafeInteger(row[0])||row[0]<=0||
+        if(!Array.isArray(row)||![4,5].includes(row.length)||!Number.isSafeInteger(row[0])||row[0]<=0||
+          (row.length===5&&typeof row[4]!=='boolean')||
           ![-1,0,1].includes(row[1])||![-1,0,1].includes(row[2])||typeof row[3]!=='boolean')
           throw Error('Saved controls are invalid.')
+        total+=row[0]
+        if(total>360000)throw Error('Run is too long to replay safely in this tab.')
       }
       engine.start_play()
-      for(const [frames,x,z,jump] of saved.record)for(let i=0;i<frames;i++)engine.step(x,z,jump)
+      for(const [frames,x,z,jump,use] of saved.record)for(let i=0;i<frames;i++)engine.step_action(x,z,jump,!!use)
       record=saved.record
       acc=0;pause();draw()
     })
@@ -233,6 +250,7 @@ async function launch(){
   function keyDown(code){
     if(!active())return
     if(code==='Space' && !keyboard.has(code))queuedJump=true
+    if(code==='KeyE' && !keyboard.has(code))queuedUse=true
     keyboard.add(code)
   }
   window.addEventListener('keydown',e=>{
@@ -260,8 +278,8 @@ async function launch(){
   window.render_game_to_text=()=>JSON.stringify({
     state, projection:stage.mode(), renderer:stage.renderer, tick:engine.tick(),
     coordinates:'metres, X east, Y up, Z south. WASD or arrows, Space to jump.',
-    player:stage.player()?.node.id, grounded:engine.grounded(),selected,
-    completed:collected, goals:goals(), objects:stage.positions(),
+    player:stage.player()?.node.id, grounded:engine.grounded(),selected,prompt:engine.prompt(),events:engine.event_revision(),
+    completed:collected, goals:goals(), objects:stage.positions(),handles:stage.handles(),
     undo:engine.can_undo(),redo:engine.can_redo(),
   })
   notify('')

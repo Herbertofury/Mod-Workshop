@@ -21,6 +21,8 @@ use std::{
     time::Instant,
 };
 mod console;
+mod listings;
+use listings::Listings;
 mod desk;
 mod queue;
 use queue::Transfer;
@@ -40,12 +42,15 @@ enum Tab {
     Compare,
     Workstation,
     Accounts,
+    Browser,
     Map,
 }
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(default)]
 struct Layout {
     tab: Tab,
+    web: WebLayout,
+    site_profile: String,
     q: String,
     provider: String,
     kind: String,
@@ -69,6 +74,8 @@ impl Default for Layout {
     fn default() -> Self {
         Self {
             tab: Tab::Discover,
+            web: WebLayout::default(),
+            site_profile: "main".into(),
             q: "forest".into(),
             provider: String::new(),
             kind: String::new(),
@@ -154,8 +161,11 @@ fn post(tx: &Sender, f: impl FnOnce(&mut Studio, &mut Context<Studio>) + Send + 
 struct Studio {
     frames: u64,
     ranks: HashMap<String, u64>,
+    links: Listings,
     sort_note: String,
     desk: Desk,
+    browser: Web,
+    site: Option<SitePane>,
     console: console::Console,
     settings: Settings,
     l: Layout,
@@ -212,7 +222,12 @@ impl Studio {
     fn root(&self) -> PathBuf {
         self.settings.root.clone()
     }
-    fn new(settings: Settings, w: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(
+        settings: Settings,
+        initial_icons: HashMap<String, PathBuf>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let l: Layout = serde_json::from_value(settings.workspace.clone()).unwrap_or_default();
         let search = input(
             w,
@@ -285,11 +300,33 @@ impl Studio {
                 }
             });
         }
+        Self::guard_site(w, cx);
+        if std::env::args_os()
+            .nth(1)
+            .is_some_and(|a| a == "--check-ui" || a == "--check-browser")
+        {
+            // Windows stops issuing repaint events to hidden windows. Exercise
+            // the same GPUI layout and image pipelines without stealing focus.
+            cx.spawn_in(w, async move |_, cx| {
+                for _ in 0..680 {
+                    cx.background_executor()
+                        .timer(std::time::Duration::from_millis(70))
+                        .await;
+                    if cx.update(|window, cx| window.draw(cx).clear(cx)).is_err() {
+                        break;
+                    }
+                }
+            })
+            .detach();
+        }
         let mut this = Self {
             frames: 0,
             ranks: Default::default(),
+            links: Default::default(),
             sort_note: String::new(),
             desk: Desk::new(&settings.root),
+            browser: Web::new(&l.web, w, cx, tx.clone()),
+            site: None,
             console: console::Console::new(w, cx),
             settings,
             l,
@@ -301,7 +338,7 @@ impl Studio {
             tx,
             thumb_tx,
             thumbs: HashMap::new(),
-            icons: HashMap::new(),
+            icons: initial_icons,
             requested_icons: BTreeSet::new(),
             local: vec![],
             documents: vec![],
@@ -339,9 +376,25 @@ impl Studio {
                     .join("target/ui-check.json"),
             );
         }
+        #[cfg(feature = "render-check")]
+        if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--check-site")) {
+            this.l = Layout::default();
+            this.l.tab = Tab::Accounts;
+            this.saves.section = Section::Private;
+            Self::check_site(w, cx);
+            return this;
+        }
         if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--accounts")) {
             this.l.tab = Tab::Accounts;
             this.saves.section = Section::Private;
+        }
+        if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--check-browser")) {
+            this.l = Layout::default();
+            this.l.tab = Tab::Browser;
+            this.l.web.split = true;
+            Self::qualify_browser(cx);
+        } else if this.l.tab == Tab::Browser {
+            this.restore_web();
         }
         this.fetch_icons();
         this.recover_jobs();
@@ -352,7 +405,10 @@ impl Studio {
         this
     }
     fn save(&mut self) {
-        if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--check-ui")) {
+        if std::env::args_os()
+            .nth(1)
+            .is_some_and(|a| a == "--check-ui" || a == "--check-browser" || a == "--check-site")
+        {
             return;
         }
         self.settings.workspace = serde_json::to_value(&self.l).unwrap_or_default();
@@ -437,6 +493,7 @@ impl Studio {
                 if epoch == s.epoch && version == s.reload_version {
                     match r {
                         Ok((items, docs)) => {
+                            s.links.reload(&items);
                             s.local = items;
                             s.documents = docs;
                             s.rebuild(cx)
@@ -503,7 +560,14 @@ impl Studio {
             self.saves.reindex();
             self.saves.section = Section::Websites;
         }
+        let was = self.l.tab == Tab::Browser;
         self.l.tab = t;
+        if self.l.tab == Tab::Browser {
+            self.web_visible(true);
+            self.restore_web()
+        } else if was {
+            self.web_visible(false);
+        }
         self.fetch_icons();
         self.l.kind.clear();
         self.zoom = false;
@@ -526,6 +590,7 @@ impl Studio {
     fn request(&mut self, next: bool, cx: &mut Context<Self>) {
         if !next {
             self.remote.clear();
+            self.links.refresh(&[]);
             self.offset = 0;
             self.more = false;
             self.provider_info.clear()
@@ -590,6 +655,7 @@ impl Studio {
                         s.remote.push(i)
                     }
                 }
+                s.links.refresh(&s.remote);
                 s.rebuild(cx);
             });
         });
@@ -665,12 +731,14 @@ impl Studio {
         if !self.l.kind.is_empty() {
             self.rows.retain(|i| i.kind() == self.l.kind)
         }
+        self.links
+            .combine(&mut self.rows, self.l.tab == Tab::Discover);
         self.sort_note.clear();
         self.order_gallery();
         let idx = self
             .rows
             .iter()
-            .position(|i| i.key() == self.l.selected)
+            .position(|i| i.key() == self.links.focus(&self.l.selected))
             .unwrap_or_default();
         if self.rows.is_empty() {
             self.selected = None
@@ -683,6 +751,9 @@ impl Studio {
         let Some(item) = self.rows.get(idx).cloned() else {
             return;
         };
+        self.select_item(item, cx)
+    }
+    fn select_item(&mut self, item: Item, cx: &mut Context<Self>) {
         let key = item.key();
         if key != self.l.selected {
             self.variant = 0;
@@ -744,6 +815,7 @@ impl Studio {
         }
         ids.retain(|(key, _)| {
             (online || path.join("site-icons-v1").join(key).is_dir())
+                && !self.icons.contains_key(key)
                 && self.requested_icons.insert(key.clone())
         });
         if ids.is_empty() {
@@ -807,6 +879,7 @@ impl Studio {
         self.epoch += 1;
         self.serial += 1;
         self.busy = false;
+        self.links = Listings::default();
         self.local.clear();
         self.documents.clear();
         self.remote.clear();
@@ -880,6 +953,10 @@ impl Studio {
     }
     fn key(&mut self, e: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
         let k = &e.keystroke;
+        if self.web_key(k, true, e.is_held, w, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if k.modifiers.control || k.modifiers.platform {
             match k.key.as_str() {
                 "f" | "k" => self.search.update(cx, |i, cx| i.focus(w, cx)),
@@ -891,6 +968,9 @@ impl Studio {
             }
             cx.stop_propagation();
             cx.notify();
+            return;
+        }
+        if self.l.tab == Tab::Browser {
             return;
         }
         if k.key == "escape" {
@@ -909,7 +989,7 @@ impl Studio {
         let i = self
             .rows
             .iter()
-            .position(|a| a.key() == self.l.selected)
+            .position(|a| a.key() == self.links.focus(&self.l.selected))
             .unwrap_or_default();
         let n = match k.key.as_str() {
             "left" => i.saturating_sub(1),
@@ -941,6 +1021,25 @@ fn main() {
             return;
         }
     };
+    let testing = std::env::args_os().nth(1).is_some_and(|v| {
+        v == "--check-ui"
+            || v == "--check-browser"
+            || (cfg!(feature = "render-check") && v == "--check-site")
+    });
+    let site_test = cfg!(feature = "render-check")
+        && std::env::args_os()
+            .nth(1)
+            .is_some_and(|v| v == "--check-site");
+    // Resolve verified local artwork before the first visible frame. Never wait for a site.
+    let ids = mw_sdk::directory::public()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|r| r.id.clone())
+        .collect::<Vec<_>>();
+    let initial_icons = mw_sdk::directory::artwork(&ids, false)
+        .unwrap_or_default()
+        .into_iter()
+        .collect();
     gpui_kit::application()
         .with_assets(gpui_kit::assets::AllAssets)
         .run(move |cx| {
@@ -952,20 +1051,40 @@ fn main() {
                 }
             })
             .detach();
-            let bounds = Bounds::centered(None, size(px(1440.), px(900.)), cx);
+            let check_narrow =
+                cfg!(feature = "render-check") && std::env::args_os().any(|v| v == "--narrow");
+            let initial_size = if site_test {
+                size(px(784.), px(550.))
+            } else if check_narrow {
+                size(px(800.), px(600.))
+            } else {
+                size(px(1440.), px(900.))
+            };
+            let bounds = Bounds::centered(None, initial_size, cx);
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     window_min_size: Some(size(px(760.), px(540.))),
+                    show: !testing || site_test,
+                    focus: !testing,
                     ..Default::default()
                 },
                 cx,
                 move |w, cx| {
-                    w.set_window_title("Mod Workshop   /   Asset Library");
-                    cx.new(|cx| Studio::new(settings, w, cx))
+                    if testing && !site_test {
+                        w.resize(initial_size);
+                    }
+                    w.set_window_title(if site_test {
+                        "Mod Workshop   /   Local browser test"
+                    } else {
+                        "Mod Workshop   /   Asset Library"
+                    });
+                    cx.new(|cx| Studio::new(settings, initial_icons, w, cx))
                 },
             )
             .detach_and_log_err(cx);
-            cx.activate(true);
+            if !testing {
+                cx.activate(true);
+            }
         });
 }

@@ -1,4 +1,5 @@
 use super::*;
+use mw_sdk::browser::dock::site::Page;
 use mw_sdk::lab::{self, Preferences, SITES, Site};
 pub struct Accounts {
     pub prefs: Preferences,
@@ -103,7 +104,8 @@ impl Studio {
             .child(line("Accounts").font_weight(FontWeight::SEMIBOLD).text_size(px(19.)))
             .child(label("OPEN3DLAB NETWORK   /   PRIVATE SOURCES"))
             .child(line("One network account   ·   Choose Remember Me on each site that asks."))
-            .child(small("Sign in on the official site in your default browser. The browser keeps your session. Workshop never reads your password."))
+            .child(small("Sign in opens the site inside Workshop. Use Visit to return with the same Windows-encrypted profile."))
+            .child(small("The embedded browser is experimental. Use the external option for sign-in on your usual browser."))
             .child(small("Use your case-sensitive username. The sites require adult access. Private files stay out of public searches and exports."));
         for site in SITES {
             let enabled = a.prefs.allows(site);
@@ -132,13 +134,10 @@ impl Studio {
                 item = item.child(button(
                     cx,
                     format!("visit-{}", site.id),
-                    "external-link",
+                    "globe",
                     "Visit",
                     false,
-                    move |s, _, cx| {
-                        cx.open_url(&site.home());
-                        s.accounts.notice = format!("{}  /  Opened in your browser", site.name);
-                    },
+                    move |s, w, cx| s.start_site(site.id, Page::Home, w, cx),
                 ));
             }
             item = item.child(button(
@@ -166,23 +165,27 @@ impl Studio {
                     Err(e) => s.accounts.notice = e,
                 },
             ));
+            item = item.child(button(
+                cx,
+                format!("outside-{}", site.id),
+                "external-link",
+                "External",
+                false,
+                move |_, _, cx| cx.open_url(&site.login()),
+            ));
             item = item.child(primary(button(
                 cx,
                 format!("login-{}", site.id),
                 "log-in",
                 "Sign in",
                 false,
-                move |s, _, cx| {
+                move |s, w, cx| {
                     if let Err(e) = s.accounts.prefs.set(site, true) {
                         s.accounts.notice = e;
                         return;
                     }
                     s.fetch_icons();
-                    cx.open_url(&site.login());
-                    s.accounts.notice = format!(
-                        "{}  /  Complete sign-in in your browser. Choose Remember Me.",
-                        site.name
-                    )
+                    s.start_site(site.id, Page::SignIn, w, cx)
                 },
             )));
             pane = pane.child(item);
@@ -244,9 +247,9 @@ impl Studio {
                             "external-link",
                             "Listing",
                             false,
-                            move |_, _, cx| {
-                                if let Ok((_, page, _)) = lab::identify(&path) {
-                                    cx.open_url(&page)
+                            move |s, w, cx| {
+                                if let Ok((site, page, _)) = lab::identify(&path) {
+                                    s.start_site(site.id, Page::Listing(&page), w, cx)
                                 }
                             },
                         )),

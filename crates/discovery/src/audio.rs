@@ -132,7 +132,10 @@ pub fn audio_preview(asset: &RemoteAsset) -> Result<Vec<u8>> {
     if Source::parse(&asset.source)? == Source::FreesoundLoops {
         return crate::loops::playback(asset);
     }
-    if !matches!(Source::parse(&asset.source)?, SOURCE | Source::Kenney) {
+    if !matches!(
+        Source::parse(&asset.source)?,
+        SOURCE | Source::Kenney | Source::OgaKenney
+    ) {
         return Err("No audio preview available for this source".into());
     }
     transfer::verified_clip(asset, "ogg")

@@ -364,11 +364,14 @@ pub(super) fn search_url(source: Source, query: &str, limit: usize, offset: usiz
         Source::FreeSoundEffects => http::clean_url(crate::audio::CATALOG),
         Source::FreesoundLoops => http::clean_url(crate::loops::RECORD),
         Source::Kitbitz => http::clean_url(crate::kitbitz::ENDPOINT),
+        Source::Kitpile => http::clean_url(crate::kitpile::INDEX),
         Source::HuggingFace => crate::huggingface::dataset(query)?.index_url(),
         Source::Blender => crate::blender::library(query)?.index_url(),
-        Source::Kenney | Source::GithubIcons | Source::OgaKenney => {
-            crate::github::pack(source, query)?.index_url()
-        }
+        Source::Kenney
+        | Source::GithubIcons
+        | Source::OgaKenney
+        | Source::OgaQuaternius
+        | Source::Godot => crate::github::pack(source, query)?.index_url(),
         Source::AmbientCg => {
             let mut url = http::clean_url("https://ambientcg.com/api/v3/assets")?;
             url.query_pairs_mut()
@@ -400,6 +403,11 @@ pub(super) fn parse_page(
     limit: usize,
 ) -> Result<Page> {
     let (items, total) = match source {
+        Source::Kitpile => {
+            let rows = crate::kitpile::catalog(body)?;
+            let count = rows.len();
+            (rows, count)
+        }
         Source::Blender => {
             let rows = crate::blender::library(key)?.parse(body)?;
             let count = rows.len();
@@ -410,7 +418,11 @@ pub(super) fn parse_page(
             let count = rows.len();
             (rows, count)
         }
-        Source::Kenney | Source::GithubIcons | Source::OgaKenney => {
+        Source::Kenney
+        | Source::GithubIcons
+        | Source::OgaKenney
+        | Source::OgaQuaternius
+        | Source::Godot => {
             let rows = crate::github::pack(source, key)?.parse(source, body)?;
             let count = rows.len();
             (rows, count)
@@ -487,10 +499,13 @@ pub(super) fn details(source: Source, id: &str) -> Result<RemoteAsset> {
         | Source::FreesoundLoops
         | Source::Kenney
         | Source::GithubIcons
+        | Source::Godot
         | Source::OgaKenney
+        | Source::OgaQuaternius
         | Source::HuggingFace
         | Source::Blender => crate::catalog::item(source, id, true)?,
         Source::Kitbitz => crate::kitbitz::details(id)?,
+        Source::Kitpile => crate::kitpile::details(id)?,
         Source::PolyHaven => {
             let row = load(&format!("https://api.polyhaven.com/info/{id}"))?;
             if row["staging"] == true {

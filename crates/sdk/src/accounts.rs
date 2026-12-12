@@ -62,21 +62,60 @@ fn prepare(cmd: &mut Command) {
         .env("NO_COLOR", "1");
 }
 pub(super) fn read(args: &[&str]) -> Result<Vec<u8>> {
+    projected(args)
+}
+/// Only internal, fixed operations can use the bound client. Discard provider
+/// diagnostics and limit both response size and child process lifetime.
+pub(super) fn projected(args: &[&str]) -> Result<Vec<u8>> {
+    use std::{
+        io::Read,
+        sync::mpsc,
+        time::{Duration, Instant},
+    };
+    const FAILURE: &str =
+        "GitHub unavailable. Check connectivity and run mw account github status.";
     let mut cmd = tools::app_command(&client()?);
     prepare(&mut cmd);
-    let result = cmd
+    let mut child = cmd
         .env("GH_PROMPT_DISABLED", "1")
         .args(args)
         .stdin(Stdio::null())
+        .stdout(Stdio::piped())
         .stderr(Stdio::null())
-        .output()
+        .spawn()
+        .and_then(worker::supervise)
         .map_err(|_| "Could not run GitHub CLI")?;
-    if !result.status.success() || result.stdout.len() > 64 * 1024 {
-        return Err(
-            "GitHub unavailable. Check connectivity and run mw account github status.".into(),
-        );
+    let stdout = child.stdout.take().ok_or(FAILURE)?;
+    let (tx, rx) = mpsc::sync_channel(1);
+    let deadline = Instant::now() + Duration::from_secs(30);
+    let reader = std::thread::Builder::new()
+        .spawn(move || {
+            let mut bytes = Vec::new();
+            if stdout.take(64 * 1024 + 1).read_to_end(&mut bytes).is_ok() {
+                let _ = tx.send(bytes);
+            }
+        })
+        .map_err(|_| FAILURE)?;
+    let bytes = rx
+        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+        .map_err(|_| FAILURE)?;
+    reader.join().map_err(|_| FAILURE)?;
+    if bytes.len() > 64 * 1024 {
+        return Err(FAILURE.into());
     }
-    Ok(result.stdout)
+    loop {
+        if let Some(status) = child.try_wait().map_err(|_| FAILURE)? {
+            return if status.success() {
+                Ok(bytes)
+            } else {
+                Err(FAILURE.into())
+            };
+        }
+        if Instant::now() >= deadline {
+            return Err(FAILURE.into());
+        }
+        std::thread::sleep(Duration::from_millis(15));
+    }
 }
 fn valid_login(s: &str) -> bool {
     !s.is_empty()
@@ -109,8 +148,98 @@ pub fn profiles() -> Result<Vec<Profile>> {
     }
     Ok(profiles)
 }
+/// A coarse health signal safe to show to a separately authorized agent.
+/// The host CLI drops usernames, email and all provider diagnostics.
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+pub struct Readiness {
+    pub provider: &'static str,
+    pub ready: bool,
+    pub state: &'static str,
+    pub next_step: &'static str,
+}
+
+fn readiness(state: &'static str, next_step: &'static str) -> Readiness {
+    Readiness {
+        provider: "github",
+        ready: state == "ready",
+        state,
+        next_step,
+    }
+}
+fn projected_readiness(data: &[u8]) -> Readiness {
+    #[derive(Deserialize)]
+    struct Status {
+        active: bool,
+        state: String,
+        #[serde(rename = "tokenSource")]
+        storage: String,
+    }
+    let unavailable = || {
+        readiness(
+            "unavailable",
+            "Check the official GitHub CLI and connectivity.",
+        )
+    };
+    let Ok(rows) = serde_json::from_slice::<Vec<Status>>(data) else {
+        return unavailable();
+    };
+    match rows.as_slice() {
+        [] => readiness(
+            "signed_out",
+            "Sign in through the official GitHub CLI in a human terminal.",
+        ),
+        [s] if s.active && s.state != "success" => {
+            readiness("reauthenticate", "Check sign-in in a private terminal.")
+        }
+        [s] if s.active && s.storage != "keyring" => readiness(
+            "keyring_required",
+            "Use an operating-system keyring profile.",
+        ),
+        [s] if s.active => readiness("ready", "No sign-in action needed."),
+        _ => unavailable(),
+    }
+}
+
+pub fn status() -> Readiness {
+    if !file().is_file() {
+        return readiness(
+            "unbound",
+            "Bind a trusted installation of the official GitHub CLI.",
+        );
+    }
+    match read(&[
+        "auth",
+        "status",
+        "--active",
+        "--hostname",
+        "github.com",
+        "--json",
+        "hosts",
+        "--jq",
+        r#"[.hosts["github.com"][]? | {active,state,tokenSource}]"#,
+    ]) {
+        Ok(data) => projected_readiness(&data),
+        Err(_) => readiness(
+            "unavailable",
+            "Check the official GitHub CLI and connectivity.",
+        ),
+    }
+}
+
+fn local_logout(help: &[u8]) -> Result<Option<&'static str>> {
+    let help = String::from_utf8_lossy(help);
+    if help.contains("--no-revoke") {
+        Ok(Some("--no-revoke"))
+    } else if help.contains("does not revoke authentication tokens") {
+        Ok(None)
+    } else {
+        Err("The installed GitHub CLI does not establish a local-only logout. Review its official controls directly.".into())
+    }
+}
+
 /// Explicit user-only interactive operations. Never pipe prompts or sign-in
 /// codes through a server, an assistant or the Workshop event stream.
+#[derive(Clone, Copy)]
 pub enum UserAction<'a> {
     Login,
     Switch(&'a str),
@@ -128,11 +257,27 @@ pub fn interactive(action: UserAction<'_>) -> Result<()> {
     cmd.arg("auth");
     match action {
         UserAction::Login => {
-            cmd.args(["login", "--web"]);
+            eprintln!(
+                "Continue in the official GitHub sign-in. Do not paste codes into chat. Verify OS keyring storage before using this account."
+            );
+            cmd.args(["login", "--web", "--skip-ssh-key"]);
         }
         UserAction::Switch(name) | UserAction::SignOut(name) => {
-            if !valid_login(name) || !profiles()?.iter().any(|p| p.login == name) {
+            if !valid_login(name) {
                 return Err("Select a known GitHub profile".into());
+            }
+            let list = profiles()?;
+            let selected = list
+                .iter()
+                .find(|p| p.login == name)
+                .ok_or("Select a known GitHub profile")?;
+            if matches!(action, UserAction::Switch(_)) {
+                if selected.state != "success" || selected.storage != "keyring" {
+                    return Err("Switch requires an authenticated GitHub keyring profile".into());
+                }
+                if selected.active {
+                    return Ok(());
+                }
             }
             cmd.args([
                 if matches!(action, UserAction::Switch(_)) {
@@ -143,6 +288,11 @@ pub fn interactive(action: UserAction<'_>) -> Result<()> {
                 "--user",
                 name,
             ]);
+            if matches!(action, UserAction::SignOut(_))
+                && let Some(flag) = local_logout(&read(&["auth", "logout", "--help"])?)?
+            {
+                cmd.arg(flag);
+            }
         }
     }
     let status = cmd
@@ -151,6 +301,17 @@ pub fn interactive(action: UserAction<'_>) -> Result<()> {
         .map_err(msg)?;
     if !status.success() {
         return Err("GitHub account operation cancelled or failed".into());
+    }
+    let current = profiles().map_err(|_| {
+        "GitHub CLI finished but its status could not be confirmed. Check your account in a private terminal."
+    })?;
+    let verified = match action {
+        UserAction::Login => current.iter().any(Profile::ready),
+        UserAction::Switch(name) => current.iter().any(|p| p.login == name && p.ready()),
+        UserAction::SignOut(name) => current.iter().all(|p| p.login != name),
+    };
+    if !verified {
+        return Err("GitHub CLI finished without the requested profile state. Check OS keyring availability and sign-in in a private terminal.".into());
     }
     Ok(())
 }
@@ -194,6 +355,48 @@ pub fn check_pack(key: &str) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn readiness_exposes_only_an_actionable_status() {
+        let record = json!({"active":true,"state":"success","tokenSource":"keyring",
+            "login":"test-user","email":"nobody@example.invalid","diagnostic":"private"});
+        let check = |v: Value| projected_readiness(&serde_json::to_vec(&v).unwrap());
+        let ready = check(json!([record]));
+        assert_eq!(
+            json!(ready),
+            json!({"provider":"github","ready":true,"state":"ready",
+            "next_step":"No sign-in action needed."})
+        );
+        let mut unsupported = record.clone();
+        unsupported["tokenSource"] = json!("file");
+        let mut expired = record.clone();
+        expired["state"] = json!("error");
+        for (rows, state) in [
+            (json!([]), "signed_out"),
+            (json!([unsupported]), "keyring_required"),
+            (json!([expired]), "reauthenticate"),
+            (json!([record, record]), "unavailable"),
+            (json!([{"active":true}]), "unavailable"),
+        ] {
+            let status = check(rows);
+            assert_eq!(status.state, state);
+            assert!(!status.ready);
+            let rendered = json!(status).to_string();
+            assert!(!rendered.contains("test-user") && !rendered.contains('@'));
+        }
+        assert_eq!(projected_readiness(b"bad json").state, "unavailable");
+    }
+    #[test]
+    fn logout_requires_documented_local_only_behavior() {
+        assert_eq!(
+            local_logout(b"Use --no-revoke for local removal").unwrap(),
+            Some("--no-revoke")
+        );
+        assert_eq!(
+            local_logout(b"This does not revoke authentication tokens.").unwrap(),
+            None
+        );
+        assert!(local_logout(b"May revoke access").is_err());
+    }
     #[test]
     fn only_reviewed_reads() {
         for key in ["", "--help", "https://example.org", "x/y", "maki\nother"] {

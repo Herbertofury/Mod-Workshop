@@ -2,7 +2,60 @@
 use super::*;
 use serde_json::json;
 use std::time::Duration;
+#[cfg(feature = "render-check")]
+fn record_scene(window: &mut Window, name: &str) {
+    if let Ok(pixels) = window.render_to_image() {
+        let _ = pixels.save(format!("target/scene-{name}.png"));
+    }
+}
 impl Studio {
+    pub fn qualify_browser(cx: &mut Context<Self>) {
+        cx.spawn(async move|this,cx|{
+            let start=Instant::now();
+            let _=this.update(cx,|s,cx|{
+                s.open_page(0,"https://example.org/",false,false);
+                s.open_page(1,"https://example.com/",false,false);
+                cx.notify()
+            });
+            let mut first=0;
+            let mut second=false;
+            let mut ready=false;
+            for _ in 0..150{
+                cx.background_executor().timer(Duration::from_millis(200)).await;
+                let is_ready=this.update(cx,|s,_|{
+                    let (a,n,l)=s.browser.check(0);
+                    let (b,_,r)=s.browser.check(1);
+                    a>0 && b>0 && l && r && (!second || n==2)
+                }).unwrap_or(false);
+                if is_ready{
+                    if second{ready=true;break}
+                    first=start.elapsed().as_millis();
+                    let _=this.update(cx,|s,cx|{s.open_page(0,"https://example.com/",true,false);cx.notify()});
+                    second=true;
+                }
+            }
+            cx.background_executor().timer(Duration::from_millis(500)).await;
+            #[cfg(feature="render-check")]
+            let _=this.update_in(cx,|_,w,_|record_scene(w,"Split"));
+            let check=this.update(cx,|s,cx|{
+                let data=json!({"success":ready,"first_views_ms":first,"views":[s.browser.check(0),s.browser.check(1)],"renders":s.frames});
+                s.close_test_panes(cx);
+                data
+            });
+            for _ in 0..50{
+                cx.background_executor().timer(Duration::from_millis(200)).await;
+                if !this.update(cx,|s,_|s.busy_closing()).unwrap_or(false){break}
+            }
+            let _=this.update(cx,move|s,cx|{
+                if let Ok(mut data)=check && let Ok(base)=std::env::current_dir(){
+                    data["closed"]=json!(!s.busy_closing());
+                    data["elapsed_ms"]=json!(start.elapsed().as_millis());
+                    let _=mw_sdk::save_json(&base.join("target/browser-check.json"),&data);
+                }
+                cx.quit()
+            });
+        }).detach()
+    }
     pub fn qualification(cx: &mut Context<Self>, out: PathBuf) {
         cx.spawn(async move|this,cx|{
  let clock=Instant::now();
@@ -13,10 +66,12 @@ impl Studio {
  if ready||tick==89{break}
  }
  let ready=clock.elapsed().as_millis();
- for tab in [Tab::Discover,Tab::Library,Tab::Stars,Tab::Downloads,Tab::Compare,Tab::Workstation,Tab::Accounts,Tab::Settings,Tab::Map]{
+ for tab in [Tab::Discover,Tab::Library,Tab::Stars,Tab::Downloads,Tab::Compare,Tab::Workstation,Tab::Browser,Tab::Accounts,Tab::Settings,Tab::Map]{
  let name=format!("{tab:?}");
  let _=this.update(cx,|s,cx|{
  s.l.tab=tab;s.l.kind.clear();
+ if s.l.tab==Tab::Accounts{s.directory_art(String::new(),false);}
+ if s.l.tab==Tab::Discover{s.l.sort=mw_sdk::ordering::Field::Downloads as usize}
  if s.l.tab!=Tab::Discover{s.l.q.clear()}
  if s.l.tab==Tab::Compare{s.pinned=s.local.iter().take(2).cloned().collect()}
  if s.l.tab==Tab::Map{
@@ -27,6 +82,10 @@ impl Studio {
  s.rebuild(cx);cx.notify();
  });
  cx.background_executor().timer(Duration::from_millis(360)).await;
+ #[cfg(feature="render-check")]
+ if matches!(name.as_str(),"Discover"|"Accounts"|"Browser"|"Map"){
+    let _=this.update_in(cx,|_,w,_|record_scene(w,&name));
+ }
  if let Ok(row)=this.update(cx,|s,_|json!({"tab":name,"visible_records":s.rows.len(),"preview_count":s.thumbs.values().filter(|x|x.is_some()).count(),"play_ticks":s.desk.play.as_ref().map(|sim|sim.tick()),"renders":s.frames,"icons":online::sources().iter().filter(|key|s.icons.contains_key(*key)).count(),"tools":s.desk.tools.tools.len(),"local":s.local.len()})){checks.push(row)}
  }
  let _=this.update(cx,|s,cx|{

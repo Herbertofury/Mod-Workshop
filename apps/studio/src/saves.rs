@@ -1,4 +1,5 @@
 use super::*;
+use mw_sdk::browser::dock::site::{Page, eligible};
 use mw_sdk::{
     directory, github_saves,
     library::follows::{Decision, Entry, Kind, Record, Store},
@@ -127,7 +128,7 @@ impl Studio {
                     s.saves.fetching = false;
                     s.saves.art_status = match &icons {
                         Ok(map) => format!(
-                            "{} of {} icons available  ·  Initials identify sites without usable artwork",
+                            "{} of {} icons available  ·  A globe marks sites without artwork",
                             map.len(),
                             ids.len()
                         ),
@@ -350,6 +351,9 @@ impl Studio {
                 move |s, w, cx| s.section(key, w, cx),
             ));
         }
+        if matches!(section, Section::Websites | Section::Private) {
+            tabs = tabs.child(spacer()).child(self.profile_menu(cx));
+        }
         let panel = col().flex_1().child(tabs);
         if section == Section::Private {
             return panel.child(self.accounts_view(cx)).into_any_element();
@@ -380,7 +384,7 @@ impl Studio {
                 |s, _, _| s.directory_art(s.saves.search.clone(), true),
             ));
             let notice = if self.saves.art_status.is_empty() {
-                "Links open in your browser. Get site icons contacts the sites in this list."
+                "Workshop uses a separate site profile. External opens your usual browser. Site icons contact the listed sites."
                     .to_owned()
             } else {
                 self.saves.art_status.clone()
@@ -511,6 +515,7 @@ impl Studio {
                     .child(line(site.name.clone()).font_weight(FontWeight::SEMIBOLD))
                     .child(small(site.note.clone())),
             );
+        let internal = eligible(site, Page::SignIn);
         if let Some(link) = &site.library {
             r = r.child(button(
                 cx,
@@ -518,26 +523,54 @@ impl Studio {
                 "library",
                 "My library",
                 false,
-                move |_, _, cx| cx.open_url(link),
+                move |s, w, cx| {
+                    if eligible(site, Page::Library) {
+                        s.start_site(&site.id, Page::Library, w, cx)
+                    } else {
+                        cx.open_url(link)
+                    }
+                },
             ));
         }
         if let Some(link) = &site.login {
             r = r.child(button(
                 cx,
                 format!("auth-{}", site.id),
-                "log-in",
+                if internal { "log-in" } else { "external-link" },
                 "Sign in",
                 true,
-                move |_, _, cx| cx.open_url(link),
+                move |s, w, cx| {
+                    if internal {
+                        s.start_site(&site.id, Page::SignIn, w, cx)
+                    } else {
+                        cx.open_url(link)
+                    }
+                },
             ));
+            if internal {
+                r = r.child(button(
+                    cx,
+                    format!("auth-ext-{}", site.id),
+                    "external-link",
+                    "External",
+                    false,
+                    move |_, _, cx| cx.open_url(link),
+                ));
+            }
         }
         r.child(button(
             cx,
             format!("home-{}", site.id),
-            "external-link",
+            if internal { "globe" } else { "external-link" },
             "Visit",
             false,
-            move |_, _, cx| cx.open_url(&site.home),
+            move |s, w, cx| {
+                if internal {
+                    s.start_site(&site.id, Page::Home, w, cx)
+                } else {
+                    cx.open_url(&site.home)
+                }
+            },
         ))
     }
     fn saved_row(&self, record: &Record, cx: &mut C) -> Div {

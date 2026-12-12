@@ -315,7 +315,11 @@ impl Studio {
         }
         cx.notify()
     }
-    pub fn key_up(&mut self, e: &KeyUpEvent, _: &mut Window, _: &mut Context<Self>) {
+    pub fn key_up(&mut self, e: &KeyUpEvent, w: &mut Window, cx: &mut Context<Self>) {
+        if self.web_key(&e.keystroke, false, false, w, cx) {
+            cx.stop_propagation();
+            return;
+        }
         match e.keystroke.key.as_str() {
             "a" | "d" | "left" | "right" => self.desk.movement.movement[0] = 0.,
             "s" | "w" | "up" | "down" => self.desk.movement.movement[1] = 0.,

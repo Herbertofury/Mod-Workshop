@@ -2,6 +2,9 @@
 name = "mod-workshop"
 edition.workspace = true
 version.workspace = true
+[features]
+render-check = ["gpui-kit/test-support","mw-sdk/site-check"]
+
 [dependencies]
 mw-scene = { path = '../../crates/scene' }
 mw-sdk = { path = '../../crates/sdk' }
@@ -13,6 +16,7 @@ image = { version="0.25", default-features=false, features=["png","jpeg","webp",
 rfd = "0.17"
 
 async-channel = "2"
+raw-window-handle = "0.6.2"
 
 
 [build-dependencies]

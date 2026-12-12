@@ -69,7 +69,7 @@ $files = [ordered]@{
 }
 $skillName='skills/cli-anything-mod-workshop/SKILL.md'
 $files[$skillName]="$repo/$skillName"
-foreach ($doc in @('getting-started.md','third-party.md','qualification.md','scene-sdk.md','library-sdk.md','source-integrations.md','account-sources.md','pack-authoring.md','native-comparison.md')) {
+foreach ($doc in @('getting-started.md','third-party.md','qualification.md','scene-sdk.md','library-sdk.md','source-integrations.md','account-sources.md','pack-authoring.md','native-comparison.md','account-sync.md','intelligence.md','workshop-browser.md')) {
  if (Test-Path -LiteralPath "$repo/docs/$doc") {
   $files["docs/$doc"]="$repo/docs/$doc"
   if ($old.Contains($doc)) { $files[$doc]="$repo/docs/$doc" }
@@ -77,7 +77,7 @@ foreach ($doc in @('getting-started.md','third-party.md','qualification.md','sce
 }
 # Keep file-relative guide links intact in the installed app. Existing
 # receipt entries outside this set are preserved on upgrade.
-foreach ($name in @('README.md','spec/package-notices.json','spec/EXECUTION-PLAN.json','spec/account-routes.json','crates/scene/embed/README.md')) {
+foreach ($name in @('README.md','spec/package-notices.json','spec/noxviola-filters.json','spec/EXECUTION-PLAN.json','spec/account-routes.json','crates/scene/embed/README.md')) {
  $files[$name]="$repo/$name"
 }
 if ($AgentSkill) {
@@ -97,7 +97,8 @@ if ($WithBrowser) {
 }
 if ($WithWeb) {
  $manifest=Get-Content "$web/runtime.json" -Raw|ConvertFrom-Json -AsHashtable
- if ($manifest.schema -ne 'mw-scene-web/1') { throw 'Unsupported web runtime.' }
+ if ($manifest.schema -notin @('mw-scene-web/1','mw-scene-web/2')) { throw 'Unsupported web runtime.' }
+ if ($manifest.schema -eq 'mw-scene-web/2' -and (!$manifest.files.Contains('studio.mjs') -or !$manifest.files.Contains('media.mjs') -or $manifest.files.Count -ne 16)) { throw 'Incomplete scene editor runtime.' }
  foreach ($file in $manifest.files.Keys) {
   if ($file -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*$' -or (Get-WorkshopHash "$web/$file") -ne $manifest.files[$file]) { throw 'Invalid web package.' }
   $files["mw-scene-web/$file"]="$web/$file"

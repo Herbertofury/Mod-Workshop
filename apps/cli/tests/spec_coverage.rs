@@ -240,7 +240,12 @@ fn offline_research_pages_reflect_the_canonical_sources() {
         "default discovery source set is stale"
     );
     assert!(discovery.get("unresolved_bookmarks").is_none());
-    for page in ["docs/asset-discovery.html", "docs/tool-lab.html"] {
+    for page in [
+        "docs/asset-discovery.html",
+        "docs/tool-lab.html",
+        "docs/account-sources.md",
+        "docs/wiki/Asset-Discovery.md",
+    ] {
         let visible = read(page).to_lowercase();
         for entry in directory["providers"]
             .as_array()
@@ -282,4 +287,67 @@ fn offline_research_pages_reflect_the_canonical_sources() {
             assert_eq!(source[field], entry["metadata"][field]);
         }
     }
+}
+
+#[test]
+fn public_account_evidence_covers_distinct_destinations_and_aliases() {
+    let routes = document("spec/account-routes.json");
+    let public: HashMap<_, _> = routes["sites"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|row| row["private"] == false)
+        .map(|r| (r["id"].as_str().unwrap(), r))
+        .collect();
+    let guide = read("docs/account-sources.md");
+    let data = guide
+        .split_once("```json\n")
+        .unwrap()
+        .1
+        .split_once("\n```")
+        .unwrap()
+        .0;
+    let evidence: Value = serde_json::from_str(data).unwrap();
+    let rows: HashSet<_> = public.values().map(|r| (&r["home"], &r["login"])).collect();
+    assert_eq!(evidence["public_rows"], rows.len());
+    let mut accounts = HashSet::new();
+    let mut destinations = HashSet::new();
+    for group in evidence["observed_entry"].as_object().unwrap().values() {
+        for id in group.as_array().unwrap() {
+            let id = id.as_str().unwrap();
+            assert!(accounts.insert(id));
+            assert!(destinations.insert(public[id]["login"].as_str().unwrap()));
+        }
+    }
+    let primary = accounts.clone();
+    for (id, aliases) in evidence["shared_login"].as_object().unwrap() {
+        assert!(primary.contains(id.as_str()));
+        for alias in aliases.as_array().unwrap() {
+            let alias = alias.as_str().unwrap();
+            assert!(accounts.insert(alias));
+            assert_eq!(public[id.as_str()]["login"], public[alias]["login"]);
+        }
+    }
+    assert_eq!(
+        accounts,
+        public
+            .iter()
+            .filter_map(|(&id, r)| r["login"].is_string().then_some(id))
+            .collect()
+    );
+    assert_eq!(evidence["public_login_destinations"], destinations.len());
+    let observed = evidence["observed_library_entry"].as_array().unwrap();
+    let libraries: HashSet<_> = observed
+        .iter()
+        .map(|id| public[id.as_str().unwrap()]["library"].as_str().unwrap())
+        .collect();
+    assert_eq!(observed.len(), libraries.len());
+    assert_eq!(
+        libraries,
+        public
+            .values()
+            .filter_map(|r| r["library"].as_str())
+            .collect()
+    );
+    assert_eq!(evidence["public_library_destinations"], libraries.len());
 }

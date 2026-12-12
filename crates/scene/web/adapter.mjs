@@ -1,5 +1,6 @@
 // Projection-only adapter. The WASM module owns validation, hierarchy, movement and collision.
-import { Application, Assets, Container, Graphics, RendererType, Sprite } from 'pixi.js'
+import { Application, Container, Graphics, RendererType, Sprite } from 'pixi.js'
+import { createMedia, instantiate, seek, surfaceOptions } from './media.mjs'
 
 const STRIDE = 28
 const origin = { x: 0, y: 0, z: 0 }
@@ -25,12 +26,15 @@ export async function createProjection(host, manifest, notify) {
     app.renderer.type===RendererType.WEBGL?'WebGL':'Canvas'
   const map = new Container()
   app.stage.addChild(map)
-  const textures = new Map()
-  const assetData = new Map()
+  const media=createMedia(manifest)
   const missing = new Set()
   const mapTiles = new Container()
   const mapUnits = new Container()
   const selection = new Graphics()
+  const axes=new Graphics()
+  app.stage.addChild(axes)
+  let tool='position',localAxes=false,handles=[],yaw=.302,pitch=.694,aimY=.25
+  let marked=new Set()
   const grid = new Graphics()
   map.addChild(mapTiles, grid, mapUnits, selection)
   const patterns = ['Pier','Seaward rail','Landward rail','Near mooring','Far mooring','Bell plinth']
@@ -42,11 +46,6 @@ export async function createProjection(host, manifest, notify) {
   const showProxy=label=>{
     missing.add(label)
     notify('Box preview for '+[...missing].join(', ')+'. Original files stay in the package.')
-  }
-  for(const asset of manifest.assets) {
-    const path=asset.path
-    if (!path || !/^assets\/[a-f0-9]{64}\/[^/\\]+$/.test(path) || path.split('/')[1]!==asset.id) continue
-    assetData.set(asset.id,{...asset,src:'./'+path.split('/').map(encodeURIComponent).join('/')})
   }
   function mesh(root,kind,color,x,y,z,w,h,depth,tilt=0) {
     if (!materials.has(color)) materials.set(color,new d.Material3D({baseColor:color,roughness:.8,metallic:0}))
@@ -98,6 +97,7 @@ export async function createProjection(host, manifest, notify) {
       environment:{skyColor:0xfff9ea,groundColor:0x8faec0,intensity:1.35},
     })
     app.stage.addChild(view)
+    app.stage.addChild(axes)
     shapes={
       cube:new d.CubeGeometry(),
       cylinder:new d.CylinderGeometry({radiusTop:.5,radiusBottom:.5,height:1,radialSegments:16}),
@@ -122,7 +122,7 @@ export async function createProjection(host, manifest, notify) {
     return true
   }
 
-  function sailor(root) {
+  function sailor(root,shirt=0xee6843,cap=0xffbb3f) {
     const avatar=new d.Container3D()
     root.addChild(avatar)
     const limbs=[]
@@ -139,13 +139,13 @@ export async function createProjection(host, manifest, notify) {
       mesh(arm,'sphere',0xffbb85,0,-.355,0,.17,.19,.2)
       limbs.push({arm,leg,side})
     }
-    mesh(avatar,'cylinder',0xee6843,0,.77,0,.59,.56,.49)
+    mesh(avatar,'cylinder',shirt,0,.77,0,.59,.56,.49)
     mesh(avatar,'cylinder',0xffcf61,0,.84,0,.61,.09,.52)
     cube(avatar,0x1b4451,0,.83,-.29,.4,.47,.2)
     mesh(avatar,'sphere',0xffbd8b,0,1.28,0,.69,.62,.66)
     mesh(avatar,'sphere',0x2a262b,0,1.31,-.13,.72,.65,.51)
     for(const x of [-.129,.129]) mesh(avatar,'sphere',0x29262c,x,1.3,.296,.07,.093,.055)
-    mesh(avatar,'sphere',0xffbb3f,0,1.52,0,.76,.39,.8)
+    mesh(avatar,'sphere',cap,0,1.52,0,.76,.39,.8)
     mesh(avatar,'cylinder',0xe35831,0,1.46,.09,.81,.09,.9)
     mesh(avatar,'sphere',0xfff0d4,0,1.72,0,.18,.16,.18)
     return {avatar,limbs}
@@ -158,7 +158,18 @@ export async function createProjection(host, manifest, notify) {
     const g=new d.Container3D()
     model.addChild(g)
     p.shape=g
+    if(p.particles){
+      p.flares=Array.from({length:16},()=>{
+        const flare=mesh(g,'sphere',p.particleColor,0,0,0,.08,.08,.08)
+        flare.castShadow=false
+        return flare
+      })
+    }
     if(n.kind==='spawn') p.actor=sailor(g)
+    else if(n.kind==='npc'||n.kind==='enemy'){
+      p.actor=sailor(g,rgb(n.color),n.kind==='npc'?0x75e4d0:0x843c5c)
+      p.actor.avatar.rotation.y=-.55
+    }
     else if(n.kind==='objective') {
       mesh(g,'bell',0xffaf23,0,0,0,1,.71,1)
       mesh(g,'sphere',0xffcd42,0,.29,0,.56,.35,.56)
@@ -166,11 +177,23 @@ export async function createProjection(host, manifest, notify) {
       mesh(g,'sphere',0xc95122,0,-.47,0,.33,.29,.33)
       mesh(g,'ring',0xffbb34,0,.49,0,.55,.44,.56)
     } else if(n.kind==='light') {
-      model.addChild(new d.PointLight({color:rgb(n.color),intensity:9,range:12}))
+      p.lamp=new d.PointLight({color:rgb(n.color),intensity:9,range:12,...n.components?.light})
+      model.addChild(p.lamp)
       mesh(g,'sphere',0xffeda6,0,0,0,.3,.3,.3)
     } else if(n.kind==='camera') cube(g,0x334859,0,0,0,.4,.25,.25)
     else if(n.kind!=='group') {
-      p.proxy=cube(g,rgb(n.color),0,0,0,1,1,1)
+      const shape=n.components?.collider
+      p.proxy=mesh(g,shape==='sphere'?'sphere':shape==='cylinder'?'cylinder':'cube',rgb(n.color),0,0,0,1,1,1)
+      if(shape==='capsule'){
+        const [x,y,z]=n.transform.scale,r=Math.min(x,y,z)*.5
+        p.ownedShape=new d.CapsuleGeometry({radius:r,height:y,radialSegments:16})
+        p.proxy.geometry=p.ownedShape
+        p.proxy.scale.set(1/x,1/y,1/z)
+      }
+      if(n.components?.material&&n.kind!=='asset'){
+        p.material=new d.Material3D(surfaceOptions(n.components.material))
+        p.proxy.material=p.material
+      }
       if(n.kind==='asset') renderAsset(p)
       if(harbor&&n.name==='Pier'){
         for(let i=0;i<34;i++){
@@ -195,7 +218,10 @@ export async function createProjection(host, manifest, notify) {
     const unit=new Container()
     const g=new Graphics()
     unit.addChild(g)
-    if (n.kind==='spawn') {
+    if(n.kind==='npc'||n.kind==='enemy'){
+      g.circle(0,0,.44).fill(rgb(n.color)).stroke({width:.08,color:0xffffff})
+        .roundRect(-.06,-.29,.12,.32,.05).fill(0xffffff).circle(0,.17,.063).fill(0xffffff)
+    }else if (n.kind==='spawn') {
       g.ellipse(0,.11,.38,.33).fill({color:0x20404f,alpha:.42})
         .roundRect(-.24,-.32,.48,.61,.15).fill(0x14384b)
         .circle(.05,-.05,.31).fill(0xf3643d)
@@ -214,20 +240,23 @@ export async function createProjection(host, manifest, notify) {
     }
     p.unit=unit
     p.graphic=g
+    if(n.components?.material){
+      unit.alpha=n.components.material.opacity
+      if(n.kind==='asset')unit.tint=rgb(n.components.material.tint)
+    }
+    if(p.particleColor){
+      p.particles=new Graphics()
+      unit.addChild(p.particles)
+    }
     mapUnits.addChild(unit)
     if(n.kind==='asset') renderAsset(p)
   }
   async function renderAsset(p){
-    const asset=assetData.get(p.node.asset_id)
-    if(!asset || asset.sha256!==p.node.sha256) return showProxy(p.node.name)
-    const raster=/\.(png|jpe?g|webp)$/i.test(asset.path)
-    const meshAsset=/\.(glb|gltf)$/i.test(asset.path)
-    if(!raster && !meshAsset) return showProxy(p.node.name)
-    if(!raster && !p.shape) return
     try {
-      if (!textures.has(asset.id)) textures.set(asset.id,Assets.load(asset.src))
-      const resource=await textures.get(asset.id)
+      const input=await media.get(p.node)
+      const {raster,resource}=input
       if (p.revision!==revision) return
+      p.media=input
       if (raster && p.unit && !p.sprite) {
         p.sprite=new Sprite(resource)
         p.sprite.anchor.set(.5)
@@ -236,17 +265,13 @@ export async function createProjection(host, manifest, notify) {
         p.unit.addChild(p.sprite)
       }
       if(p.shape && !p.loaded){
-        if (meshAsset) {
-          p.shape.addChild(d.Model3D.from(resource,{castShadow:true,receiveShadow:true}))
-          p.proxy.visible=false
-        } else {
-          p.material=new d.Material3D({baseColorTexture:resource})
-          p.proxy.material=p.material
-        }
+        instantiate(d,p,input)
         p.loaded=true
       }
       render()
-    } catch { showProxy(p.node.name) }
+    } catch(error) {
+      if(p.revision===revision)showProxy(p.node.name+' ('+(error.message||error)+')')
+    }
   }
 
   function waterMap() {
@@ -308,10 +333,21 @@ export async function createProjection(host, manifest, notify) {
     ground=doc.ground
     mapTiles.visible=harbor
     app.renderer.background.color=harbor?0x62c0c5:0x87abae
-    for(const part of parts) {part.material?.destroy();part.unit.destroy({children:true})}
+    for(const part of parts) {
+      part.material?.destroy();part.unit.destroy({children:true})
+      part.ownedShape?.destroy()
+      for(const m of part.overrides||[])m.destroy()
+    }
+    clock=0
     byId.clear()
     completed.clear()
-    parts=doc.nodes.map(node=>({node,revision}))
+    let emitters=0
+    parts=doc.nodes.map(node=>{
+      const type=node.components?.particles
+      const particleColor=type&&emitters++<128?({embers:0xff822e,fireflies:0xfff9ad,snow:0xffffff})[type]:undefined
+      return {node,revision,particleColor}
+    })
+    if(emitters>128)notify('This viewport previews the first 128 particle emitters.')
     for(const p of parts){byId.set(p.node.id,p);createMapObject(p)}
     applyRows(layout)
     mapUnits.sortableChildren=true
@@ -333,7 +369,7 @@ export async function createProjection(host, manifest, notify) {
       focus=[(x1+x2)/2,(z1+z2)/2]
       radius=Math.max(6,(x2-x1)*.61,(z2-z1)*.82)
     }
-    zoom=1;pan=[0,0]
+    zoom=1;pan=[0,0];yaw=.302;pitch=.694;aimY=.25
   }
   function resize(){
     const {width,height}=app.screen
@@ -350,14 +386,15 @@ export async function createProjection(host, manifest, notify) {
     map.position.set(width/2+margin/2-x*pixels,(height-bottom)/2-z*pixels+10)
     if(view && mode!=='map'){
       const camera=view.camera
-      const aim={x:x-margin*.5/pixels,y:.25-bottom*.52/pixels,z}
+      const aim={x:x-margin*.5/pixels,y:aimY-bottom*.52/pixels,z}
       if(mode==='iso'){
         camera.useOrthographic(span*1.12,.1,500)
         camera.position.set(aim.x+12,aim.y+12.75,z+12)
       }else{
         camera.usePerspective(40,.1,500)
         const distance=span/Math.tan(20*Math.PI/180)/aspect*1.13
-        camera.position.set(aim.x+distance*.23,aim.y+distance*.64,z+distance*.738)
+        const run=distance*Math.cos(pitch)
+        camera.position.set(aim.x+run*Math.sin(yaw),aim.y+distance*Math.sin(pitch),z+run*Math.cos(yaw))
       }
       camera.lookAt(aim)
     }
@@ -382,6 +419,25 @@ export async function createProjection(host, manifest, notify) {
           p.shape.visible=show
         }
         if(!show)continue
+        seek(p,clock)
+        if(p.particles){
+          const kind=p.node.components.particles
+          const t=clock*(kind==='embers'?.64:kind==='snow'?.33:.26)
+          p.particles.clear()
+          for(let i=0;i<16;i++){
+            const a=i*2.39996+p.node.id*.6
+            const f=(t+i*.618)%1
+            const r=.38+.38*Math.cos(8*a)+f*.35
+            const size=.037+.068*Math.sin(f*Math.PI)
+            const x=Math.cos(a+t)*r,z=Math.sin(a+t)*r
+            const y=kind==='fireflies'?.7+Math.sin(a+t*4)*.29:kind==='snow'?2.4-f*2.15:.25+f*1.7
+            if(p.flares){
+              p.flares[i].position.set(x,y,z)
+              p.flares[i].scale.set(size,size,size)
+            }
+            if(mode==='map')p.particles.circle(x,z-y*.12,size*.55).fill(p.particleColor)
+          }
+        }
         if(kind==='objective'){
           const wave=Math.sin(clock*3+p.node.id)
           p.unit.scale.set(p.w*(1+wave*.07),p.h*(1+wave*.07))
@@ -398,15 +454,16 @@ export async function createProjection(host, manifest, notify) {
             }
           }
         }
-        if(edit&&selected===p.node.id){
+        if(edit&&(selected===p.node.id||marked.has(p.node.id))){
           selection.rect(p.x-p.w*.5-.08,p.z-p.h*.5-.08,p.w+.16,p.h+.16).stroke({width:.045,color:0xfffc8a})
-          if(indicator){
+          if(indicator&&selected===p.node.id){
             indicator.visible=true
             indicator.position.set(p.x,p.y+.07,p.z)
             indicator.scale.set(p.w+1,p.h+1,.4)
           }
         }
       }
+      gizmos()
       app.render()
     } catch(error){
       if(mode==='map')throw error
@@ -455,6 +512,45 @@ export async function createProjection(host, manifest, notify) {
     if(mode==='map')return map.toGlobal({x:p.x,y:p.z})
     return view.worldToScreen(point([p.x,p.y,p.z]))
   }
+  function gizmos(){
+    handles=[]
+    axes.clear()
+    if(!edit)return
+    const p=byId.get(selected)
+    for(const id of marked){
+      const item=byId.get(id)
+      if(!item?.visible||id===selected)continue
+      const q=screenPosition(item)
+      if(q)axes.circle(q.x,q.y,10).stroke({width:3,color:0xfffe93})
+    }
+    if(!p?.visible||p.node.locked||!tool)return
+    const at=screenPosition(p)
+    if(!at)return
+    const point=(x,y,z)=>screenPosition({x,y,z})
+    const colors=[0xe74d42,0x15a46c,0x3577df]
+    for(const axis of [0,1,2]){
+      const j=12+axis*4
+      const b=Array.from(p.pose.subarray(j,j+3))
+      const length=Math.hypot(...b)
+      const unit=b.map((v,i)=>localAxes||tool!=='position'?v/length:Number(i===axis))
+      const q=point(p.x+unit[0],p.y+unit[1],p.z+unit[2])
+      let dx=(q?.x??at.x)-at.x,dy=(q?.y??at.y)-at.y
+      if(Math.hypot(dx,dy)<4){dx=0;dy=-Math.max(12,map.scale.x)}
+      const pixels=Math.hypot(dx,dy)
+      dx/=pixels;dy/=pixels
+      const x=at.x+dx*70,y=at.y+dy*70,color=colors[axis]
+      for(const [width,ink] of [[6,0xfffdf6],[3,color]]){
+        axes.moveTo(at.x,at.y).lineTo(x,y).stroke({width,color:ink})
+      }
+      if(tool==='scale')axes.rect(x-7,y-7,14,14)
+      else if(tool==='rotation')axes.circle(x,y,9)
+      else axes.poly([x+dx*9,y+dy*9,x-dx*7-dy*7,y-dy*7+dx*7,x-dx*7+dy*7,y-dy*7-dx*7])
+      axes.fill(color).stroke({width:2,color:0xfffdf6})
+      if(tool==='rotation')axes.circle(x,y,4).fill(0xfffdf6)
+      handles.push({axis,tool,x,y,dx,dy,pixels,unit,id:selected})
+    }
+    axes.circle(at.x,at.y,5).fill(0x123847).stroke({width:2,color:0xffffff})
+  }
   function pick(x,y){
     let best,dist=Infinity
     for(const p of parts){
@@ -483,19 +579,71 @@ export async function createProjection(host, manifest, notify) {
   const resizeObserver=new ResizeObserver(()=>{app.resize();render()})
   resizeObserver.observe(host)
   const canvas=app.canvas
+  let panDrag
+  canvas.addEventListener('contextmenu',e=>{if(edit)e.preventDefault()})
+  canvas.addEventListener('pointerdown',e=>{
+    if(!edit||![1,2].includes(e.button))return
+    panDrag={x:e.clientX,y:e.clientY,orbit:mode==='world'&&e.button===2&&!e.shiftKey}
+    canvas.setPointerCapture(e.pointerId);e.preventDefault()
+  })
+  canvas.addEventListener('pointermove',e=>{
+    if(!edit||!panDrag)return
+    const dx=e.clientX-panDrag.x,dy=e.clientY-panDrag.y
+    panDrag.x=e.clientX;panDrag.y=e.clientY
+    if(panDrag.orbit){
+      yaw-=dx*.009;pitch=Math.min(1.51,Math.max(.06,pitch+dy*.009))
+      render()
+    }else{
+      const rect=canvas.getBoundingClientRect()
+      const x=e.clientX-rect.left,y=e.clientY-rect.top
+      const before=unproject(x-dx,y-dy),after=unproject(x,y)
+      if(!before||!after)return
+      pan[0]+=before[0]-after[0];pan[1]+=before[2]-after[2]
+      render()
+    }
+  })
+  canvas.addEventListener('lostpointercapture',()=>{panDrag=null})
   canvas.addEventListener('wheel',ev=>{
     ev.preventDefault();adjustZoom(Math.exp(-ev.deltaY*.001))
   },{passive:false})
   return {
-    canvas,renderer,reset,frame,render,changeMode,adjustZoom,pick,unproject,
-    preview(layout){applyRows(layout);render()},
+    canvas,renderer,reset,frame,render,changeMode,adjustZoom,pick,unproject,media,
+    preview(layout,seconds=0){clock=seconds;applyRows(layout);render()},
     part:id=>byId.get(id),mode:()=>mode,player:()=>walker,goals:goalParts,
+    gizmo(mode,local){tool=mode;localAxes=local;render()},
+    mark(ids){marked=new Set(ids);render()},
+    handle:(x,y)=>handles.find(h=>Math.hypot(h.x-x,h.y-y)<15),
+    handles:()=>handles.map(({axis,x,y,tool})=>({axis,x,y,tool})),
+    center:()=>[focus[0]+pan[0],0,focus[1]+pan[1]],
+    surface(x,z){
+      let floor=-Infinity
+      for(const p of parts){
+        if(!p.visible||!['terrain','box','asset'].includes(p.node.kind))continue
+        const m=p.pose
+        const det=m[12]*m[22]-m[14]*m[20]
+        if(Math.abs(det)<1e-6)continue
+        const half=Number(m[17]>=0)-.5
+        const dx=x-p.x-m[16]*half,dz=z-p.z-m[18]*half
+        const u=(dx*m[22]-dz*m[20])/det,v=(dz*m[12]-dx*m[14])/det
+        if(Math.abs(u)<=.50001&&Math.abs(v)<=.50001)floor=Math.max(floor,p.y+u*m[13]+half*m[17]+v*m[21])
+      }
+      return Number.isFinite(floor)?floor:0
+    },
+    focus(id){
+      const p=byId.get(id)
+      if(!p)return
+      focus=[p.x,p.z];radius=Math.max(2.8,Math.max(p.w,p.h)*2);aimY=p.y
+      pan=[0,0];zoom=1;render()
+    },
     select(id){selected=id;render()},
     editing(value){edit=value;render()},
     positions(){return parts.filter(p=>p.visible).map(p=>{
       const screen=screenPosition(p)
-      return {id:p.node.id,kind:p.node.kind,x:p.x,y:p.y,z:p.z,screen:screen&&[screen.x,screen.y]}
+      return {id:p.node.id,kind:p.node.kind,x:p.x,y:p.y,z:p.z,screen:screen&&[screen.x,screen.y],
+        media:p.media&&{...p.media.info,clips:p.media.clips,loaded:!!p.loaded,time:p.playhead,
+          override:p.overrides?.length,textured:p.instance?.source?.materials?.filter(m=>m.textures?.baseColor?.width>1).length,
+          offset:p.instance?.children?.[0]?.position?.x}}
     })},
-    destroy(){resizeObserver.disconnect();app.destroy({removeView:true},{children:true})}
+    destroy(){resizeObserver.disconnect();media.dispose();app.destroy({removeView:true},{children:true})}
   }
 }

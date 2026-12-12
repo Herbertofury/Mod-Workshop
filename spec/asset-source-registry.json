@@ -335,13 +335,29 @@
       "cost_model_hint": "free",
       "evidence_status": "source-confirmed",
       "url": "https://godotengine.org/asset-library/asset",
-      "evidence_url": "https://godotengine.org/asset-library/asset",
-      "note": "Per-plugin code and included asset licenses.",
-      "checked_on": "2026-11-30",
-      "adapter_status": "unimplemented",
-      "purchase_support": "not_verified",
-      "download_support": "not_verified",
-      "planned_route": "verify_then_supported_api_or_user_browser"
+      "evidence_url": "https://godotengine.org/asset-library/asset/2129",
+      "note": "Two KayKit 1.0 releases by Kay Lousberg supply nine animated CC0 GLBs. The Adventurers and Skeletons packs have separate official listings. Preserve the original project links. Other plugins and assets still require individual review.",
+      "checked_on": "2026-12-12",
+      "adapter_status": "public_files",
+      "purchase_support": "unsupported",
+      "download_support": "public_variants",
+      "planned_route": "official_catalog",
+      "asset_kinds": [
+        "Models & animation"
+      ],
+      "game_scopes": [
+        "shared"
+      ],
+      "adapter_id": "godot-library",
+      "operations": [
+        "search",
+        "details",
+        "preview",
+        "download",
+        "refresh",
+        "cancel"
+      ],
+      "evidence_test": "crates/discovery/tests/live.rs"
     },
     {
       "id": "gameart2d",
@@ -5402,10 +5418,12 @@
       "evidence_status": "source-confirmed",
       "url": "https://github.com/zuujis-cc0/opengameart-kenney-2d-art",
       "evidence_url": "https://github.com/zuujis-cc0/opengameart-kenney-2d-art/tree/bd6afa5afcddfdf5b9ab147dec172a6dbe2ea265",
-      "note": "A reviewed GitHub mirror supplies 505 distinct CC0 PNG sheets. Keep Kenney as creator and the original OpenGameArt page with each record. Direct OpenGameArt access remains manual.",
+      "note": "A reviewed GitHub mirror supplies 505 CC0 PNG sheets, 236 Ogg cues and 2,818 model sets in GLB, FBX and OBJ. Of these, 2,816 include color maps and two glass marbles use materials only. Keep Kenney as creator and the original OpenGameArt page with each record. Direct OpenGameArt access remains manual.",
       "checked_on": "2026-12-12",
       "asset_kinds": [
-        "UI & graphics"
+        "UI & graphics",
+        "Audio",
+        "Models & animation"
       ],
       "game_scopes": [
         "shared"
@@ -5433,7 +5451,7 @@
       "evidence_status": "source-confirmed",
       "url": "https://zenodo.org/records/3967852",
       "evidence_url": "https://zenodo.org/records/3967852",
-      "note": "Eight reviewed CC0 WAV files from one public dataset. Cite the CC BY 4.0 metadata separately. Ratings and votes are historical data from the dataset. Direct Freesound access remains manual.",
+      "note": "32 reviewed CC0 WAV files from one public dataset. Cite the CC BY 4.0 metadata separately. Ratings and votes are historical data from the dataset. Direct Freesound access remains manual.",
       "checked_on": "2026-12-12",
       "asset_kinds": [
         "Audio"
@@ -5446,6 +5464,70 @@
       "download_support": "public_variants",
       "planned_route": "official_catalog",
       "adapter_id": "freesound-loops",
+      "operations": [
+        "search",
+        "details",
+        "preview",
+        "download",
+        "refresh",
+        "cancel"
+      ],
+      "evidence_test": "crates/discovery/tests/live.rs"
+    },
+    {
+      "id": "oga-quaternius",
+      "name": "Quaternius via Zuujis",
+      "category": "3D & materials",
+      "cost_model_hint": "free",
+      "evidence_status": "source-confirmed",
+      "url": "https://github.com/zuujis-cc0/opengameart-quaternius-3d-art",
+      "evidence_url": "https://github.com/zuujis-cc0/opengameart-quaternius-3d-art/tree/dda1b40070b1a3a40711713a373caf404405108d",
+      "note": "Five reviewed packs from a GitHub mirror supply 55 original CC0 Blender projects up to 1 MiB plus corresponding FBX and OBJ files with MTL companions. Preserve Quaternius credit and source links. This adapter reads the embedded thumbnail without running Blender scripts. Direct creator and OpenGameArt access remain manual.",
+      "checked_on": "2026-12-12",
+      "asset_kinds": [
+        "Models & animation"
+      ],
+      "game_scopes": [
+        "shared"
+      ],
+      "adapter_status": "public_files",
+      "purchase_support": "unsupported",
+      "download_support": "public_variants",
+      "planned_route": "official_catalog",
+      "adapter_id": "oga-quaternius",
+      "operations": [
+        "search",
+        "details",
+        "preview",
+        "download",
+        "refresh",
+        "cancel"
+      ],
+      "evidence_test": "crates/discovery/tests/live.rs"
+    },
+    {
+      "id": "kitpile",
+      "name": "Kitpile",
+      "category": "2D & sprites",
+      "cost_model_hint": "free",
+      "evidence_status": "api-docs",
+      "url": "https://kitpile.com/en/",
+      "evidence_url": "https://kitpile.com/en/api",
+      "note": "The public read-only API supports search and acquisition without a key. This adapter handles reviewed Kitpile-published CC0 PNG and GLB files. Keep the credited artist, source page, license and generation disclosures. Other uploaders and licenses are outside the tested scope.",
+      "checked_on": "2026-12-12",
+      "asset_kinds": [
+        "UI & graphics",
+        "Models & animation"
+      ],
+      "game_scopes": [
+        "shared"
+      ],
+      "terms_reference": "https://kitpile.com/en/license",
+      "adapter_status": "public_files",
+      "purchase_support": "unsupported",
+      "download_support": "public_variants",
+      "planned_route": "official_catalog",
+      "adapter_id": "kitpile",
       "operations": [
         "search",
         "details",

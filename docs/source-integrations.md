@@ -13,8 +13,11 @@ Use **Discover** to search one or more sources. A blank query browses listings. 
 | `github-icons` | 3,716 map and UI icons in three collections | `pinhead--heart` | `svg` | 413 |
 | `huggingface` | 5,248 model conversions and one KinemIQ motion pack | `quaternius--animatedfish__Dolphin` | `engine` | 57,520 |
 | `blender` | 3,176 Blender files in six asset libraries | `rileyb3d--quorum-soap-dispenser-4805450` | `blend` | 224,601 |
-| `oga-kenney` | 505 distinct PNG sheets in 119 OpenGameArt packs mirrored by Zuujis | `art--tiny-city--4cb2522d35f3add6` | `png` | 3,974 |
-| `freesound-loops` | 8 verified CC0 WAV clips from the Freesound Loop Dataset | `150088` | `wav` | 302,286 |
+| `oga-kenney` | 3,559 distinct files in 154 OpenGameArt packs mirrored by Zuujis | `art--tiny-city--4cb2522d35f3add6` | `png` | 3,974 |
+| `oga-quaternius` | 55 original Blender models in five OpenGameArt packs mirrored by Zuujis | `blend--animated-fish--4c5128571357785d` | `blend` | 539,900 |
+| `freesound-loops` | 32 verified CC0 WAV clips from the Freesound Loop Dataset | `150088` | `wav` | 302,286 |
+| `kitpile` | 86 GLB models and 11 PNGs from Kitpile’s CC0 collection | `mage-19` | `glb` | 981,252 |
+| `godot-library` | 9 animated KayKit characters from two Godot Asset Library packs | `godot-2129--mage` | `glb` | 3,589,240 |
 
 The [source directory](wiki/Asset-Discovery.md) also contains research leads. Only the IDs returned by `mw_discovery::sources()` participate in native public discovery. These routes need no account. They do not check ownership, claim entitlements, purchase items, sign in or restore browser sessions.
 
@@ -31,11 +34,14 @@ The [source directory](wiki/Asset-Discovery.md) also contains research leads. On
 | `3dassets` | [3DAssets.dev](https://3dassets.dev/favicon.ico) | 48 × 48 | 48 × 48 |
 | `free-sound-effects` | [GitHub Pages host](https://github.githubassets.com/favicons/favicon.png) | 32 × 32 | 32 × 32 |
 | `kitbitz` | [Kitbitz](https://kitbitz.art/kitbitz-favicon.png) | 512 × 512 | 128 × 128 |
+| `kitpile` | [Kitpile](https://kitpile.com/static/favicon.svg) | 24 × 24 SVG viewBox | 128 × 128 |
+| `godot-library` | [Godot Engine](https://godotengine.org/favicon.ico) | 64 × 64 | 64 × 64 |
 | `kenney` | [Kenney](https://kenney.nl/favicon.ico) | 48 × 48 | 48 × 48 |
 | `github-icons` | [GitHub](https://github.githubassets.com/favicons/favicon.png) | 32 × 32 | 32 × 32 |
 | `huggingface` | [Hugging Face](https://huggingface.co/favicon.ico) | 256 × 256 | 128 × 128 |
 | `blender` | [Blender Extensions](https://extensions.blender.org/static/icons/favicon-32x32.e0cfac52225b.png) | 32 × 32 | 32 × 32 |
 | `oga-kenney` | [OpenGameArt](https://opengameart.org/sites/all/themes/oga/opengameart2_favicon.ico) | 16 × 16 | 16 × 16 |
+| `oga-quaternius` | [Quaternius](https://quaternius.com/assets/images/site/favicon.ico) | 48 × 48 | 48 × 48 |
 | `blenderkit` | [Blendkit](https://www.blendkit.com/static/img/blenderkit-logo-hexa_512x512.af0834c3e7f5.png) | 512 × 512 | 128 × 128 |
 | `sketchfab` | [Sketchfab](https://sketchfab.com/favicon.ico) | 32 × 32 | 32 × 32 |
 | `fab` | [Fab](https://static.fab.com/static/builds/web/dist/frontend/assets/images/common/favicon/fa542c422510c7748b38c2d0ae41b8d7-v1.png) | 32 × 32 | 32 × 32 |
@@ -53,7 +59,37 @@ Free Sound Effects has no published project favicon, so it shares the GitHub hos
 
 The public manual routes `github`, `oga`, `freesound` and `hugging-face` reuse the same official endpoints as their live counterparts. Unavailable icons enter a 15-minute cooldown. The three Resource websites declined their fixed favicon requests. No alternate service receives those requests.
 
-For the general directory, use `cached_site_icon(id, cache)` to render an existing image without creating a directory or making a network request. `site_icon_url(id)` returns the exact checked endpoint for inspection. Call `fetch_account_icon(id, cache)` only for the specific source the user selected. Beyond the reviewed endpoints above, the only request is for `/favicon.ico` at the primary HTTPS origin in the checked-in directory. Entries sharing an origin use one cache. HTTP-only sites, private entries, arbitrary addresses and redirects are rejected.
+For the general directory, use `cached_site_icon(id, cache)` to render an existing image without creating a directory or making a network request. `site_icon_url(id)` returns the exact checked endpoint for inspection. Call `fetch_account_icon(id, cache)` for a user-selected source or explicit batch. The default request is for `/favicon.ico` at the primary HTTPS origin in the checked-in directory. The [directory icon manifest](../crates/discovery/src/icons/directory.rs) records 70 host-specific endpoints and 11 reviewed publisher marks. Blender Materials links to [Blender](https://www.blender.org/about/logo/) and reuses its Extensions icon. [100STYLE](https://www.ianxmason.com/100style/) shares its GitHub Pages host mark. Matching endpoints share one cache. HTTP-only sites, private entries, arbitrary addresses and redirects are rejected.
+
+The directory test checked 286 general account IDs against 256 distinct HTTPS paths offline. Opt-in tests retrieved, decoded, cached and reopened the 84 entries below. The Google Fonts icon also covers `material-symbols`. The decoder handles ICO, PNG, JPEG, WebP and reviewed static SVGs from fixed SVG paths. It stores only a rendered PNG. FMOD supplies a binary content type, which requires an ICO signature and a valid decoded image from its exact endpoint.
+
+The publisher marks come directly from the GitHub organization profiles of [Cocos](https://github.com/cocos), [Cults](https://github.com/cults), [Effekseer](https://github.com/effekseer), [Freepik Company](https://github.com/freepik-company), [Iconfinder](https://github.com/iconfinder), [Liberated Pixel Cup](https://github.com/LiberatedPixelCup), [The Met](https://github.com/metmuseum), [Mojang](https://github.com/Mojang), [Pixabay](https://github.com/pixabay), [Smithsonian](https://github.com/Smithsonian) and [Audiokinetic](https://github.com/Audiokinetic). Each path requires a matching SHA-256. Flaticon and Storyset use the Freepik Company mark. Printables uses the [Prusa](https://www.prusa3d.com/) site icon. Luis Zuno and Little Room use their [store favicon](https://ansimuz.gumroad.com/) and [official header](https://www.littleroom.dev/), respectively. Three SVGs have exact digest pins for reviewed editor metadata and embedded PNGs. The renderer removes legacy document headers before parsing those files. External images, fonts, scripts and network resolution remain disabled.
+
+The public account command `mw account artwork --all --fetch` verified 275 of 283 configured public routes. The eight remaining sites were `bevouliin`, `buildschematics`, `ccmixter`, `filmmusic`, `models-resource`, `planet-minecraft`, `sounds-resource` and `textures-resource`. The ccMixter icon had passed an earlier standalone test and timed out during the refresh. Use `mw account artwork --all` to check actual local coverage offline. Availability depends on the publisher.
+
+<details>
+<summary>Verified general directory icons and cached dimensions</summary>
+
+| Cached pixels | Account IDs |
+|---|---|
+| 16 × 16 | `accad`, `bukkit`, `ccmixter`, `chunkfactory` |
+| 32 × 32 | `blender-materials`, `curseforge`, `drawkit`, `freepbr`, `gitlab`, `graphicburger`, `illustration-humaaans`, `lemonsqueezy`, `openpeeps`, `opentopography`, `patreon`, `rokoko`, `shapes`, `sonniss`, `substance`, `superhive`, `untitled-ui` |
+| 40 × 40 | `lpc-generator` |
+| 48 × 48 | `asoundeffect`, `cmu-mocap`, `modio`, `radix`, `resourcepack-net`, `vrchat` |
+| 54 × 64 | `gazebo-fuel` |
+| 57 × 57 | `nasa`, `subscribestar` |
+| 60 × 60 | `printables` |
+| 64 × 64 | `fmod`, `framer`, `iconmonstr`, `loc`, `openpixel`, `tebex` |
+| 96 × 96 | `00gamedevs`, `cgbookcase`, `grabcraft`, `polymart` |
+| 100 × 100 | `mocap-online`, `myfonts` |
+| 120 × 128 | `mythiccraft` |
+| 128 × 27 | `natural-earth` |
+| 128 × 44 | `little-room` |
+| 128 × 73 | `elite-creatures` |
+| 128 × 128 | `3dtextures`, `bigsoundbank`, `blackspire-nature`, `blockbench-plugins`, `boom`, `cesium`, `epidemic`, `flippednormals`, `fonts-google`, `free-music-archive`, `gamedev-market`, `godot-shaders`, `hangar`, `iconify`, `jinxxy`, `minemev`, `scan-world`, `simple-icons`, `splice`, `syntystore`, `tipeee` |
+| 128 × 128 | `addon-devs-beer`, `buymeacoffee`, `cocos`, `cults3d`, `effekseer`, `fontshare`, `freepik`, `iconfinder`, `luis-zuno`, `met`, `minecraft-marketplace`, `pixabay`, `smithsonian`, `velvetyne`, `wwise` |
+
+</details>
 
 Private sites use `private_site_icon(id, cache, opt_in)` and a separate cache. The disabled state prevents both HTTP and cache access. Public tests cover this boundary without contacting private domains. A separate opt-in test checked only the three official `/favicon.ico` endpoints identified in [the private icon manifest](../crates/discovery/src/icons.rs). All three decoded to 48 × 48 PNGs. No account, catalog or asset page was accessed.
 
@@ -91,25 +127,63 @@ Each Blender entry preserves its source collection, minimum Blender version, pro
 
 The reviewed [Blender extension manifests](https://docs.blender.org/manual/en/latest/advanced/extensions/asset_libraries.html) name the public CDN libraries and declare CC0. Before changing a pin, check the manifest archive against the Blender extensions index, verify the library address, review permissions and license, then compare the SHA-256 of the v1 index with the top-level `_asset-library-meta.json`. The adapter validates index, pages, preview and file hashes, declared counts, aggregate byte totals and every named asset’s license. Discovery never installs an extension, launches Blender or executes project scripts. The tested scope excludes extensions declaring a scripts permission.
 
-### Mirrored PNG sheets
+### KayKit characters from the Godot Asset Library
+
+The [Godot Asset Library API](https://github.com/godotengine/godot-asset-library/blob/master/API.md) verifies the publisher, license, edition and repository revision of two KayKit Game Assets releases. The adapter checks the SHA-256 of the creator’s license at each revision. It accepts nine standalone GLB files with embedded textures. Project scripts, separate accessories, archives and other editions are outside this route. Existing GitHub pack checks also recognize `godot-2129` and `godot-2566`.
+
+| Godot listing | Kay Lousberg’s license | Reviewed GLBs | Example | Bytes |
+|---|---|---:|---|---:|
+| [Adventurers 1.0](https://godotengine.org/asset-library/asset/2129) | [CC0, 13 March 2023](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/LICENSE.txt) | 5 including the hooded Rogue | `godot-2129--mage` | 3,589,240 |
+| [Skeletons 1.0](https://godotengine.org/asset-library/asset/2566) | [CC0, 2 February 2024](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/blob/15b62b9bad122f72926c10fb14d622c73819fa54/addons/kaykit_character_pack_skeletons/LICENSE.txt) | 4 | `godot-2566--skeleton-mage` | 4,761,048 |
+
+Choose `glb` for the original file. An exact GitHub file URL at the reviewed commit also identifies a character. Gallery images use KayKit’s pack artwork at the same commit. Each GLB carries 41 joints, a 1,024 × 1,024 PNG atlas and either 76 or 95 animation clips. The [reviewed file list](../crates/discovery/src/github/godot.rs) records measured counts and SHA-256 values. Its release digest covers sorted lines of `/path bytes hex-sha256` followed by LF. Dates distinguish creation in the original license from the later Godot listing update. The API supplies a zero placeholder with no vote evidence, so the rating remains unknown.
+
+### Kitpile’s official game asset API
+
+[Kitpile’s read-only API](https://kitpile.com/en/api) explicitly supports scripts, assistants and game engine plugins without a key. Discovery searches the CC0 catalog locally, then rechecks the individual listing for an acquisition. The adapter accepts offers published by Kitpile with an identified creator and [CC0 1.0 terms](https://kitpile.com/en/license). It records credit lines, AI declarations, publication dates, download counts, animation names and reported triangles. The test found 12 listings marked AI-generated and six animated models. The [Mage listing](https://kitpile.com/en/assets/mage-19) by Kay Lousberg had 25 animation tracks, confirmed in the GLB. Also tested were [Wooden Mugs](https://kitpile.com/en/assets/wooden-mugs-30) at 47,292 bytes and [Pixel Oak Tree](https://kitpile.com/en/assets/pixel-oak-tree-1) at 2,436 bytes.
+
+Kitpile does not publish a full file checksum in its API. Its thumbnail and delivery paths carry the same twelve hexadecimal digits. In the tested PNG and both GLBs these matched the first 48 bits of each original file’s SHA-256. The client checks the asset ID, exact relative redirect, revision, filename, size, payload type and that prefix. A prefix match supplies limited evidence of consistency. The receipt records the full locally computed SHA-256 separately. The observed responses lack a strong validator, so a paused download restarts from byte zero.
+
+### OpenGameArt releases preserved by Zuujis
 
 [Zuujis’s OpenGameArt mirror](https://github.com/zuujis-cc0/opengameart-kenney-2d-art/tree/bd6afa5afcddfdf5b9ab147dec172a6dbe2ea265) distributes Kenney’s original art as individual files. The adapter verifies the release’s CC0 dedication, 157 original pack credits and complete SHA-256 file manifest. Its selected scope covers PNG sprite sheets, atlases and tile maps of up to 512 KiB. It uses the actual checked art as a thumbnail. Original OpenGameArt previews are outside this scope. The [OpenGameArt FAQ](https://opengameart.org/content/faq) explains that preview rights can differ from file rights.
 
 Search `tiny city` to see [Kenney’s Tiny City](https://opengameart.org/content/tiny-city) or paste its [pinned tile map page](https://github.com/zuujis-cc0/opengameart-kenney-2d-art/blob/bd6afa5afcddfdf5b9ab147dec172a6dbe2ea265/tiny-city/kenney_tiny-city/Tilemap/tilemap.png). The release contributes 534 selected entries. The search results group equal SHA-256 values after ranking and retain each release’s credit and direct link in `same_content`. All files come from the pinned GitHub commit. OpenGameArt’s own catalog remains a manual route.
 
+The same checks cover [Kenney’s sound releases](https://github.com/zuujis-cc0/opengameart-kenney-sound-effect/tree/675577412f226513294863c9a4ef8271f46cd7f2) and [3D releases](https://github.com/zuujis-cc0/opengameart-kenney-3d-art/tree/4e655b0fc74d981543fe3a8ab024ef546bc8f5e5). The current collection has 505 distinct sheets, 236 Ogg effects and jingles, and 2,818 model sets. Each model has GLB, FBX and OBJ choices. The OBJ includes its MTL. All three variants preserve `Textures/colormap.png` for the 2,816 textured models. Two transparent marbles have a glass material without a map. Every selected file, companion and individual preview has its own verified SHA-256 and must belong to the same original archive. Reuse preserves relative paths. Tested choices for `models--cube-pets--af2594bd1d5664d1` include GLB at 73,737 bytes, FBX at 157,753 bytes and OBJ at 36,678 bytes, each including dependencies. The jingle `cues--85-short-music-jingles--20243cf45c656b84` is 8,650 bytes and has a waveform derived from decoded audio.
+
+[Quaternius’s Blender releases](https://github.com/zuujis-cc0/opengameart-quaternius-3d-art/tree/dda1b40070b1a3a40711713a373caf404405108d) have a separate source ID and original artist credit. All 55 selected nature, furniture, farm animal, animated animal and fish projects include Blender, FBX and static OBJ choices. A preview reads and checks the original Blender file, up to 1 MiB, then extracts its embedded thumbnail in memory. It never runs Blender or a project script. Live tests decoded 128 × 128 previews from Cat, Dolphin, Bed, Cow and Bush1. The [Animated Fish](https://opengameart.org/content/animated-fish) Dolphin project is 539,900 bytes. Its animated FBX is 130,796 bytes and its OBJ with MTL is 20,702 bytes. The SDK verified mesh data, FBX animation and separate reuse of each variant.
+
 ### Freesound ratings and WAV loops
 
-The [Freesound Labs directory](https://labs.freesound.org/datasets/) identifies the [Freesound Loop Dataset 1.0](https://zenodo.org/records/3967852), published 30 July 2020. The eight selected tracks each carry an explicit CC0 dedication in the dataset’s `metadata.json`. A sound’s public page is its stable reference. Its original upload date is unknown here. The publish date, ratings, vote totals and download counts describe the dataset release. The [Freesound API](https://beta.freesound.org/docs/api/resources_apiv2.html) defines an average rating from 0 through 5. For example, the release records 53 ratings and 10,072 downloads for [Vicces1212’s Dubstep wobbles](https://freesound.org/people/Vicces1212/sounds/150088/). These numbers are historical.
+The [Freesound Labs directory](https://labs.freesound.org/datasets/) identifies the [Freesound Loop Dataset 1.0](https://zenodo.org/records/3967852), published 30 July 2020. All 32 [reviewed WAVs](../crates/discovery/src/loops/members.rs) carry explicit CC0 dedications in the dataset’s `metadata.json`. A sound’s public page is its stable reference. Its original upload date is unknown here. The publish date, ratings, vote totals and download counts describe the dataset release. The [Freesound API](https://beta.freesound.org/docs/api/resources_apiv2.html) defines an average rating from 0 through 5. The release records 277 ratings and 27,339 downloads for the selected loops, including 53 ratings and 10,072 downloads for [Vicces1212’s Dubstep wobbles](https://freesound.org/people/Vicces1212/sounds/150088/). These numbers are historical. The release supplies BPM. The audio files contain mono 16-bit PCM at 44,100 Hz and 705,600 bit/s.
 
 Metadata credit goes to Antonio Ramires, Frederic Font, Dmitry Bogdanov, Jordan B. L. Smith, Yi-Hsuan Yang, Joann Ching, Bo-Yu Chen, Yueh-Kao Wu, Hsu Wei-Han and Xavier Serra, [Freesound Loop Dataset, version 1.0](https://doi.org/10.5281/zenodo.3967852), 2020, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mod Workshop selected individual records, normalized fields and computed waveform envelopes. The metadata license is recorded separately from each original sound’s CC0 license.
 
-[Zenodo supports partial file access](https://blog.zenodo.org/2021/12/07/2021-12-07-hardening-our-service/). The adapter verifies the public record and retrieves only the 836,690 compressed bytes of the metadata member. Gallery previews use 120 measured peak heights per WAV. Playback or acquisition fetches the exact selected ZIP member, verifies its compressed SHA-256 and header, then checks the inflated byte count, CRC-32 and WAV SHA-256. The adapter refuses full-archive responses before reading their bodies. All eight test ranges together total 825,895 bytes. The guest request budget stays below [Zenodo’s published limits](https://developers.zenodo.org/#rate-limiting).
+[Zenodo supports partial file access](https://blog.zenodo.org/2021/12/07/2021-12-07-hardening-our-service/). The adapter verifies the public record and retrieves only the 836,690 compressed bytes of the metadata member. Gallery previews use 120 measured peak heights per WAV. Playback or acquisition fetches the exact selected ZIP member, verifies its compressed SHA-256 and header, then checks the inflated byte count, CRC-32 and WAV SHA-256. The adapter refuses full-archive responses before reading their bodies. All 32 test ranges together total 4,603,907 bytes. The opt-in `historical_loop_metrics_and_selected_ranges` test checks the full metadata and eight WAVs at a time. Select groups 0 through 3 using `MW_LOOP_TEST_PAGE`, with a minute between runs to stay within the [guest request budget](https://developers.zenodo.org/#rate-limiting).
 
 ### Manual sources
 
 Use a manual source when you obtained a file yourself and want its public listing attached to the library record. `manual_sources()` returns 16 general routes from the source directory with a supported operation and a short explanation. `manual_listing(url)` recognizes public item pages for 15 of them. It assigns a stable `manual-{provider}-{sha256}` identifier locally. Mixamo exports require manually recorded details. The listing parser rejects account routes, download keys, queries, fragments and encoded paths. It never sends a request or grants a license. Check the author, version, rights and any attribution requirements yourself.
 
 The supported routes cover BlenderKit, Sketchfab, Fab, Kenney, OpenGameArt, Quaternius, itch.io, Mixamo, The Models Resource, The Sounds Resource, The Textures Resource, Freesound, GitHub, Hugging Face, Unity and Nexus Mods. A manually recorded URL does not add that site to live search. The separate private directory starts disabled. Explicit opt-in exposes only directory information with no automatic operation. Public lookup never reads that directory.
+
+The `search_supported` flag and `manual_search_supported(id)` identify ten public browser searches. `manual_search(id, query)` builds an HTTPS destination locally. Only opening it sends the terms to the selected site. Enter up to 120 public keyword characters, including letters, numbers, spaces, hyphens, underscores, periods, commas, apostrophes, parentheses, ampersands or plus signs. Avoid private terms. Search addresses are excluded from saved listing provenance. Website results may include paid or restricted offers and follow the website’s filters.
+
+| Account ID | Verified example | Scope |
+|---|---|---|
+| `blenderkit` | [Blendkit](https://www.blendkit.com/?query=forest) | Asset gallery |
+| `sketchfab` | [Sketchfab](https://sketchfab.com/search?type=models&q=forest) | Model search, requires the site’s browser interface |
+| `fab` | [Fab](https://www.fab.com/search?q=forest) | Marketplace |
+| `kenney` | [Kenney](https://kenney.nl/assets?search=forest) | Asset packs |
+| `oga` | [OpenGameArt](https://opengameart.org/art-search?keys=forest) | Art search |
+| `itch` | [itch.io](https://itch.io/search?facets=c.2&q=forest) | Game assets facet |
+| `freesound` | [Freesound](https://freesound.org/search/?q=forest) | Sounds |
+| `github` | [GitHub](https://github.com/search?type=repositories&q=forest) | Repositories |
+| `hugging-face` | [Hugging Face](https://huggingface.co/datasets?search=forest) | Datasets |
+| `unity` | [Unity](https://assetstore.unity.com/search?q=forest) | Asset Store |
+
+The checks verified public destinations and form parameters. Sketchfab returned a browser application shell. Its client-rendered results were outside the HTTP test. The [Sketchfab API Agreement](https://sketchfab.com/developers/terms) requires acceptance before using its API. For Quaternius, Mixamo, Nexus Mods and the three Resource archives, open the site and use its own controls. The private directory has no public query route.
 
 Use the publisher’s normal account and delivery flow for [Sketchfab downloads](https://sketchfab.com/developers/download-api/guidelines), [Fab purchases](https://dev.epicgames.com/documentation/fab/purchasing-and-downloading-assets-in-fab), [Freesound originals](https://freesound.org/docs/api/authentication.html), [itch.io licenses](https://itch.io/docs/api/serverside) and [Mixamo exports](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html). Keep sign-in details and private links out of the library.
 
@@ -151,7 +225,7 @@ Local catalog searches rank titles, keywords and descriptions in that order. Two
 
 A paused stream releases its connection. Resuming requires consistent range boundaries, total length, a strong validator and a file checksum. The ambientCG delivery route can supply an immutable Backblaze file ID and [whole-object SHA-1 even on partial responses](https://www.backblaze.com/apidocs/b2-download-file-by-name). Where safe continuation is unavailable, the worker requests the file again from byte zero. The worker can recover up to two interruptions per file. Cancellation and ordinary failures discard the private staging directory. A completed receipt transfers responsibility for its files to the caller.
 
-Public listing pages are cached in memory with 24 slots. Complete compact indexes stay fresh for 15 minutes, query pages for 90 seconds. `refresh_page` explicitly revalidates. Conditional GET uses ETags and modification dates where offered. A rate-limited provider honors `Retry-After`. No recurring refresh, browser profile or private data cache is created here.
+Public listing pages are cached in memory with 32 slots. Complete compact indexes stay fresh for 15 minutes, query pages for 90 seconds. `refresh_page` explicitly revalidates. Conditional GET uses ETags and modification dates where offered. A rate-limited provider honors `Retry-After`. No recurring refresh, browser profile or private data cache is created here.
 
 ### Resume after shutdown
 
@@ -177,6 +251,6 @@ cargo test -p mw-discovery --test workshop_cli -- --ignored --nocapture
 
 The restart checks use separate processes and isolated folders for an ambientCG ZIP, a Blender scene and a Poly Haven bundle. The SDK checks temporary library import, all three texture dependencies, SHA-256 verification, duplicate reuse and preservation of unrelated staging material. The CLI test verifies a native Blender file with 1,202 inspected data blocks and a KinemIQ ZIP with 37 hashed members. It also checks that extraction rejects both non-archives and existing destinations.
 
-The live suite uses public HTTPS and a temporary directory under the workspace build root. It exercises search, filters, offset paging, previews, exact choices and SHA-256 verification. It checks Kitbitz, Hugging Face and Blender link resolution, glTF and Blender dependencies, both discrepant and matching GLB sizes, animation and skin data, Git and LFS delivery, audio decoding and SVG rasterization. On Windows 27 selected ordinary transfers and all eight selected ZIP ranges passed, including at least one file from every reviewed Blender library. The ambientCG ZIP resumed after 135,301 bytes and its SHA-256 matched the uninterrupted transfer. A blank query found 43,041 listings. An eleven-source `forest` search returned 208 rows at 36 per provider and 1,340 matching listings. Counts can change as providers update their catalogs.
+The live suite uses public HTTPS and a temporary directory under the workspace build root. It exercises search, filters, offset paging, previews, exact choices and SHA-256 verification. It checks Kitbitz, Kitpile, Godot, Hugging Face and Blender link resolution, glTF and Blender dependencies, both discrepant and matching GLB sizes, animation and skin data, Git and LFS delivery, audio decoding and SVG rasterization. On Windows the discovery and SDK suites verified 41 distinct ordinary selections and all 32 selected ZIP ranges, including at least one file from every reviewed Blender library. One isolated SDK library retained twelve variants and verified their provenance, integrity and local reuse. The ambientCG ZIP resumed after 135,301 bytes and its SHA-256 matched the uninterrupted transfer. A blank query found 46,280 listings. A fourteen-source `forest` search returned 253 rows at 36 per provider and 1,385 matching listings. Counts can change as providers update their catalogs.
 
 This is the asset-specific host binding for [R-0097](../spec/MASTER-SPEC.md#r-0097-canonical-shared-acquisition-engine--no-scraper-or-browser-fork). The reviewed Athena pin is `144c393a8c464115e8cfa30c5a336b1fe5e534ce`, including its [shared adapter standard](https://github.com/Herbertofury/Athena/blob/144c393a8c464115e8cfa30c5a336b1fe5e534ce/guidance/BROWSER_AND_SITE_ADAPTER_STANDARD.md) and [verified transfer experiment](https://github.com/Herbertofury/Athena/blob/144c393a8c464115e8cfa30c5a336b1fe5e534ce/engineering/experiments/provider-release-contract/verified-transfer.ts). The Rust binding enforces exact selections, source-specific routes and checksums in the host. The TypeScript experiment is not a runtime dependency. Upstream integration, cross-application contract verification, private sessions, marketplace checkout and full provider coverage remain separate acceptance work. Noxviola owns browser sessions. No browser compatibility is inferred from public API success.

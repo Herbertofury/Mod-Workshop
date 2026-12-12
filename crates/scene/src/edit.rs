@@ -67,6 +67,22 @@ pub enum Command {
         prefab: Scene,
         offset: Vec3,
     },
+    Generate {
+        grid: Grid,
+    },
+    Patrol {
+        id: Id,
+        start: Id,
+        goal: Id,
+        speed: f32,
+        step_height: f32,
+    },
+    Sculpt {
+        id: Id,
+        radius: f32,
+        delta: f32,
+        flatten: bool,
+    },
 }
 
 impl Command {
@@ -142,6 +158,11 @@ impl Scene {
         }
         for mut node in prefab.nodes {
             node.id = remap[&node.id];
+            if let Some(signal) = &mut node.components.interaction
+                && let Some(target) = signal.target
+            {
+                signal.target = Some(remap[&target]);
+            }
             if let Some(parent) = node.parent {
                 node.parent = Some(remap[&parent]);
             } else {
@@ -194,6 +215,7 @@ impl Scene {
                 self.nodes.push(node);
             }
             Instantiate { prefab, offset } => self.instantiate(prefab, offset)?,
+            Generate { grid } => self.instantiate(grid.generate()?, [0.; 3])?,
             Environment { gravity, ground } => {
                 self.gravity = gravity;
                 self.ground = ground;
@@ -210,6 +232,8 @@ impl Scene {
                     | Body { id, .. }
                     | Velocity { id, .. }
                     | Configure { id, .. }
+                    | Sculpt { id, .. }
+                    | Patrol { id, .. }
                     | Color { id, .. } => *id,
                     _ => unreachable!(),
                 };
@@ -230,6 +254,19 @@ impl Scene {
                     Velocity { velocity, .. } => self.nodes[index].velocity = velocity,
                     Color { color, .. } => self.nodes[index].color = color,
                     Configure { components, .. } => self.nodes[index].components = components,
+                    Patrol {
+                        id,
+                        start,
+                        goal,
+                        speed,
+                        step_height,
+                    } => self.patrol(id, start, goal, speed, step_height)?,
+                    Sculpt {
+                        id,
+                        radius,
+                        delta,
+                        flatten,
+                    } => self.sculpt(id, radius, delta, flatten)?,
                     Remove { .. } => {
                         let remove = descendants(self, id);
                         if remove.iter().any(|id| worlds[id].locked) {

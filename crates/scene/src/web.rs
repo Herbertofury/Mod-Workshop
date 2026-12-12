@@ -27,6 +27,12 @@ impl SceneEditor {
         let commands = Command::batch(commands_json).map_err(error)?;
         self.edit()?.apply_many(commands).map_err(error)
     }
+    pub fn preview_apply(&self, commands_json: &str) -> WebResult<Vec<f32>> {
+        let commands = Command::batch(commands_json).map_err(error)?;
+        let mut draft = Editor::new(self.editor.scene().clone()).map_err(error)?;
+        draft.apply_many(commands).map_err(error)?;
+        draft.scene().render_layout().map_err(error)
+    }
     pub fn undo(&mut self) -> WebResult<bool> {
         Ok(self.edit()?.undo())
     }
@@ -41,6 +47,28 @@ impl SceneEditor {
     }
     pub fn preview_frame(&self, frame: u32) -> WebResult<Vec<f32>> {
         self.editor.scene().preview_frame(frame).map_err(error)
+    }
+    pub fn playback_frame(&self, frame: u32) -> WebResult<Vec<f32>> {
+        self.editor
+            .scene()
+            .animation_frame(frame, true)
+            .map_err(error)
+    }
+    pub fn transform_at(&self, id: f64, frame: u32) -> WebResult<String> {
+        if !id.is_finite() || id.fract() != 0. || id <= 0. || id >= super::MAX_ID as f64 {
+            return Err(error("Invalid node ID"));
+        }
+        let n = self
+            .editor
+            .scene()
+            .node(id as u64)
+            .ok_or_else(|| error("Node not found"))?;
+        let sample = n
+            .components
+            .timeline
+            .as_ref()
+            .map_or(n.transform, |t| t.sample(n.transform, frame.into(), false));
+        serde_json::to_string(&sample).map_err(error)
     }
     pub fn prefab(&self, id: f64) -> WebResult<String> {
         if !id.is_finite() || id.fract() != 0. || id <= 0. || id >= super::MAX_ID as f64 {
@@ -102,17 +130,39 @@ impl SceneEditor {
         Ok(())
     }
     pub fn step(&mut self, x: f32, z: f32, jump: bool) -> WebResult<()> {
+        self.step_action(x, z, jump, false)
+    }
+    pub fn step_action(&mut self, x: f32, z: f32, jump: bool, interact: bool) -> WebResult<()> {
         self.simulation
             .as_mut()
             .ok_or_else(|| error("Start play before stepping"))?
-            .step(Input {
-                movement: [x, z],
-                jump,
-            })
+            .step_action(
+                Input {
+                    movement: [x, z],
+                    jump,
+                },
+                interact,
+            )
             .map_err(error)
     }
     pub fn tick(&self) -> f64 {
         self.simulation.as_ref().map_or(0., |s| s.tick() as f64)
+    }
+    pub fn prompt(&self) -> f64 {
+        self.simulation
+            .as_ref()
+            .and_then(Simulation::prompt)
+            .unwrap_or_default() as f64
+    }
+    pub fn message(&self) -> String {
+        self.simulation
+            .as_ref()
+            .map_or_else(String::new, |s| s.message().to_owned())
+    }
+    pub fn event_revision(&self) -> f64 {
+        self.simulation
+            .as_ref()
+            .map_or(0., |s| s.event_revision() as f64)
     }
     pub fn completed(&self) -> Vec<f64> {
         self.simulation

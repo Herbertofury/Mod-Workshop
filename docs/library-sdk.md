@@ -35,6 +35,8 @@ Keep **the entire library including `.modworkshop`** when relocating. Managed fi
 
 Combine terms with spaces. Use double quotes for phrases and a minus sign for exclusions. Examples include `"rough stone" -format:jpg`, `tag:"warm light" width:>=1024`, and `site:ambientcg license:cc0 favorite:true`. Other fields include `name`, `author`, `game`, `franchise`, `category`, `rating`, `project`, `collection`, `commercial`, `redistributable`, `free`, `linked`, `id`, `sha256`, `size` in bytes, `height`, `channels`, `meshes`, `triangles`, `vertices`, `bones` and `animations`. Unknown permissions do not match affirmative filters. Use `save_search` and `smart_collections` for reusable queries. `similar` ranks byte identity, shared listings and common tags. No embedding model runs. `undo` and `redo` cover personal annotations. Project usage history remains independent. Use `expected_revision` to detect stale edits.
 
+For related-term ranking, identical file matches, offline evidence and per-tag review, use the [intelligence commands](intelligence.md). The local API and MCP expose `semantic_search`, `related_assets`, `suggest_metadata` and `apply_metadata`. Only the last of these changes a record and requires edit scope.
+
 ## Acquisition and containment
 
 Provide public listing fields in `Source`. Leave unavailable values empty, keep `Rights` fields unknown until verified, and label evidence explicitly. Never pass secret data to this API. It strips recognized signed query fields and sensitive extra-field keys as an additional precaution. Use `with_mature(true)` only in an explicitly authorized private view. New handles hide such records, and packaging excludes them.
@@ -90,6 +92,41 @@ Pass complete remote results to `snapshot` or a single complete category to `sna
 The service uses file locks, checksummed JSON and atomic replacement in `.modworkshop/follows`. A hash of the provider and label selects the partition. File contents remain readable to anyone with filesystem access. Keep these private files and any `export` private. Import requires the same provider and label. A damaged partition fails closed and retains the existing bytes. Recover a verified export into a fresh library to inspect it before replacing anything. The account budget is 100,000 records and 32 MiB of serialized metadata.
 
 `mw_sdk::hf::status` asks the installed official Hugging Face client for its current sign-in state. `mw_sdk::hf::sync` can also read a specified public name without a login. It uses anonymous read-only endpoints for [public likes](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_liked_repos), [owned public collections](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_collections) and [followed users](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_user_following). A collection membership is attached to a liked repository only when both appear in the public response. Partial results use additions only. Check `complete` and `notes` before treating a pull as comprehensive.
+
+## Account readiness
+
+Use `mw library call account_status --allow-account-status` for the coarse [GitHub connection state](account-sync.md). In an MCP session grant `--allow-account-status` at launch, then call `account_status` with `{}`. A response contains only `provider`, `ready`, `state` and `next_step`. The check can contact GitHub. An agent cannot supply a profile, view the login, change a shared account, pull personal subscriptions or submit social actions. No other grant implies this opt-in.
+
+## Agent bookmarks
+
+Agent bookmarks use a separate local list. The broker cannot select a provider account or account label for these operations. It does not read the normal local saves, personal collections, synced public likes or follows, or browser history. A listing is a reference only. No operation here contacts the site or establishes ownership, availability or rights.
+
+The default session cannot read or change this list. Grant `--allow-saved` for reading. Changes also need `--allow-edit`, which independently enables personal asset metadata edits. Use both only when that broader scope is appropriate. In an MCP client set these flags on `mw library mcp` when launching the session. Check `scope` and read `mw library schema` to see the available operations.
+
+| Method | Input | Behavior |
+| --- | --- | --- |
+| `saved_list` | Optional `query`, `offset`, `limit` | Returns active entries, total and next offset. Request 1 to 200 at a time, default 24. |
+| `save` | `url` | Adds or reactivates the exact supported public reference. Repeated saves return the same ID. |
+| `unsave` | `id` from the list | Removes the active bookmark from view and preserves its local removal history. |
+
+Use official, publicly shareable HTTPS listing pages. Supported shapes include the [manual public references](source-integrations.md) plus Poly Haven, ambientCG, 3DAssets.dev, Kitbitz and Kitpile item pages. Use the path form such as `https://ambientcg.com/a/Rock001`. The validator excludes query strings, fragments, percent escapes, sign-in and direct delivery routes, unsupported hosts, recognized sensitive labels and private providers. It checks the address offline. The caller must still ensure the linked page is public. Only the provider and last path component determine the display title. The stable ID is the SHA-256 of the validated URL without its trailing slash. Custom account, title or collection fields are rejected.
+
+```powershell
+mw library call scope --allow-saved
+mw library call saved_list --allow-saved
+mw library call save '{"url":"https://polyhaven.com/a/forest_ground_01"}' --allow-saved --allow-edit
+mw library call saved_list '{"query":"forest"}' --allow-saved
+```
+
+To remove one after inspection, enter its returned ID.
+
+```powershell
+$bookmark = Read-Host 'Paste the agent bookmark ID to remove'
+$arg = @{id=$bookmark} | ConvertTo-Json -Compress
+mw library call unsave $arg --allow-saved --allow-edit
+```
+
+The local `agent-public-links-v1` partition is reserved for this list. Use `mw_sdk::broker::bookmarks::list` for a human review view and `broker::execute` with an explicit `Scope` for agent calls. The list fails closed if a record contains synced state, an unexpected identity, a custom title or an extra collection. `Scope` limits broker methods only. An application running with direct filesystem or shell access still needs an appropriate operating-system boundary.
 
 ## Verification
 

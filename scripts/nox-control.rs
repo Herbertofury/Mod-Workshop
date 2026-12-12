@@ -1,7 +1,8 @@
     // The upstream single-request protocol remains available. The opt-in mode
     // carries validated public navigation requests, never a browser profile dump.
     let mut managed_timer=None;
-    if managed {
+    if site {managed_timer=Some(workshop_site::configure(&window,close_requested.clone()));}
+    else if managed {
         use std::io::BufRead;
         let (send,recv)=std::sync::mpsc::sync_channel::<String>(8);
         std::thread::spawn(move||{

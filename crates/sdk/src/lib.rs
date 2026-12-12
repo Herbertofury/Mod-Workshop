@@ -11,6 +11,7 @@ use std::{
 };
 pub mod broker;
 pub mod hf;
+pub mod intelligence;
 pub mod preview;
 pub mod provenance;
 pub mod recipes;
@@ -242,6 +243,7 @@ pub fn acquire_controlled(
     lib.verify(&asset.id).map_err(msg)
 }
 
+pub mod account_sync;
 pub mod accounts;
 pub mod browser;
 pub mod bundles;

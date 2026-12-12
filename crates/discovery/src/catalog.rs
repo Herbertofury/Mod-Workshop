@@ -23,7 +23,7 @@ pub(super) fn fetch_json(
 ) -> Result<Option<JsonResponse>> {
     http::allowed(source)?;
     let content_type = match source {
-        Source::HuggingFace | Source::OgaKenney => "text/plain",
+        Source::HuggingFace | Source::OgaKenney | Source::OgaQuaternius => "text/plain",
         _ => "application/json",
     };
     let mut builder = http::client()?
@@ -72,7 +72,10 @@ pub(super) fn fetch_json(
     }
     // Process JSON Lines one record at a time after checking the complete
     // manifest digest. This avoids a second, expanded copy of every row.
-    let body = if matches!(source, Source::HuggingFace | Source::OgaKenney) {
+    let body = if matches!(
+        source,
+        Source::HuggingFace | Source::OgaKenney | Source::OgaQuaternius
+    ) {
         Value::String(String::from_utf8(bytes).map_err(|_| "Malformed text catalog")?)
     } else {
         serde_json::from_slice(&bytes).map_err(|_| "Malformed source metadata")?
@@ -218,10 +221,9 @@ impl Page {
         // Group these after ranking so an exact pack search keeps its own
         // title, while all direct links still resolve to their original row.
         if catalogs.iter().any(|catalog| {
-            catalog
-                .rows
-                .first()
-                .is_some_and(|item| item.source == Source::OgaKenney.id())
+            catalog.rows.first().is_some_and(|item| {
+                item.source == Source::OgaKenney.id() || item.source == Source::OgaQuaternius.id()
+            })
         }) {
             let mut seen = HashSet::new();
             scores.retain(|&(_, i, catalog)| {
@@ -253,12 +255,16 @@ type Slot = Arc<Mutex<Option<Cached>>>;
 #[derive(Default)]
 struct Cache(VecDeque<(String, Slot)>);
 
+// Keep a full multi-release search and several paginated results warm.
+// The fixed limit also applies to in-flight requests and stale responses.
+const CACHE_SLOTS: usize = 32;
+
 impl Cache {
     fn slot(&mut self, key: &str) -> Result<Slot> {
         let slot = if let Some(i) = self.0.iter().position(|(k, _)| k == key) {
             self.0.remove(i).expect("index just checked").1
         } else {
-            if self.0.len() >= 24 {
+            if self.0.len() >= CACHE_SLOTS {
                 let cold = self
                     .0
                     .iter()
@@ -314,7 +320,12 @@ fn page(
             })
         })
     } else {
-        fetch_json(source, &url, old.as_ref())
+        // Kitpile's first page alone cannot validate the following pages.
+        fetch_json(
+            source,
+            &url,
+            old.as_ref().filter(|_| source != Source::Kitpile),
+        )
     };
     let loaded = response.and_then(|response| {
         if let Some(response) = response {
@@ -643,14 +654,14 @@ mod tests {
     #[test]
     fn busy_catalog_entries_are_never_evicted() {
         let mut cache = Cache::default();
-        let keys = (0..24)
+        let keys = (0..CACHE_SLOTS)
             .map(|i| cache.slot(&i.to_string()).unwrap())
             .collect::<Vec<_>>();
         assert!(cache.slot("overflow").is_err());
         assert!(Arc::ptr_eq(&keys[2], &cache.slot("2").unwrap()));
         drop(keys);
         assert!(cache.slot("25").is_ok());
-        assert_eq!(cache.0.len(), 24);
+        assert_eq!(cache.0.len(), CACHE_SLOTS);
     }
 
     #[test]

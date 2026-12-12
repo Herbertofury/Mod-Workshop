@@ -109,9 +109,11 @@
         "crates/workshop-core/src/lib.rs",
         "crates/sdk/src/lib.rs",
         "docs/third-party.md",
-        "scripts/dependency-inventory.ps1"
+        "scripts/dependency-inventory.ps1",
+        "spec/noxviola-filters.json",
+        "scripts/verify-browser-filters.ps1"
       ],
-      "current": "The offline license inventory resolved five configurations and matched 25 external notice files to 13 exact revisions. Verify the actual distributed components, transitive native code, final license decisions, backend isolation and costs.",
+      "current": "The offline license inventory resolved five configurations and matched 26 external notice files to 14 exact revisions. Two six-list Brave filter snapshots matched publisher mirror metadata, Git objects and recorded SHA-256 values. Separate list terms and two missing desktop notices remain under review. Verify the actual distributed components, transitive native code, final license decisions, backend isolation and costs.",
       "implementation_plan": "Enforce native-only policies, fallback disclosures, isolation and performance measurements at operation boundaries.",
       "verification_plan": "Disable adapters and replay identical workloads with output comparison and resource traces.",
       "covered_checks": [
@@ -135,7 +137,7 @@
         "crates/sdk/tests/acceptance.rs",
         "docs/qualification.md"
       ],
-      "current": "A native CLI and scoped MCP broker searched, acquired and opened asset records through common SDK functions. Prove operation parity, complete events, explicit authority, failure recovery and independent client installation.",
+      "current": "Native CLI and scoped MCP operations share acquisition, offline similarity, reviewed suggestions, separately authorized public bookmarks and an independent GitHub readiness grant. Prove operation parity, complete events, explicit authority, failure recovery and independent client installation.",
       "implementation_plan": "Expose versioned typed queries, dry-run, mutation, progress, cancellation and diagnostic envelopes through shared operations.",
       "verification_plan": "Compare human, JSON, native and MCP results, including errors and interrupted jobs.",
       "covered_checks": [
@@ -640,7 +642,7 @@
         "crates/sdk/src/lib.rs",
         "docs/qualification.md"
       ],
-      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "current": "A Windows GPUI check covered ten views, fourteen provider icons and 22 map simulation ticks. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
       "implementation_plan": "Compose project, code, data, scene, task and testing surfaces with contextual commands.",
       "verification_plan": "Exercise keyboard and pointer paths plus direct CLI equivalents at representative display scales.",
       "covered_checks": [
@@ -682,9 +684,11 @@
         "Cargo.toml",
         "crates/workshop-core/src/lib.rs",
         "scripts/dependency-inventory.ps1",
-        "docs/third-party.md"
+        "docs/third-party.md",
+        "spec/noxviola-filters.json",
+        "scripts/verify-browser-filters.ps1"
       ],
-      "current": "The offline license inventory resolved five configurations and matched 25 external notice files to 13 exact revisions. Verify the actual distributed components, transitive native code, final license decisions, backend isolation and costs.",
+      "current": "The offline license inventory resolved five configurations and matched 26 external notice files to 14 exact revisions. Two six-list Brave filter snapshots matched publisher mirror metadata, Git objects and recorded SHA-256 values. Separate list terms and two missing desktop notices remain under review. Verify the actual distributed components, transitive native code, final license decisions, backend isolation and costs.",
       "implementation_plan": "Keep one Rust workspace and domain model with explicit host boundaries and dependency direction.",
       "verification_plan": "Inspect Cargo metadata and process inventory for duplicate authorities or undeclared runtime requirements.",
       "covered_checks": [
@@ -1005,9 +1009,11 @@
         "docs/third-party.md",
         "scripts/dependency-inventory.ps1",
         "spec/package-notices.json",
-        "docs/native-comparison.md"
+        "docs/native-comparison.md",
+        "spec/noxviola-filters.json",
+        "scripts/verify-browser-filters.ps1"
       ],
-      "current": "The offline license inventory resolved five configurations and matched 25 external notice files to 13 exact revisions. Verify the actual distributed components, transitive native code, final license decisions, backend isolation and costs.",
+      "current": "The offline license inventory resolved five configurations and matched 26 external notice files to 14 exact revisions. Two six-list Brave filter snapshots matched publisher mirror metadata, Git objects and recorded SHA-256 values. Separate list terms and two missing desktop notices remain under review. Verify the actual distributed components, transitive native code, final license decisions, backend isolation and costs.",
       "implementation_plan": "Define backend selection, typed results, stable errors, service requests and production dependency inventory.",
       "verification_plan": "Validate the schema and native-only behavior with missing adapters and audit transitive language or license obligations.",
       "covered_checks": [
@@ -1215,7 +1221,7 @@
         "crates/sdk/src/lib.rs",
         "docs/qualification.md"
       ],
-      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "current": "A Windows GPUI check covered ten views, fourteen provider icons and 22 map simulation ticks. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
       "implementation_plan": "Port interaction contracts from the supplied visual references into native persistent task controls.",
       "verification_plan": "Inspect actual screens and test each action, shortcut, validation path, restart and keyboard traversal.",
       "covered_checks": [
@@ -1259,7 +1265,7 @@
       "source_paths": [
         "apps/studio/src/ui.rs"
       ],
-      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "current": "A Windows GPUI check covered ten views, fourteen provider icons and 22 map simulation ticks. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
       "implementation_plan": "Compare existing task geometry, density, accessibility, responsive behavior and focus before and after changes.",
       "verification_plan": "Exercise the real application at representative widths and DPI, review independent screenshots and correct defects.",
       "covered_checks": [
@@ -1282,7 +1288,7 @@
       "source_paths": [
         "apps/studio/src/ui.rs"
       ],
-      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "current": "A Windows GPUI check covered ten views, fourteen provider icons and 22 map simulation ticks. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
       "implementation_plan": "Inventory direct actions, keyboard accelerators and task entry points before changing their placement.",
       "verification_plan": "Compare counts and interaction effort on the actual build and restore missing or buried actions.",
       "covered_checks": [
@@ -1331,7 +1337,7 @@
       "source_paths": [
         "apps/studio/src/ui.rs"
       ],
-      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "current": "A Windows GPUI check covered ten views, fourteen provider icons and 22 map simulation ticks. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
       "implementation_plan": "Integrate authoring, inspection and live feedback in a cohesive multi-pane native workspace.",
       "verification_plan": "Complete an authoring and test loop with no lost context at multiple display scales.",
       "covered_checks": [
@@ -1353,7 +1359,7 @@
         "apps/studio/src/ui.rs",
         "docs/qualification.md"
       ],
-      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "current": "A Windows GPUI check covered ten views, fourteen provider icons and 22 map simulation ticks. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
       "implementation_plan": "Persist named layouts, tab groups, splits, detached windows and per-monitor restoration.",
       "verification_plan": "Drag, detach, redock and restart multiple panes with changed monitor arrangements and DPI.",
       "covered_checks": [
@@ -1952,7 +1958,7 @@
       "planned_paths": [
         "crates/sdk/src/workflow.rs"
       ],
-      "current": "A native CLI and scoped MCP broker searched, acquired and opened asset records through common SDK functions. Prove operation parity, complete events, explicit authority, failure recovery and independent client installation.",
+      "current": "Native CLI and scoped MCP operations share acquisition, offline similarity, reviewed suggestions, separately authorized public bookmarks and an independent GitHub readiness grant. Prove operation parity, complete events, explicit authority, failure recovery and independent client installation.",
       "implementation_plan": "Expose Bethesda and Sims recipes through the same CLI, API and agent contract.",
       "verification_plan": "Run matching recipes without UI, exercising mismatched versions and interrupted or unauthorized operations.",
       "covered_checks": [
@@ -2101,9 +2107,13 @@
         "crates/sdk/src/preview.rs",
         "docs/qualification.md",
         "apps/studio/src/panels.rs",
-        "crates/sdk/src/bundles.rs"
+        "crates/sdk/src/bundles.rs",
+        "crates/sdk/tests/mesh_preview.rs",
+        "crates/sdk/tests/preview_media.rs",
+        "crates/sdk/tests/preview_video.rs",
+        "crates/sdk/tests/preview_replay.rs"
       ],
-      "current": "A Direct3D 12 preview rendered a 21,900-triangle scene and changed after orbit and wireframe requests. Texture and waveform paths were exercised. Verify every media class, interactive controls, comparative visual quality and large-library behavior.",
+      "current": "A Direct3D 12 preview rendered a 21,900-triangle scene and changed after orbit and wireframe requests. Fixtures exercised textures, animation, HDR, sprite, waveform and video paths. Two synthetic DX12 orbit workloads completed matched ten-run comparisons. Verify every media class, interactive controls, comparative visual quality and large-library behavior.",
       "implementation_plan": "Build native library browsing, search, inspection, version comparison and non-destructive placement.",
       "verification_plan": "Exercise the full collection, keyboard paths, placement and multiple monitors against real assets.",
       "covered_checks": [
@@ -2150,7 +2160,7 @@
         "docs/wiki/Home.md",
         "spec/PROJECT-COMPASS.md"
       ],
-      "current": "Checked-in wiki sources and public historical pages exist. The current local development record has no matching publication or release proof.",
+      "current": "Checked-in wiki sources and public historical pages exist. The feature branch checkpoint lacks full wiki and delivery verification. Check the reviewed source and published pages together before release.",
       "implementation_plan": "Keep checked-in help and publishable wiki navigation aligned to real supported features and evidence.",
       "verification_plan": "Compare actual remote pages and links to the accepted source revision once publication is authorized.",
       "covered_checks": [
@@ -2194,9 +2204,12 @@
         "spec/NOXVIOLA-CONSOLIDATION.md",
         "apps/cli/src/browser.rs",
         "crates/sdk/src/browser.rs",
-        "scripts/build-browser.ps1"
+        "scripts/build-browser.ps1",
+        "spec/noxviola-filters.json",
+        "scripts/verify-browser-filters.ps1",
+        "docs/third-party.md"
       ],
-      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. Docking, site compatibility, privacy isolation and restoration remain open.",
+      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. A later GPUI run rendered two public pages through a native host surface, navigated again and confirmed closure. Verify full navigation, isolation and restoration.",
       "implementation_plan": "Pin the shared Noxviola contract and classify local integration and upstream responsibilities.",
       "verification_plan": "Verify source, license and last-known compatible path before switching browser revisions.",
       "covered_checks": [
@@ -2218,7 +2231,7 @@
         "apps/cli/src/browser.rs",
         "crates/sdk/src/browser.rs"
       ],
-      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. Docking, site compatibility, privacy isolation and restoration remain open.",
+      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. A later GPUI run rendered two public pages through a native host surface, navigated again and confirmed closure. Verify full navigation, isolation and restoration.",
       "implementation_plan": "Separate reusable upstream browser work from host-specific controls, styles and authorization.",
       "verification_plan": "Compare consumer inventories and independently test sanitized changes against the shared owner before submission.",
       "covered_checks": [
@@ -2242,7 +2255,7 @@
         "crates/sdk/src/browser.rs",
         "docs/qualification.md"
       ],
-      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. Docking, site compatibility, privacy isolation and restoration remain open.",
+      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. A later GPUI run rendered two public pages through a native host surface, navigated again and confirmed closure. Verify full navigation, isolation and restoration.",
       "implementation_plan": "Dock the actual Noxviola renderer in native panels with source-aware navigation and transfer handoff.",
       "verification_plan": "Open a real source in a docked view, detach and restore, then inspect clean exports.",
       "covered_checks": [
@@ -2269,9 +2282,20 @@
         "crates/sdk/src/directory.rs",
         "spec/account-routes.json",
         "docs/account-sources.md",
-        "crates/sdk/src/lab.rs"
+        "crates/sdk/src/lab.rs",
+        "crates/library/src/follows.rs",
+        "crates/library/tests/follows.rs",
+        "apps/cli/src/saved.rs",
+        "crates/sdk/src/github_saves.rs",
+        "crates/sdk/src/hf.rs",
+        "docs/account-sync.md",
+        "crates/sdk/src/browser/dock/site.rs",
+        "scripts/nox-site.rs",
+        "scripts/nox-site-policy.rs",
+        "crates/sdk/src/browser/dock/site/fixture.rs",
+        "docs/workshop-browser.md"
       ],
-      "current": "The provider directory separates 100 public account destinations and nine library routes from authenticated operations. The optional GitHub CLI bridge recognized an existing account across processes and checked Maki repository state. Fresh setup, multi-site login, account isolation, consent, expiration and revocation remain open.",
+      "current": "The provider directory separates 101 public account destinations and nine library routes from authenticated operations. The optional GitHub CLI bridge recognized an existing account across processes and checked Maki repository state. GitHub public subscriptions and anonymous Hugging Face references survived a separate process. A GitHub profile passed public change previews and a separately authorized coarse readiness check. Four one-item changes and concurrent review deduplication were tested with local fixtures only. An encrypted local site profile retained synthetic state across host restart. A second profile stayed clean. Three provider sign-in pages displayed their controls in anonymous tests. Human-managed sign-in, switching, sign-out, isolated website sessions and authorized live writes remain unqualified.",
       "implementation_plan": "Use isolated browser identities with scoped session continuity, revocation and explicit handoff controls.",
       "verification_plan": "Verify two consumers and two identities across restart and removal with no sensitive data in logs or exports.",
       "covered_checks": [
@@ -2296,9 +2320,14 @@
         "crates/workshop-core/src/testgrid.rs",
         "scripts/build-browser.ps1",
         "crates/sdk/tests/acceptance.rs",
-        "docs/qualification.md"
+        "docs/qualification.md",
+        "crates/sdk/src/browser/dock/qualification.rs",
+        "crates/sdk/src/browser/dock/site/fixture.rs",
+        "spec/noxviola-filters.json",
+        "scripts/verify-browser-filters.ps1",
+        "docs/third-party.md"
       ],
-      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. Docking, site compatibility, privacy isolation and restoration remain open.",
+      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. A later GPUI run rendered two public pages through a native host surface, navigated again and confirmed closure. Verify full navigation, isolation and restoration.",
       "implementation_plan": "Qualify browser integration against the exact shared build, compatibility matrix and rollback path.",
       "verification_plan": "Record build and CI identity plus native rendering, persistence, transfer and cleanup results.",
       "covered_checks": [
@@ -2322,7 +2351,7 @@
         "docs/source-integrations.md",
         "apps/studio/src/panels.rs"
       ],
-      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "current": "Fourteen scoped public adapters returned 46,280 listings. Forty-one ordinary transfer selections and 32 selected ZIP ranges passed. An interrupted HTTP archive transfer also resumed. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
       "implementation_plan": "Connect the discovery grid, list, filters and inspector to normalized provider records and visible source errors.",
       "verification_plan": "Inspect live native cards, metadata, focus, responsive layout and navigation across multiple sources.",
       "covered_checks": [
@@ -2348,9 +2377,14 @@
         "docs/source-integrations.md",
         "crates/discovery/src/manual.rs",
         "spec/account-routes.json",
-        "docs/account-sources.md"
+        "docs/account-sources.md",
+        "crates/discovery/src/github/oga.rs",
+        "crates/discovery/src/kitpile.rs",
+        "crates/discovery/src/github/godot.rs",
+        "crates/discovery/src/loops.rs",
+        "crates/discovery/src/loops/members.rs"
       ],
-      "current": "The compiled adapter list, 287 named providers and 463 publisher records are reconciled for offline lookup. Offline provenance covers 16 public sources with 15 supported listing patterns. Resolve outstanding leads and verify each further capability separately.",
+      "current": "The compiled adapter list, 289 named providers and 463 publisher records are reconciled for offline lookup. Offline provenance covers 16 public sources with 15 supported listing patterns. Resolve outstanding leads and verify each further capability separately.",
       "implementation_plan": "Reconcile provider identities, aliases, availability, documentation and pinned directory records.",
       "verification_plan": "Compare every retained source path to the pinned feed and test additions, unavailable sites and partial coverage.",
       "covered_checks": [
@@ -2376,7 +2410,7 @@
         "docs/source-integrations.md",
         "crates/discovery/tests/live.rs"
       ],
-      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "current": "Fourteen scoped public adapters returned 46,280 listings. Forty-one ordinary transfer selections and 32 selected ZIP ranges passed. An interrupted HTTP archive transfer also resumed. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
       "implementation_plan": "Use shared transport and account boundaries for documented API connectors and permitted browser handoffs.",
       "verification_plan": "Test real public queries, error states, transfer handoff and exact shared-owner provenance.",
       "covered_checks": [
@@ -2401,7 +2435,7 @@
         "docs/source-integrations.md",
         "crates/discovery/src/manual.rs"
       ],
-      "current": "Assets retain source and technical fields with managed metadata editing. Compare each required field, unknowns, alternate sources, rights and usage history to independent evidence.",
+      "current": "Assets retain source and technical fields with managed metadata editing. Verified originals, selective suggestions, stale checks and undo passed in generated fixtures. Compare each required field, unknowns, alternate sources, rights and usage history to independent evidence.",
       "implementation_plan": "Represent listing, creator, offer, file, license and reuse observations separately from content hashes.",
       "verification_plan": "Compare identical bytes from different stores and verify source, date and per-file rights stay independent.",
       "covered_checks": [
@@ -2426,9 +2460,13 @@
         "crates/sdk/src/lib.rs",
         "apps/studio/src/ui.rs",
         "crates/sdk/tests/acceptance.rs",
-        "docs/source-integrations.md"
+        "docs/source-integrations.md",
+        "crates/sdk/src/intelligence.rs",
+        "crates/sdk/src/broker/review.rs",
+        "apps/cli/tests/agent_review.rs",
+        "docs/intelligence.md"
       ],
-      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "current": "Fourteen scoped public adapters returned 46,280 listings. Forty-one ordinary transfer selections and 32 selected ZIP ranges passed. An interrupted HTTP archive transfer also resumed. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
       "implementation_plan": "Route human and agent selection, preview and approved acquisition through the same policy checks.",
       "verification_plan": "Run one real user and agent path, then test stale terms, restricted actions and unsupported sources.",
       "covered_checks": [
@@ -2481,7 +2519,7 @@
         "crates/discovery/tests/live.rs",
         "apps/studio/src/queue.rs"
       ],
-      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "current": "Fourteen scoped public adapters returned 46,280 listings. Forty-one ordinary transfer selections and 32 selected ZIP ranges passed. An interrupted HTTP archive transfer also resumed. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
       "implementation_plan": "Stage, verify, extract and register authorized files with resumable work and safe private storage.",
       "verification_plan": "Download a permitted original, interrupt and resume, test changed content and confirm byte-exact recovery.",
       "covered_checks": [
@@ -2533,9 +2571,13 @@
         "crates/sdk/src/model.wgsl",
         "crates/sdk/tests/acceptance.rs",
         "crates/sdk/src/bundles.rs",
-        "apps/cli/src/preview.rs"
+        "apps/cli/src/preview.rs",
+        "crates/sdk/tests/mesh_preview.rs",
+        "crates/sdk/tests/preview_media.rs",
+        "crates/sdk/tests/preview_video.rs",
+        "crates/sdk/tests/preview_replay.rs"
       ],
-      "current": "A Direct3D 12 preview rendered a 21,900-triangle scene and changed after orbit and wireframe requests. Texture and waveform paths were exercised. Verify every media class, interactive controls, comparative visual quality and large-library behavior.",
+      "current": "A Direct3D 12 preview rendered a 21,900-triangle scene and changed after orbit and wireframe requests. Fixtures exercised textures, animation, HDR, sprite, waveform and video paths. Two synthetic DX12 orbit workloads completed matched ten-run comparisons. Verify every media class, interactive controls, comparative visual quality and large-library behavior.",
       "implementation_plan": "Add media-specific previews, comparison, quality reporting, accessibility controls and target-aware placement.",
       "verification_plan": "Play and inspect real assets across each class and compare authorized results in projects.",
       "covered_checks": [
@@ -2645,9 +2687,11 @@
         "crates/discovery/tests/live.rs",
         "crates/discovery/src/manual.rs",
         "spec/account-routes.json",
-        "crates/sdk/src/directory.rs"
+        "crates/sdk/src/directory.rs",
+        "crates/discovery/src/github/oga.rs",
+        "crates/discovery/src/kitpile.rs"
       ],
-      "current": "The compiled adapter list, 287 named providers and 463 publisher records are reconciled for offline lookup. Offline provenance covers 16 public sources with 15 supported listing patterns. Resolve outstanding leads and verify each further capability separately.",
+      "current": "The compiled adapter list, 289 named providers and 463 publisher records are reconciled for offline lookup. Offline provenance covers 16 public sources with 15 supported listing patterns. Resolve outstanding leads and verify each further capability separately.",
       "implementation_plan": "Define stable provider, operation and result semantics without translating leads into runtime support.",
       "verification_plan": "Validate identities, metadata shape, per-operation coverage and consistent API projections.",
       "covered_checks": [
@@ -2827,7 +2871,7 @@
         "spec/tool-registry.json",
         "spec/PROJECT-COMPASS.md"
       ],
-      "current": "Checked-in wiki sources and public historical pages exist. The current local development record has no matching publication or release proof.",
+      "current": "Checked-in wiki sources and public historical pages exist. The feature branch checkpoint lacks full wiki and delivery verification. Check the reviewed source and published pages together before release.",
       "implementation_plan": "Generate consistent navigation, coverage counts, links, source caveats and task-oriented getting-started material.",
       "verification_plan": "Follow source and published paths as a newcomer, checking commands and evidence against actual results.",
       "covered_checks": [
@@ -3721,7 +3765,7 @@
         "apps/studio/src/panels.rs",
         "apps/studio/src/qualification.rs"
       ],
-      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "current": "A Windows GPUI check covered ten views, fourteen provider icons and 22 map simulation ticks. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
       "implementation_plan": "Apply shared design, interaction, typography and density rules to production controls.",
       "verification_plan": "Inspect native windows under keyboard, pointer and DPI changes and compare retained behavior.",
       "covered_checks": [
@@ -3748,9 +3792,18 @@
         "crates/library/tests/paging.rs",
         "docs/source-integrations.md",
         "docs/qualification.md",
-        "crates/discovery/src/manual.rs"
+        "crates/discovery/src/manual.rs",
+        "crates/sdk/src/intelligence.rs",
+        "crates/sdk/src/intelligence/index.rs",
+        "crates/sdk/src/intelligence/features.rs",
+        "apps/cli/src/intelligence.rs",
+        "crates/sdk/tests/intelligence.rs",
+        "apps/cli/tests/intelligence.rs",
+        "docs/intelligence.md",
+        "crates/sdk/src/ordering.rs",
+        "apps/cli/tests/agent_review.rs"
       ],
-      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "current": "Fourteen scoped public adapters returned 46,280 listings. Forty-one ordinary transfer selections and 32 selected ZIP ranges passed. An interrupted HTTP archive transfer also resumed. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
       "implementation_plan": "Merge local state and provider results with complete paging, price and rights facets, saved queries and match evidence.",
       "verification_plan": "Compare seeded and live results across sources, check uncapped traversal and observe partial failures and duplicates.",
       "covered_checks": [
@@ -3781,9 +3834,14 @@
         "crates/sdk/src/directory.rs",
         "spec/account-routes.json",
         "docs/account-sources.md",
-        "crates/sdk/src/lab.rs"
+        "crates/sdk/src/lab.rs",
+        "crates/discovery/src/github/oga.rs",
+        "crates/discovery/src/kitpile.rs",
+        "crates/discovery/src/github/godot.rs",
+        "crates/discovery/src/loops.rs",
+        "crates/discovery/src/loops/members.rs"
       ],
-      "current": "The compiled adapter list, 287 named providers and 463 publisher records are reconciled for offline lookup. Offline provenance covers 16 public sources with 15 supported listing patterns. Resolve outstanding leads and verify each further capability separately.",
+      "current": "The compiled adapter list, 289 named providers and 463 publisher records are reconciled for offline lookup. Offline provenance covers 16 public sources with 15 supported listing patterns. Resolve outstanding leads and verify each further capability separately.",
       "implementation_plan": "Join exact publisher metadata to historical identities and connect provider capability references to compiled adapters.",
       "verification_plan": "Check SHA and schema, compare all source paths and aliases and independently replay supported public and authenticated operations.",
       "covered_checks": [
@@ -3808,9 +3866,20 @@
         "apps/studio/src/ui.rs",
         "docs/qualification.md",
         "crates/sdk/tests/acceptance.rs",
-        "apps/studio/src/desk.rs"
+        "apps/studio/src/desk.rs",
+        "crates/sdk/src/browser/dock.rs",
+        "scripts/nox-surface.rs",
+        "scripts/nox-policy.rs",
+        "crates/sdk/src/browser/dock/qualification.rs",
+        "apps/studio/src/site.rs",
+        "crates/sdk/src/browser/dock/site.rs",
+        "scripts/nox-site.rs",
+        "docs/workshop-browser.md",
+        "spec/noxviola-filters.json",
+        "scripts/verify-browser-filters.ps1",
+        "docs/third-party.md"
       ],
-      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. Docking, site compatibility, privacy isolation and restoration remain open.",
+      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. A later GPUI run rendered two public pages through a native host surface, navigated again and confirmed closure. Verify full navigation, isolation and restoration.",
       "implementation_plan": "Connect the actual shared renderer, tabs and supported listing actions to the native acquisition service.",
       "verification_plan": "Exercise each supported website, focus and navigation route in a docked window and test renderer-independent discovery.",
       "covered_checks": [
@@ -3839,9 +3908,28 @@
         "crates/sdk/src/lab.rs",
         "crates/sdk/src/directory.rs",
         "spec/account-routes.json",
-        "docs/account-sources.md"
+        "docs/account-sources.md",
+        "crates/library/src/follows.rs",
+        "crates/library/tests/follows.rs",
+        "apps/cli/src/saved.rs",
+        "crates/sdk/src/github_saves.rs",
+        "crates/sdk/src/hf.rs",
+        "crates/sdk/src/broker/bookmarks.rs",
+        "crates/sdk/src/account_sync.rs",
+        "crates/sdk/src/account_sync/tests.rs",
+        "apps/cli/src/account/sync.rs",
+        "docs/account-sync.md",
+        "apps/cli/tests/account_sync.rs",
+        "apps/cli/tests/agent_review.rs",
+        "apps/studio/src/site.rs",
+        "crates/sdk/src/browser/dock/site.rs",
+        "scripts/nox-site.rs",
+        "scripts/nox-site-policy.rs",
+        "crates/sdk/src/browser/dock/site/fixture.rs",
+        "docs/workshop-browser.md",
+        "crates/sdk/src/account_sync/attempts.rs"
       ],
-      "current": "The provider directory separates 100 public account destinations and nine library routes from authenticated operations. The optional GitHub CLI bridge recognized an existing account across processes and checked Maki repository state. Fresh setup, multi-site login, account isolation, consent, expiration and revocation remain open.",
+      "current": "The provider directory separates 101 public account destinations and nine library routes from authenticated operations. The optional GitHub CLI bridge recognized an existing account across processes and checked Maki repository state. GitHub public subscriptions and anonymous Hugging Face references survived a separate process. A GitHub profile passed public change previews and a separately authorized coarse readiness check. Four one-item changes and concurrent review deduplication were tested with local fixtures only. An encrypted local site profile retained synthetic state across host restart. A second profile stayed clean. Three provider sign-in pages displayed their controls in anonymous tests. Human-managed sign-in, switching, sign-out, isolated website sessions and authorized live writes remain unqualified.",
       "implementation_plan": "Implement consent-based account and profile lifecycle with secure OS-backed persistence, notifications and revocation.",
       "verification_plan": "Verify restarts and account transitions using legitimate interactive login and inspect absence of secret data in outputs.",
       "covered_checks": [
@@ -3868,9 +3956,12 @@
         "docs/source-integrations.md",
         "crates/discovery/tests/live.rs",
         "apps/studio/src/queue.rs",
-        "crates/discovery/src/manual.rs"
+        "crates/discovery/src/manual.rs",
+        "crates/discovery/src/github/godot.rs",
+        "crates/discovery/src/loops.rs",
+        "crates/discovery/src/loops/members.rs"
       ],
-      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "current": "Fourteen scoped public adapters returned 46,280 listings. Forty-one ordinary transfer selections and 32 selected ZIP ranges passed. An interrupted HTTP archive transfer also resumed. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
       "implementation_plan": "Unify URL, package, drop and tool intake with the resumable queue, metadata, verified files and preview jobs.",
       "verification_plan": "Replay real multi-file and archive cases with interrupted, queued, resumed and failed work.",
       "covered_checks": [
@@ -3897,9 +3988,15 @@
         "crates/library/src/geometry.rs",
         "crates/library/src/documents.rs",
         "crates/library/tests/formats.rs",
-        "apps/studio/src/panels.rs"
+        "apps/studio/src/panels.rs",
+        "crates/sdk/src/intelligence.rs",
+        "crates/sdk/src/intelligence/features.rs",
+        "crates/sdk/src/intelligence/ollama.rs",
+        "crates/sdk/tests/intelligence.rs",
+        "apps/cli/tests/intelligence.rs",
+        "docs/intelligence.md"
       ],
-      "current": "Assets retain source and technical fields with managed metadata editing. Compare each required field, unknowns, alternate sources, rights and usage history to independent evidence.",
+      "current": "Assets retain source and technical fields with managed metadata editing. Verified originals, selective suggestions, stale checks and undo passed in generated fixtures. Compare each required field, unknowns, alternate sources, rights and usage history to independent evidence.",
       "implementation_plan": "Store field-level provenance, technical observations, user annotations and usage links in a configurable inspector.",
       "verification_plan": "Check mixed-media values against independent references and preserve unknown, user-supplied and inferred fields through edits.",
       "covered_checks": [
@@ -3952,9 +4049,14 @@
         "docs/qualification.md",
         "apps/studio/src/panels.rs",
         "crates/sdk/src/bundles.rs",
-        "apps/cli/src/preview.rs"
+        "apps/cli/src/preview.rs",
+        "crates/blend/src/lib.rs",
+        "crates/sdk/tests/mesh_preview.rs",
+        "crates/sdk/tests/preview_media.rs",
+        "crates/sdk/tests/preview_video.rs",
+        "crates/sdk/tests/preview_replay.rs"
       ],
-      "current": "A Direct3D 12 preview rendered a 21,900-triangle scene and changed after orbit and wireframe requests. Texture and waveform paths were exercised. Verify every media class, interactive controls, comparative visual quality and large-library behavior.",
+      "current": "A Direct3D 12 preview rendered a 21,900-triangle scene and changed after orbit and wireframe requests. Fixtures exercised textures, animation, HDR, sprite, waveform and video paths. Two synthetic DX12 orbit workloads completed matched ten-run comparisons. Verify every media class, interactive controls, comparative visual quality and large-library behavior.",
       "implementation_plan": "Implement adjustable asset layouts, comparison, asynchronous bounded caches and interactive media controls.",
       "verification_plan": "Exercise every preview control with real input and compare playback, GPU output and behavior under indexing load.",
       "covered_checks": [
@@ -3979,7 +4081,7 @@
         "docs/qualification.md",
         "apps/studio/src/desk.rs"
       ],
-      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "current": "A Windows GPUI check covered ten views, fourteen provider icons and 22 map simulation ticks. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
       "implementation_plan": "Persist independent and linked panes, workspace commands, saved layouts and detachable views.",
       "verification_plan": "Restore a four-pane native workspace across restart and monitor changes with user selections intact.",
       "covered_checks": [
@@ -4007,9 +4109,17 @@
         "crates/sdk/tests/acceptance.rs",
         "crates/sdk/src/accounts.rs",
         "docs/qualification.md",
-        "apps/cli/tests/TEST.md"
+        "apps/cli/tests/TEST.md",
+        "crates/sdk/src/intelligence.rs",
+        "apps/cli/src/intelligence.rs",
+        "crates/sdk/src/broker/review.rs",
+        "crates/sdk/src/broker/bookmarks.rs",
+        "apps/cli/tests/agent_review.rs",
+        "docs/intelligence.md",
+        "docs/account-sync.md",
+        "crates/sdk/src/account_sync/attempts.rs"
       ],
-      "current": "A native CLI and scoped MCP broker searched, acquired and opened asset records through common SDK functions. Prove operation parity, complete events, explicit authority, failure recovery and independent client installation.",
+      "current": "Native CLI and scoped MCP operations share acquisition, offline similarity, reviewed suggestions, separately authorized public bookmarks and an independent GitHub readiness grant. Prove operation parity, complete events, explicit authority, failure recovery and independent client installation.",
       "implementation_plan": "Provide documented scoped CLI, MCP, local API and SDK operations including discoverable schemas and events.",
       "verification_plan": "Verify equivalent results, progress, permission refusals and authorized agent acquisition from independent consumers.",
       "covered_checks": [
@@ -4063,7 +4173,10 @@
         "crates/library/src/export.rs",
         "crates/sdk/src/recipes.rs",
         "crates/library/src/geometry.rs",
-        "crates/sdk/tests/workstation.rs"
+        "crates/sdk/tests/workstation.rs",
+        "crates/sdk/src/intelligence.rs",
+        "crates/sdk/src/intelligence/ollama.rs",
+        "crates/blend/src/lib.rs"
       ],
       "planned_paths": [
         "crates/library/src/pipeline.rs"
@@ -4274,9 +4387,14 @@
         "apps/studio/src/qualification.rs",
         "docs/third-party.md",
         "docs/account-sources.md",
-        "crates/sdk/src/directory.rs"
+        "crates/sdk/src/directory.rs",
+        "docs/intelligence.md",
+        "apps/cli/tests/agent_review.rs",
+        "docs/account-sync.md",
+        "crates/sdk/src/browser/dock/qualification.rs",
+        "docs/workshop-browser.md"
       ],
-      "current": "The 13-step Windows qualification record includes CLI and MCP acquisition, provenance, previews, project export, disposable recovery fixtures and ordinary exits. GitHub used an existing account. Browser and desktop state remained separate. Repeat the entire journey with fresh supported sign-in, mixed workspace restoration, shutdown under load and independent installation on one release build.",
+      "current": "The 13-step Windows qualification record includes CLI and MCP acquisition, provenance, previews, project export, disposable recovery fixtures and ordinary exits. GitHub used an existing account. Two public pages rendered inside GPUI. The 19:05 UTC installation passed offline directory checks, direct and indexed search, all 36 sort options in both directions, strict pack review and scoped MCP permissions. A separate local encrypted website profile survived host restart. Mixed editor and authenticated profile restoration remain unqualified. Repeat the entire journey with fresh supported sign-in, mixed workspace restoration, shutdown under load and independent installation on one release build.",
       "implementation_plan": "Package the independent asset product and collect one linked sequence of actual release observations on the same build.",
       "verification_plan": "Execute all thirteen steps and the installation and update rehearsal with process and data integrity checks.",
       "covered_checks": [
@@ -4315,13 +4433,13 @@
       "status": "in_progress",
       "observed_on": "2026-12-12",
       "path": "docs/third-party.md",
-      "finding": "Five configuration inventories and the narrow Windows comparison ran. Complete the language, FFI and release notices review before distribution."
+      "finding": "Five configuration inventories and the narrow Windows comparison ran. The adblock 0.13.2 archive and original and updated six-list snapshots were independently checked. Complete the language, FFI and release notices review before distribution."
     },
     "R-0096-C-d8cdebe6cb6abdd3-1": {
       "status": "in_progress",
       "observed_on": "2026-12-12",
       "path": "docs/source-integrations.md",
-      "finding": "287 provider records and 463 upstream records are searchable. Four identities and many operations remain unresolved."
+      "finding": "289 provider records and 463 upstream records are searchable. Four identities and many operations remain unresolved."
     },
     "R-0107-C-6de92d45ff981223-1": {
       "status": "in_progress",
@@ -4375,7 +4493,7 @@
       "status": "in_progress",
       "observed_on": "2026-12-12",
       "path": "docs/source-integrations.md",
-      "finding": "Live public file selections and manual source recognition have separate scopes. Authenticated and paid operations remain unqualified."
+      "finding": "Fourteen public adapters returned 46,280 listings and twelve SDK selections were reused. The Godot Asset Library connector covers two KayKit releases. Manual recognition has a separate scope. Authenticated and paid operations remain unqualified."
     },
     "R-0150-C-6d4bb7fc2a26219d-1": {
       "status": "in_progress",
@@ -4423,7 +4541,7 @@
       "status": "in_progress",
       "observed_on": "2026-12-12",
       "path": "docs/qualification.md",
-      "finding": "Step 4 used the existing GitHub CLI account across processes. Interactive profile restart remains open."
+      "finding": "Step 4 used the existing GitHub CLI account across processes. A synthetic encrypted site profile restored state on a local test origin. A real website restart remains open."
     },
     "R-0167-C-fca3759d1f138f21-1": {
       "status": "in_progress",
@@ -4465,7 +4583,7 @@
       "status": "in_progress",
       "observed_on": "2026-12-12",
       "path": "docs/qualification.md",
-      "finding": "Step 11 covered separate persistence. Mixed profile and pane restoration remains open."
+      "finding": "Step 11 covered separate persistence and subsequent live rendering of two public pages inside GPUI. Mixed profile and pane restoration remains open."
     },
     "R-0167-C-3b13d3a04ec15ed1-1": {
       "status": "in_progress",
@@ -4483,7 +4601,85 @@
       "status": "in_progress",
       "observed_on": "2026-12-12",
       "path": "scripts/install-local.ps1",
-      "finding": "The Windows preview installer was exercised on one workstation. A clean machine, managed product upgrade and interrupted update recovery remain open."
+      "finding": "The Windows preview installer recorded 45 files. CLI, desktop and browser SHA-256 are recorded in the qualification guide. A clean machine, managed product upgrade and interrupted update recovery remain open."
+    },
+    "R-0099-C-a0a16f10edfb0607-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "apps/cli/tests/agent_review.rs",
+      "finding": "The seven offline operations and a separately authorized coarse GitHub status share CLI and stdio schemas. Separate processes matched ranked records and rejected extra methods and grants. Provider-wide traversal and complete agent equivalence remain open."
+    },
+    "R-0149-C-da1e972d0ace2275-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "For all 36 fields in both directions, 72 direct pages and 144 MCP pages agreed on 864 ranked identity and digest pairs. Eight generated queries produced all 4,096 expected OBJ identities and matching SHA-256 in direct and indexed modes. Metadata, duplicates and positive-only commercial filtering were exercised. Continue real-world relevance, price, field and rights tests."
+    },
+    "R-0149-C-94af848ae7d65798-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/intelligence.md",
+      "finding": "128 page requests covered the entire generated corpus. Both modes currently load the visible records in memory. Larger mixed-data and bounded-memory qualification remain open."
+    },
+    "R-0154-C-b6e60a8440f11d29-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "crates/sdk/tests/intelligence.rs",
+      "finding": "The review flow verified current bytes, added selected metadata and demonstrated undo while preserving the source. Complete portability and confidence evidence remain open."
+    },
+    "R-0158-C-45c851728373da06-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "apps/cli/tests/agent_review.rs",
+      "finding": "The CLI and stdio processes refused unapproved edits, stale proposals, account status without separate consent and access to personal and synced bookmarks. Verify all permission, cancellation and recovery cases on the final product."
+    },
+    "R-0151-C-18d6a3529b520487-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Two GPUI panes rendered public Example Domain pages through the native host. A second navigation and pane closure were verified. Other sites, complete browser controls and mixed workspace recovery remain open."
+    },
+    "R-0152-C-e353362681be935c-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/account-sync.md",
+      "finding": "An existing GitHub CLI keyring profile survived independent processes. The status parser handled signed-out, expired and unsupported storage fixtures. A synthetic site restart preserved one encrypted profile and isolated a second in a 12,025 ms run. Anonymous form controls appeared on three providers. Two live consenting identities and actual profile changes remain untested."
+    },
+    "R-0152-C-68424ec4a2eaabb7-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "crates/sdk/src/account_sync/tests.rs",
+      "finding": "Live GitHub public previews ran without changes. Fixtures covered expired or changed approvals, switched accounts, duplicate operations and uncertain outcomes. Six concurrent clients attempted exactly one submission for a shared fingerprint. A terminal check rejected noninteractive approval. Interactive interruption, notification and resumption still need a live test."
+    },
+    "R-0093-C-795728eaa1acee6f-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "One loopback origin and two encrypted profiles completed three native host lifetimes. Only the returning profile retained the synthetic form state. A second consumer, genuine supported sign-in, reset, crash and relocation still require qualification."
+    },
+    "R-0093-C-ca25e26240dc1db4-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "crates/sdk/src/browser/dock/site/fixture.rs",
+      "finding": "The test site recorded a single permitted form submission and blocked an escape. The broader origin, service-worker, permission and regression matrix remains open."
+    },
+    "R-0158-C-6d69d4f11e239f54-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "The 19:05 UTC installed offline CLI exposed 38 broker methods. The same 20 ranked records appeared through direct search, indexed search and MCP. A live acquisition and complete parity across all consumers still require a single release-build run."
+    },
+    "R-0149-C-4c6ebcf06179c7ef-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "A forest query returned local records and results from several public services. Explicit recovery, partial responses, offline, blocked and cancelled behavior remain to be verified together."
+    },
+    "R-0156-C-328d1805f941d769-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "DX12 and generated media fixtures exercised orbit, materials, animation, waveform, sprite, HDR and video paths. The two fixed camera comparisons recorded 40 successful processes. Real mixed collections and complete control-by-control comparisons remain open."
     }
   }
 }

@@ -12,6 +12,7 @@ use reqwest::Url;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
+mod godot;
 mod oga;
 
 #[derive(Clone, Copy)]
@@ -90,6 +91,8 @@ pub(super) fn packs(source: Source) -> &'static [Pack] {
         Source::Kenney => &KENNEY,
         Source::GithubIcons => &ICONS,
         Source::OgaKenney => &oga::RELEASE,
+        Source::OgaQuaternius => &oga::QUATERNIUS,
+        Source::Godot => &godot::RELEASE,
         _ => &[],
     }
 }
@@ -124,9 +127,40 @@ fn hash_hex(b64: &str) -> Result<String> {
     Ok(hex)
 }
 
+pub(super) fn godot_preview(url: &Url) -> bool {
+    godot::preview(url)
+}
+
+fn proof(source: Source, pack: Pack, name: &str, expected: &str) -> Result<String> {
+    use crate::http;
+    use reqwest::{StatusCode, header};
+    http::allowed(source)?;
+    let url = http::clean_url(&pack.raw(name))?;
+    let response = http::client()?
+        .get(url)
+        .header(header::ACCEPT, "text/plain")
+        .send()
+        .map_err(http::request_error)?;
+    if response.status() != StatusCode::OK {
+        return Err(http::status_error(source, &response));
+    }
+    let bytes = http::bounded_bytes(response, 64 << 10)?;
+    if format!("{:x}", Sha256::digest(&bytes)) != expected {
+        return Err("Publisher rights or credits changed. Review this release".into());
+    }
+    String::from_utf8(bytes).map_err(|_| "Invalid release evidence".into())
+}
+
 impl Pack {
     pub fn index_url(self) -> Result<Url> {
-        if self.key == oga::RELEASE[0].key {
+        if let Some(address) = godot::index(self) {
+            return crate::http::clean_url(&address);
+        }
+        if oga::RELEASE
+            .iter()
+            .chain(&oga::QUATERNIUS)
+            .any(|release| release.key == self.key)
+        {
             return crate::http::clean_url(&self.raw("MANIFEST.tsv"));
         }
         // All components here are compile-time constants. The @ separates
@@ -151,8 +185,11 @@ impl Pack {
     }
 
     fn path_id(self, source: Source, path: &str) -> Option<String> {
-        if source == Source::OgaKenney {
-            return oga::sheet_id(self, path);
+        if source == Source::Godot {
+            return godot::member_id(self, path);
+        }
+        if matches!(source, Source::OgaKenney | Source::OgaQuaternius) {
+            return oga::member_id(self, path);
         }
         let (base, ext) = path.rsplit_once('.')?;
         if validate_path(path).is_err()
@@ -180,7 +217,10 @@ impl Pack {
     }
 
     pub fn parse(self, source: Source, body: &Value) -> Result<Vec<RemoteAsset>> {
-        if source == Source::OgaKenney {
+        if source == Source::Godot {
+            return godot::parse(self, body);
+        }
+        if matches!(source, Source::OgaKenney | Source::OgaQuaternius) {
             return oga::parse(self, body);
         }
         let files = body["files"].as_array().ok_or("Missing release manifest")?;
@@ -273,7 +313,13 @@ impl Pack {
 }
 
 pub(super) fn identify(path: &str) -> Result<(String, String)> {
-    for source in [Source::Kenney, Source::GithubIcons, Source::OgaKenney] {
+    for source in [
+        Source::Kenney,
+        Source::GithubIcons,
+        Source::OgaKenney,
+        Source::OgaQuaternius,
+        Source::Godot,
+    ] {
         for p in packs(source) {
             if let Some(relative) = path.strip_prefix(&format!("/{}/blob/{}/", p.repo, p.commit))
                 && let Some(id) = p.path_id(source, relative)
@@ -291,7 +337,11 @@ pub(super) fn valid_url(source: Source, url: &Url) -> bool {
         && packs(source).iter().any(|p| {
             url.path()
                 .strip_prefix(&format!("/{}/{}/", p.repo, p.commit))
-                .is_some_and(|relative| p.path_id(source, relative).is_some())
+                .is_some_and(|relative| {
+                    p.path_id(source, relative).is_some()
+                        || (matches!(source, Source::OgaKenney | Source::OgaQuaternius)
+                            && oga::attachment(*p, relative))
+                })
         })
 }
 

@@ -27,6 +27,28 @@ fn local_id(s: &str) -> bool {
     })
 }
 
+// Accept a single class and one hexadecimal fill. This covers the Free
+// Music Archive favicon without exposing generic stylesheets or references.
+fn plain_fill_rule(node: roxmltree::Node<'_, '_>) -> bool {
+    if node.attributes().len() != 0 || node.children().count() != 1 {
+        return false;
+    }
+    let Some((class, color)) = node.text().and_then(|text| {
+        text.trim()
+            .strip_prefix('.')?
+            .strip_suffix('}')?
+            .split_once("{fill:#")
+    }) else {
+        return false;
+    };
+    (1..=48).contains(&class.len())
+        && class
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-_".contains(&b))
+        && matches!(color.len(), 3 | 6)
+        && color.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 fn validate(data: &str) -> Result<()> {
     if data.len() as u64 > LIMIT {
         return Err("Vector exceeds the inspection budget".into());
@@ -48,6 +70,9 @@ fn validate(data: &str) -> Result<()> {
             return Err("Processing instructions require manual review".into());
         }
         if !node.is_element() {
+            continue;
+        }
+        if node.has_tag_name(("http://www.w3.org/2000/svg", "style")) && plain_fill_rule(node) {
             continue;
         }
         if node.ancestors().take(97).count() > 96
@@ -134,18 +159,62 @@ fn validate(data: &str) -> Result<()> {
 /// Render static vector art locally without reading external images or fonts.
 /// Monochrome dark icons get a light neutral matte in the derivative only.
 pub fn svg_preview(bytes: &[u8]) -> Result<Vec<u8>> {
-    use resvg::{
-        tiny_skia::{Pixmap, Transform},
-        usvg::{ImageHrefResolver, Options, Tree},
-    };
     if bytes.len() > 4 << 20 {
         return Err("Vector exceeds the preview budget".into());
     }
     let data = std::str::from_utf8(bytes).map_err(|_| "Expected UTF-8 vector art")?;
     validate(data)?;
+    render(data, false)
+}
+
+/// Three exact website icons use features outside the asset import policy.
+/// A new publisher revision requires a new review. The first two contain
+/// small, embedded PNGs. The third includes an Inkscape editor note.
+/// Strip the entire XML prologue before parsing, including a legacy DTD.
+pub(super) fn site_preview(url: &str, bytes: &[u8]) -> Result<Vec<u8>> {
+    use sha2::{Digest, Sha256};
+    let (digest, pngs) = match url {
+        "https://addon.devs.beer/favicon.svg" => (
+            "7f3df34b7bd1b1650f3720270686b9a75a6c95d07f68b33e44280a75d5326172",
+            true,
+        ),
+        "https://elitecreatures.com/images/elite_creatures_logo.svg" => (
+            "8f34273f60c494b7c92a146a94ca728d016546792cc7ce5c978b2d3703309ec5",
+            true,
+        ),
+        "https://velvetyne.fr/greve/css/images/favicon.svg" => (
+            "25b94d0a669d8863c8ae9dc755ad22cdeffee2d62458b03a50e9aafb871cec94",
+            false,
+        ),
+        _ => return svg_preview(bytes),
+    };
+    if bytes.len() > 128 << 10 || format!("{:x}", Sha256::digest(bytes)) != digest {
+        return Err("Site vector changed since review".into());
+    }
+    let data = std::str::from_utf8(bytes).map_err(|_| "Expected a UTF-8 icon")?;
+    let root = data.find("<svg ").ok_or("Missing SVG root")?;
+    render(&data[root..], pngs)
+}
+
+fn render(data: &str, pinned_pngs: bool) -> Result<Vec<u8>> {
+    use resvg::{
+        tiny_skia::{Pixmap, Transform},
+        usvg::{ImageHrefResolver, ImageKind, Options, Tree},
+    };
     let options = Options {
         image_href_resolver: ImageHrefResolver {
-            resolve_data: Box::new(|_, _, _| None),
+            resolve_data: Box::new(move |mime, bytes, _| {
+                if !pinned_pngs
+                    || mime != "image/png"
+                    || bytes.len() > 96 << 10
+                    || !bytes.starts_with(b"\x89PNG\r\n\x1a\n")
+                {
+                    return None;
+                }
+                let width = u32::from_be_bytes(bytes.get(16..20)?.try_into().ok()?);
+                let height = u32::from_be_bytes(bytes.get(20..24)?.try_into().ok()?);
+                matches!((width, height), (152, 69) | (615, 615)).then_some(ImageKind::PNG(bytes))
+            }),
             resolve_string: Box::new(|_, _| None),
         },
         ..Default::default()
@@ -193,14 +262,25 @@ mod tests {
     fn only_static_vectors() {
         let static_art = r##"<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="a"/></defs><rect fill="url(#a)" width="3" height="3"/></svg>"##;
         assert!(validate(static_art).is_ok());
+        assert!(
+            validate(
+                r#"<svg xmlns="http://www.w3.org/2000/svg"><style>.text-1{fill:#fff}</style></svg>"#
+            )
+            .is_ok()
+        );
         let icon=br#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle cx="5" cy="5" r="4"/></svg>"#;
         assert!(svg_preview(icon).unwrap().starts_with(b"\x89PNG"));
+        assert!(site_preview("https://addon.devs.beer/favicon.svg", icon).is_err());
         for part in [
             r#"<script/>"#,
             r#"<rect onload="unused"/>"#,
             r#"<image href="https://example.com/img"/>"#,
+            r#"<image href="data:image/png;base64,AA=="/>"#,
             r#"<rect fill="url(https://example.com/art)"/>"#,
             r#"<foreignObject/>"#,
+            r#"<style>.text{fill:#fff}@import 'remote';</style>"#,
+            r#"<style>.text{fill:#fff}.other{fill:#333}</style>"#,
+            r#"<style>.text{fill:#fff}<!-- hidden -->@import 'remote'</style>"#,
             r#"<?xml-stylesheet href="https://example.com/css"?>"#,
         ] {
             assert!(

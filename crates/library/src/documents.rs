@@ -243,3 +243,254 @@ pub(crate) fn inspect(path: &Path, format: &str) -> io::Result<Value> {
         .extend(fields.as_object().unwrap().clone());
     Ok(data)
 }
+
+/// The preview renderer accepts self-contained raster content only. Leave object links,
+/// scripts, external file references and documents from newer schemas in the original.
+fn local_fields(value: &Value) -> bool {
+    match value {
+        Value::Object(map) => map.iter().all(|(name, v)| {
+            let k = name.to_ascii_lowercase();
+            if matches!(
+                k.as_str(),
+                "path"
+                    | "external"
+                    | "source_file"
+                    | "url"
+                    | "uri"
+                    | "script"
+                    | "plugin"
+                    | "reference"
+                    | "linked"
+                    | "link"
+                    | "command"
+                    | "macro"
+                    | "action"
+                    | "file_path"
+                    | "custom_shader"
+            ) || k.ends_with("_script")
+                || k.ends_with("_url")
+                || k.ends_with("_plugin")
+            {
+                return v.is_null() || v == false || v == "";
+            }
+            local_fields(v)
+        }),
+        Value::Array(items) => items.iter().all(local_fields),
+        Value::String(s) => {
+            !s.contains(['\\', '/', '\0'])
+                && (!s.contains(':') || s.starts_with("builtin:") && s.matches(':').count() == 1)
+        }
+        _ => true,
+    }
+}
+fn allowed_file(path: &str, photo: bool, mesh: Option<&str>) -> bool {
+    if photo {
+        matches!(
+            path,
+            "manifest.json" | "thumb.png" | "composite/full.png" | "composite/preview.png"
+        ) || path
+            .strip_prefix("tiles/")
+            .and_then(|p| p.strip_suffix(".zst"))
+            .is_some_and(hash_valid)
+    } else {
+        path == "project.json"
+            || Some(path) == mesh
+            || path
+                .strip_prefix("baked/")
+                .and_then(|p| p.strip_suffix(".bin"))
+                .is_some_and(|n| {
+                    !n.is_empty() && n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                })
+    }
+}
+
+impl crate::Library {
+    /// Create a fresh, short-lived, verified preview input under the library's metadata folder.
+    /// Keep the returned directory alive through decoding. PhotoCraft composites use their own
+    /// original PNG, avoiding a document engine entirely when the author already supplied one.
+    pub fn document_preview_input(
+        &self,
+        a: &crate::Asset,
+    ) -> io::Result<(tempfile::TempDir, std::path::PathBuf)> {
+        use crate::disk::{regular, stream};
+        use std::fs::File;
+        let a = self.verify(&a.id)?;
+        if !matches!(a.format.as_str(), "tcraft" | "pcraft") || a.bytes > 96 << 20 {
+            return Err(bad("unsupported or oversized document"));
+        }
+        let photo = a.format == "pcraft";
+        let dir = tempfile::Builder::new()
+            .prefix(".document-")
+            .tempdir_in(&self.meta)?;
+        let path = dir.path().join(if photo {
+            "input.pcraft"
+        } else {
+            "input.tcraft"
+        });
+        let mut file = File::create_new(&path)?;
+        let copy = stream(
+            regular(&self.path(&a)?)?.take(a.bytes + 1),
+            &mut file,
+            |_| true,
+        )?;
+        drop(file);
+        if copy.sha256 != a.sha256 || copy.bytes != a.bytes {
+            return Err(bad("document changed during preview"));
+        }
+        let data = inspect(&path, &a.format)?;
+        if data["uncompressed_bytes"]
+            .as_u64()
+            .is_none_or(|n| n > 256 << 20)
+        {
+            return Err(bad("document exceeds the interactive expansion limit"));
+        }
+        let mut zip = archive::open(&path)?;
+        if photo {
+            let pixels = data["width"].as_u64().unwrap_or_default()
+                * data["height"].as_u64().unwrap_or_default();
+            let composite = if data["full_composite"] == true && pixels <= 16_777_216 {
+                Some("composite/full.png")
+            } else {
+                data["preview"].as_str()
+            };
+            if let Some(name) = composite {
+                let mut item = zip
+                    .by_name(name)
+                    .map_err(|_| bad("missing document preview"))?;
+                let len = item.size();
+                if len > 48 << 20 {
+                    return Err(bad("oversized composite"));
+                }
+                let png = dir.path().join("embedded.png");
+                let mut dst = File::create_new(&png)?;
+                if io::copy(&mut (&mut item).take(len + 1), &mut dst)? != len {
+                    return Err(bad("truncated composite"));
+                }
+                return Ok((dir, png));
+            }
+            if pixels == 0 || pixels > 16_777_216 || data["layers"].as_u64().is_none_or(|n| n > 256)
+            {
+                return Err(bad("large PhotoCraft document requires a saved composite"));
+            }
+        } else {
+            let count = data["texture_sets"]
+                .as_u64()
+                .ok_or_else(|| bad("missing texture sets"))?;
+            let resolution = data["texture_resolutions"]
+                .as_array()
+                .and_then(|a| a.last())
+                .and_then(Value::as_u64)
+                .unwrap_or_default();
+            if count > 16
+                || resolution > 4096
+                || count * resolution * resolution > 16_777_216
+                || data["layers"].as_u64().is_none_or(|n| n > 256)
+            {
+                return Err(bad(
+                    "large TextureCraft document requires desktop rendering",
+                ));
+            }
+        }
+        let mesh = data["embedded_mesh"].as_str();
+        let files = data["members"]
+            .as_array()
+            .ok_or_else(|| bad("missing document inventory"))?;
+        for m in files.iter().filter(|m| m["directory"] == false) {
+            if !m["path"]
+                .as_str()
+                .is_some_and(|p| allowed_file(p, photo, mesh))
+            {
+                return Err(bad("document includes an unsupported preview resource"));
+            }
+        }
+        if let Some(mesh) = mesh {
+            if !matches!(mesh, "mesh.obj" | "mesh.glb" | "mesh.ply" | "mesh.stl") {
+                return Err(bad("unsupported document mesh for viewport rendering"));
+            }
+            let mesh_file = dir.path().join(mesh);
+            let mut payload = zip.by_name(mesh).map_err(|_| bad("missing mesh"))?;
+            if payload.size() > 64 << 20 {
+                return Err(bad("large document mesh"));
+            }
+            io::copy(&mut payload, &mut File::create_new(&mesh_file)?)?;
+            if mesh == "mesh.obj" {
+                let text = std::fs::read_to_string(&mesh_file)?;
+                if text
+                    .lines()
+                    .filter_map(|line| line.split_ascii_whitespace().next())
+                    .any(|key| {
+                        !key.starts_with('#')
+                            && !matches!(
+                                key,
+                                "o" | "v" | "vn" | "vt" | "f" | "g" | "s" | "usemtl" | "l" | "vp"
+                            )
+                    })
+                {
+                    return Err(bad(
+                        "document mesh includes unsupported commands or external references",
+                    ));
+                }
+            } else if mesh == "mesh.glb" {
+                let metadata = crate::inspect::inspect(&mesh_file, "glb")?;
+                if metadata["unresolved_references"] != false
+                    || metadata["dependencies"]
+                        .as_array()
+                        .is_none_or(|a| !a.is_empty())
+                {
+                    return Err(bad("external mesh dependencies require a dedicated import"));
+                }
+            }
+        }
+        let name = if photo {
+            "manifest.json"
+        } else {
+            "project.json"
+        };
+        let meta = zip
+            .by_name(name)
+            .map_err(|_| bad("missing project manifest"))?;
+        let mut tree: Value = serde_json::from_reader(meta.take(PROJECT_JSON + 1))?;
+        if photo {
+            // These were validated against fixed package entries, and may contain /.
+            for key in ["thumbnail", "composite", "full_composite"] {
+                tree[key] = Value::Null
+            }
+        }
+        if !local_fields(&tree) {
+            return Err(bad("document contains a link or an external resource"));
+        }
+        Ok((dir, path))
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn document_engine_inputs_are_local_only() {
+        assert!(local_fields(
+            &json!({"mesh":"builtin:cube","layers":[{"description":"Orange"}]})
+        ));
+        for key in [
+            "reference",
+            "script",
+            "command",
+            "custom_shader",
+            "asset_plugin",
+            "external",
+        ] {
+            assert!(!local_fields(&json!({"layer":{(key):"example"}})))
+        }
+        for value in [
+            "https://invalid.example",
+            "../file",
+            "folder/item",
+            "C:\\file",
+            "file:x",
+        ] {
+            assert!(!local_fields(&json!({"file":value})))
+        }
+        assert!(allowed_file("baked/0_normal.bin", false, None));
+        assert!(!allowed_file("baked/test/run.bin", false, None));
+        assert!(!allowed_file("textures/custom.wgsl", false, None));
+    }
+}

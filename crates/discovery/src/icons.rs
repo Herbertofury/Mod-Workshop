@@ -1,5 +1,7 @@
 //! Site-link artwork. Only fixed official static URLs are eligible. Private
 //! routes require a separate affirmative opt-in before any disk or HTTP access.
+mod directory;
+
 use crate::{
     Result,
     checkpoint::{private_file, write_new},
@@ -39,7 +41,9 @@ impl Icon {
     }
 }
 
-static PUBLIC: [Icon; 21] = [
+static PUBLIC: [Icon; 23] = [
+    Icon::new("godot-library", "https://godotengine.org/favicon.ico"),
+    Icon::new("kitpile", "https://kitpile.com/static/favicon.svg"),
     Icon::new("polyhaven", "https://polyhaven.com/favicon.ico"),
     Icon::new(
         "ambientcg",
@@ -105,6 +109,7 @@ fn public(id: &str) -> Result<&'static Icon> {
         // Free Sound Effects provides no favicon. Identify its actual GitHub Pages host.
         "github" | "free-sound-effects" => "github-icons",
         "oga" => "oga-kenney",
+        "oga-quaternius" => "quaternius",
         "freesound-loops" => "freesound",
         key => key,
     };
@@ -140,6 +145,9 @@ fn directory_url(raw: &str) -> Option<String> {
     {
         return None;
     }
+    if let Some(official) = directory::artwork(host) {
+        return Some(official.to_owned());
+    }
     url.set_path("/favicon.ico");
     Some(url.into())
 }
@@ -168,9 +176,16 @@ fn account(id: &str) -> Result<&'static Icon> {
             let Some(url) = directory_url(raw) else {
                 continue;
             };
+            let url = directory::publisher(key)
+                .map(|(address, _)| address.to_owned())
+                .unwrap_or(url);
             let group = match url.as_str() {
-                "https://github.com/favicon.ico" => "github-icons",
-                "https://extensions.blender.org/favicon.ico" => "blender",
+                // 100STYLE is a custom-domain GitHub Pages site with no separate icon.
+                "https://github.com/favicon.ico" | "https://www.ianxmason.com/favicon.ico" => {
+                    "github-icons"
+                }
+                "https://extensions.blender.org/favicon.ico"
+                | "https://www.blender.org/favicon.ico" => "blender",
                 _ => {
                     by_url
                         .entry(url.clone())
@@ -209,6 +224,10 @@ pub fn site_icon_url(id: &str) -> Result<&'static str> {
 /// Read an existing public cache entry only. Safe for an account list.
 pub fn cached_site_icon(id: &str, cache: &Path) -> Result<Option<PathBuf>> {
     let icon = account(id)?;
+    with_previous_icon(id, icon, cache, cached(icon, cache))
+}
+
+fn cached(icon: &Icon, cache: &Path) -> Result<Option<PathBuf>> {
     let dir = icon.cache_dir(cache, false)?;
     if !dir.try_exists().map_err(|e| e.to_string())? {
         return Ok(None);
@@ -217,10 +236,55 @@ pub fn cached_site_icon(id: &str, cache: &Path) -> Result<Option<PathBuf>> {
     icon.read(&dir)
 }
 
+/// Prior versions requested /favicon.ico on the account's own HTTPS origin.
+/// A newly approved publisher URL must not hide an older valid image during
+/// an outage. Reconstruct only that former key, and never contact it.
+fn with_previous_icon(
+    id: &str,
+    current: &Icon,
+    cache: &Path,
+    result: Result<Option<PathBuf>>,
+) -> Result<Option<PathBuf>> {
+    if matches!(result, Ok(Some(_))) {
+        return result;
+    }
+    let Some((key, raw)) = crate::manual::public_origins().find(|(key, _)| *key == id) else {
+        return result;
+    };
+    let Ok(mut origin) = http::clean_url(raw) else {
+        return result;
+    };
+    let Some(host) = origin.domain() else {
+        return result;
+    };
+    if origin.query().is_some()
+        || !(directory::artwork(host).is_some()
+            || directory::publisher(key).is_some()
+            || key == "100style")
+    {
+        return result;
+    }
+    origin.set_path("/favicon.ico");
+    if origin.as_str() == current.url.as_ref() {
+        return result;
+    }
+    let previous = Icon {
+        id: key,
+        url: Cow::Owned(origin.into()),
+        gate: Mutex::new(None),
+    };
+    match cached(&previous, cache) {
+        Ok(Some(path)) => Ok(Some(path)),
+        _ => result,
+    }
+}
+
 /// Explicit, single-account operation. Never call this while populating
 /// or scrolling the account list. Use cached_site_icon for passive reads.
 pub fn fetch_account_icon(id: &str, cache: &Path) -> Result<PathBuf> {
-    account(id)?.get(cache, false)
+    let icon = account(id)?;
+    with_previous_icon(id, icon, cache, icon.get(cache, false).map(Some))?
+        .ok_or_else(|| "Site artwork unavailable".into())
 }
 
 /// A bounded, decoded local PNG for source labels. Run on a worker thread.
@@ -261,15 +325,56 @@ fn image_from(bytes: &[u8], format: ImageFormat, max: u32) -> Result<DynamicImag
     Ok(icon)
 }
 
+// Some ICO encoders combine a large PNG with legacy bitmap entries. The
+// image crate may reject such a collection. Accept a single self-consistent
+// embedded PNG only, checking both the directory and its own IHDR.
+fn ico_png(bytes: &[u8]) -> Option<&[u8]> {
+    let count = usize::from(u16::from_le_bytes(bytes.get(4..6)?.try_into().ok()?));
+    if !(1..=64).contains(&count) || !bytes.starts_with(&[0, 0, 1, 0]) {
+        return None;
+    }
+    let entries = bytes.get(6..6 + count * 16)?;
+    entries
+        .as_chunks::<16>()
+        .0
+        .iter()
+        .filter_map(|row| {
+            let len = usize::try_from(u32::from_le_bytes(row[8..12].try_into().ok()?)).ok()?;
+            let off = usize::try_from(u32::from_le_bytes(row[12..16].try_into().ok()?)).ok()?;
+            if off < 6 + entries.len() || len < 33 {
+                return None;
+            }
+            let frame = bytes.get(off..off.checked_add(len)?)?;
+            let side = |n: u8| if n == 0 { 256_u32 } else { u32::from(n) };
+            if !frame.starts_with(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR")
+                || frame[16..20] != side(row[0]).to_be_bytes()
+                || frame[20..24] != side(row[1]).to_be_bytes()
+            {
+                return None;
+            }
+            Some((side(row[0]) * side(row[1]), frame))
+        })
+        .max_by_key(|(area, _)| *area)
+        .map(|(_, frame)| frame)
+}
+
 fn render(bytes: &[u8]) -> Result<(Vec<u8>, (u32, u32))> {
     if bytes.len() as u64 > RAW_LIMIT {
         return Err("Oversized site icon".into());
     }
     let format = image::guess_format(bytes).map_err(|_| "Unsupported site artwork")?;
-    if !matches!(format, ImageFormat::Png | ImageFormat::Ico) {
-        return Err("Expected a PNG or ICO site icon".into());
+    if !matches!(
+        format,
+        ImageFormat::Png | ImageFormat::Ico | ImageFormat::Jpeg | ImageFormat::WebP
+    ) {
+        return Err("Expected a static raster site icon".into());
     }
-    let original = image_from(bytes, format, 1024)?;
+    let original = image_from(bytes, format, 1024).or_else(|err| {
+        let Some(frame) = ico_png(bytes) else {
+            return Err(err);
+        };
+        image_from(frame, ImageFormat::Png, 256)
+    })?;
     let input = (original.width(), original.height());
     let scaled = if input.0.max(input.1) > SIDE {
         original.resize(SIDE, SIDE, image::imageops::FilterType::Lanczos3)
@@ -325,30 +430,52 @@ impl Icon {
             .timeout(Duration::from_secs(8))
             .header(
                 header::ACCEPT,
-                "image/png,image/x-icon,image/vnd.microsoft.icon",
+                "image/png,image/x-icon,image/vnd.microsoft.icon,image/jpeg,image/webp,image/svg+xml",
             )
             .header(header::ACCEPT_ENCODING, "identity")
             .send()
             .map_err(http::request_error)?;
+        let mime = response
+            .headers()
+            .get(header::CONTENT_TYPE)
+            .and_then(|s| s.to_str().ok())
+            .and_then(|s| s.split(';').next())
+            .map(str::trim)
+            .unwrap_or_default();
+        let vector = mime == "image/svg+xml" && self.url.ends_with(".svg");
+        let binary_icon =
+            mime == "application/octet-stream" && self.url == "https://www.fmod.com/favicon.ico";
         if response.status() != StatusCode::OK
-            || !response
-                .headers()
-                .get(header::CONTENT_TYPE)
-                .and_then(|s| s.to_str().ok())
-                .and_then(|s| s.split(';').next())
-                .is_some_and(|t| {
-                    matches!(
-                        t.trim(),
-                        "image/png" | "image/x-icon" | "image/vnd.microsoft.icon" | "image/ico"
-                    )
-                })
+            || !vector
+                && !binary_icon
+                && !matches!(
+                    mime,
+                    "image/png"
+                        | "image/x-icon"
+                        | "image/vnd.microsoft.icon"
+                        | "image/ico"
+                        | "image/webp"
+                        | "image/jpeg"
+                )
         {
             return Err(format!(
                 "Site icon unavailable (HTTP {})",
                 response.status().as_u16()
             ));
         }
-        render(&http::bounded_bytes(response, RAW_LIMIT)?)
+        let raw = http::bounded_bytes(response, RAW_LIMIT)?;
+        if let Some((url, digest)) = directory::publisher(self.id)
+            && (self.url != url || format!("{:x}", Sha256::digest(&raw)) != digest)
+        {
+            return Err("Publisher artwork changed since review".into());
+        }
+        if vector {
+            return render(&crate::svg::site_preview(&self.url, &raw)?);
+        }
+        if binary_icon && !raw.starts_with(&[0, 0, 1, 0]) {
+            return Err("Expected an ICO signature".into());
+        }
+        render(&raw)
     }
 
     fn file_name(&self, bytes: &[u8]) -> String {
@@ -456,8 +583,19 @@ mod tests {
                     Some("github.githubassets.com" | "extensions.blender.org")
                 )
             {
-                assert_eq!(parsed.path(), "/favicon.ico");
-                assert_eq!(parsed.host_str(), http::clean_url(url).unwrap().host_str());
+                let source = http::clean_url(url).unwrap();
+                if let Some((official, digest)) = directory::publisher(key) {
+                    assert_eq!(address, official);
+                    assert_eq!(digest.len(), 64);
+                    assert!(digest.bytes().all(|b| b.is_ascii_hexdigit()));
+                    assert!(directory_url(address).is_some());
+                } else if let Some(official) = directory::artwork(source.domain().unwrap()) {
+                    assert_eq!(address, official);
+                    assert!(directory_url(address).is_some());
+                } else {
+                    assert_eq!(parsed.path(), "/favicon.ico");
+                    assert_eq!(parsed.host_str(), source.host_str());
+                }
             }
             assert_eq!(cached_site_icon(key, &cache).unwrap(), None);
             origins.insert(address);
@@ -492,6 +630,63 @@ mod tests {
             "{ids} general account IDs with {} unique checked HTTPS endpoints, no network activity",
             origins.len()
         );
+    }
+
+    #[test]
+    #[ignore = "checks only reviewed alternate icon paths for general accounts"]
+    fn reviewed_account_artwork_renders() {
+        let temp = temp();
+        let mut seen = std::collections::HashSet::new();
+        let mut selected = vec![];
+        let subset = std::env::var("MW_ICON_TEST_IDS").ok();
+        for (key, url) in crate::manual::public_origins() {
+            if subset
+                .as_ref()
+                .is_some_and(|ids| !ids.split(',').any(|s| s == key))
+            {
+                continue;
+            }
+            let Ok(source) = http::clean_url(url) else {
+                continue;
+            };
+            if directory::artwork(source.domain().unwrap_or_default()).is_none()
+                && directory::publisher(key).is_none()
+                && !matches!(key, "blender-materials" | "fmod" | "boom")
+            {
+                continue;
+            }
+            if seen.insert(site_icon_url(key).unwrap()) {
+                selected.push(key);
+            }
+        }
+        assert!(!selected.is_empty() && (subset.is_some() || selected.len() >= 50));
+        let mut failures = vec![];
+        let temp = &temp;
+        for batch in selected.chunks(6) {
+            std::thread::scope(|s| {
+                let workers = batch
+                    .iter()
+                    .map(|&key| {
+                        (
+                            key,
+                            s.spawn(move || {
+                                let path = fetch_account_icon(key, temp.path())?;
+                                let dims = image::image_dimensions(&path).unwrap();
+                                assert_eq!(cached_site_icon(key, temp.path()).unwrap(), Some(path));
+                                eprintln!("{key} {dims:?} {}", site_icon_url(key)?);
+                                Ok::<(), String>(())
+                            }),
+                        )
+                    })
+                    .collect::<Vec<_>>();
+                for (key, worker) in workers {
+                    if let Err(error) = worker.join().unwrap() {
+                        failures.push(format!("{key} {error}"));
+                    }
+                }
+            });
+        }
+        assert!(failures.is_empty(), "{failures:?}");
     }
 
     #[test]
@@ -549,6 +744,52 @@ mod tests {
         fs::write(&path, b"bad").unwrap();
         assert!(private_site_icon(PRIVATE[0].id, &cache, true).is_err());
         assert_eq!(fs::read(&path).unwrap(), b"bad");
+    }
+
+    #[test]
+    fn verified_previous_origin_survives_endpoint_change_without_network() {
+        let temp = temp();
+        let cache = temp.path();
+        let key = "buymeacoffee";
+        let previous = Icon::new(key, "https://www.buymeacoffee.com/favicon.ico");
+        let directory_path = previous.cache_dir(cache, false).unwrap();
+        directory(&directory_path).unwrap();
+        let mut bytes = Cursor::new(Vec::new());
+        let mut icon = image::RgbaImage::new(32, 32);
+        icon.put_pixel(16, 16, image::Rgba([255; 4]));
+        icon.write_to(&mut bytes, ImageFormat::Png).unwrap();
+        let path = directory_path.join(previous.file_name(bytes.get_ref()));
+        write_new(&path, bytes.get_ref()).unwrap();
+        assert_ne!(site_icon_url(key).unwrap(), previous.url.as_ref());
+        assert_eq!(cached_site_icon(key, cache).unwrap(), Some(path.clone()));
+        assert_eq!(fetch_account_icon(key, cache).unwrap(), path);
+        assert_eq!(cached_site_icon("openpixel", cache).unwrap(), None);
+        let other = directory_path
+            .join(Icon::new(key, "https://example.org/favicon.ico").file_name(bytes.get_ref()));
+        fs::rename(path, &other).unwrap();
+        assert!(cached_site_icon(key, cache).is_err());
+        assert!(fetch_account_icon(key, cache).is_err());
+        assert_eq!(fs::read(other).unwrap(), bytes.into_inner());
+    }
+
+    #[test]
+    fn ico_subimage_must_match_the_directory() {
+        let mut output = Cursor::new(Vec::new());
+        let mut img = DynamicImage::new_rgba8(48, 48).into_rgba8();
+        img.put_pixel(30, 30, image::Rgba([255; 4]));
+        img.write_to(&mut output, ImageFormat::Png).unwrap();
+        let png = output.into_inner();
+        let mut ico = vec![0, 0, 1, 0, 1, 0, 48, 48, 0, 0, 1, 0, 32, 0];
+        ico.extend_from_slice(&(png.len() as u32).to_le_bytes());
+        ico.extend_from_slice(&22_u32.to_le_bytes());
+        ico.extend_from_slice(&png);
+        assert_eq!(ico_png(&ico), Some(png.as_slice()));
+        assert_eq!(ico_png(&ico[..ico.len() - 1]), None);
+        ico[6] = 16;
+        assert_eq!(ico_png(&ico), None);
+        ico[6] = 48;
+        ico[18..22].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert_eq!(ico_png(&ico), None);
     }
 
     #[test]

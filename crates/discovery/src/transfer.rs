@@ -23,13 +23,15 @@ pub(super) fn preview_url(source: Source, raw: &str) -> Result<Url> {
     let url = http::clean_url(raw)?;
     let path = url.path();
     let valid = match source {
+        Source::Godot => crate::github::godot_preview(&url),
         Source::Blender => crate::blender::valid_file(&url, true),
         Source::FreesoundLoops => crate::loops::identify(&url).is_ok(),
         Source::HuggingFace => crate::huggingface::file_id(&url, true).is_ok(),
-        Source::Kenney | Source::GithubIcons | Source::OgaKenney => {
+        Source::Kenney | Source::GithubIcons | Source::OgaKenney | Source::OgaQuaternius => {
             crate::github::valid_url(source, &url)
         }
         Source::Kitbitz => crate::kitbitz::file_parts(&url).is_ok() && path.ends_with(".png"),
+        Source::Kitpile => crate::kitpile::thumbnail(&url).is_some(),
         Source::FreeSoundEffects => crate::audio::valid_url(&url),
         Source::PolyHaven => {
             url.host_str() == Some("cdn.polyhaven.com")
@@ -67,13 +69,15 @@ pub(super) fn file_url(source: Source, raw: &str) -> Result<Url> {
     let url = http::clean_url(raw)?;
     let path = url.path();
     let allowed = match source {
+        Source::Godot => crate::github::valid_url(source, &url),
         Source::Blender => crate::blender::valid_file(&url, false),
         Source::FreesoundLoops => crate::loops::identify(&url).is_ok(),
         Source::HuggingFace => crate::huggingface::file_id(&url, false).is_ok(),
-        Source::Kenney | Source::GithubIcons | Source::OgaKenney => {
+        Source::Kenney | Source::GithubIcons | Source::OgaKenney | Source::OgaQuaternius => {
             crate::github::valid_url(source, &url)
         }
         Source::Kitbitz => crate::kitbitz::file_parts(&url).is_ok(),
+        Source::Kitpile => crate::kitpile::download_id(&url).is_some(),
         Source::FreeSoundEffects => crate::audio::valid_url(&url),
         Source::PolyHaven => {
             url.host_str() == Some("dl.polyhaven.org")
@@ -165,6 +169,7 @@ fn ensure_supported(file: &Variant) -> Result<()> {
                 | "usdc"
                 | "usda"
                 | "mtlx"
+                | "mtl"
                 | "bin"
                 | "sbsar"
                 | "ogg"
@@ -244,7 +249,7 @@ pub(super) fn verified_clip(asset: &RemoteAsset, format: &str) -> Result<Vec<u8>
     }
     let bytes = http::bounded_bytes(response, expected)?;
     if bytes.len() as u64 != expected
-        || actual.metadata["sha256"] != format!("{:x}", Sha256::digest(&bytes))
+        || actual.transfer_digest(&file.id) != &format!("{:x}", Sha256::digest(&bytes))
     {
         return Err("Preview failed its integrity check".into());
     }
@@ -269,10 +274,40 @@ pub fn preview(asset: &RemoteAsset) -> Result<Vec<u8>> {
         }
         Source::HuggingFace => crate::huggingface::file_id(&url, true)? == asset.id,
         Source::Kitbitz => crate::kitbitz::file_matches(&asset.id, &url),
-        Source::Kenney if url.path().ends_with(".ogg") => {
+        Source::Kitpile => {
+            let current = crate::catalog::item(source, &asset.id, false)?;
+            current.preview_url == asset.preview_url && current.version == asset.version
+        }
+        Source::Kenney | Source::OgaKenney if url.path().ends_with(".ogg") => {
             return crate::waveform(&crate::audio_preview(asset)?);
         }
-        Source::Kenney | Source::OgaKenney => return verified_clip(asset, "png"),
+        Source::OgaKenney if !url.path().contains("/Previews/") => {
+            return verified_clip(asset, "png");
+        }
+        Source::Godot | Source::OgaKenney => {
+            let current = crate::catalog::item(source, &asset.id, false)?;
+            if current.preview_url != asset.preview_url || current.version != asset.version {
+                return Err("Model preview changed. Refresh the listing".into());
+            }
+            preview_sha256 = Some(
+                current.metadata["thumbnail_sha256"]
+                    .as_str()
+                    .ok_or("Unverified model thumbnail")?
+                    .to_owned(),
+            );
+            true
+        }
+        Source::Kenney => return verified_clip(asset, "png"),
+        Source::OgaQuaternius => {
+            let source = verified_clip(asset, "blend")?;
+            let image = mw_blend::thumbnail(&source)
+                .map_err(|_| "No embedded Blender preview in this release")?;
+            let mut png = std::io::Cursor::new(Vec::new());
+            image
+                .write_to(&mut png, image::ImageFormat::Png)
+                .map_err(|_| "Failed to encode Blender preview")?;
+            return Ok(png.into_inner());
+        }
         Source::GithubIcons => return crate::svg_preview(&verified_clip(asset, "svg")?),
         Source::FreeSoundEffects => return crate::waveform(&crate::audio_preview(asset)?),
         Source::FreesoundLoops => return crate::loops::waveform(asset),
@@ -495,7 +530,9 @@ impl Representation {
                         Source::FreeSoundEffects
                             | Source::Kenney
                             | Source::GithubIcons
+                            | Source::Godot
                             | Source::OgaKenney
+                            | Source::OgaQuaternius
                             | Source::Blender
                     ))
     }
@@ -540,6 +577,7 @@ impl Read for SourceStream {
 fn file_response(
     source: Source,
     file: &Variant,
+    revision: Option<&str>,
     resume: Option<(u64, &Representation)>,
 ) -> Result<(SourceStream, Representation)> {
     http::allowed(source)?;
@@ -567,6 +605,10 @@ fn file_response(
     };
     let mut response = request(file_url(source, &file.url)?)?;
     let expected = file.bytes.ok_or("Missing expected byte size")?;
+    if source == Source::Kitpile {
+        let url = crate::kitpile::redirect(&response, file, revision)?;
+        response = request(url)?;
+    }
     let mut checksum = None;
     if source == Source::HuggingFace {
         let (cdn, sha) = crate::huggingface::redirect(&response, Some(expected))?;
@@ -588,6 +630,17 @@ fn file_response(
         return Err(http::status_error(source, &response));
     }
     let headers = response.headers();
+    if source == Source::Kitpile
+        && (response.content_length() != Some(expected)
+            || !matches!(
+                headers
+                    .get(header::CONTENT_TYPE)
+                    .and_then(|s| s.to_str().ok()),
+                Some("model/gltf-binary" | "application/octet-stream" | "image/png")
+            ))
+    {
+        return Err("Kitpile file type or delivery length changed".into());
+    }
     if matches!(source, Source::ThreeDAssets | Source::Kitbitz) {
         let expected = file.md5.as_ref().ok_or("Missing reviewed file validator")?;
         if !headers
@@ -686,7 +739,79 @@ fn validate_output(mut output: File, format: &str, length: u64) -> Result<()> {
     if format == "svg" {
         crate::svg::check(&mut output)?;
     }
+    if format == "mtl" {
+        output.rewind().map_err(|e| e.to_string())?;
+        let mut body = String::new();
+        output
+            .take((16 << 10) + 1)
+            .read_to_string(&mut body)
+            .map_err(|_| "Invalid material library")?;
+        check_material(&body)?;
+    }
     Ok(())
+}
+
+fn check_material(body: &str) -> Result<()> {
+    if body.len() > 16 << 10 {
+        return Err("Material file exceeds this release's budget".into());
+    }
+    let mut count = 0;
+    for line in body
+        .lines()
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && !s.starts_with('#'))
+    {
+        let mut fields = line.split_whitespace();
+        match fields.next() {
+            Some("newmtl") if fields.next().is_some() => {
+                count += 1;
+            }
+            Some(field @ ("Ka" | "Kd" | "Ks" | "Ke" | "Ns" | "Ni" | "illum" | "d" | "Tr"))
+                if count > 0 =>
+            {
+                let expected = if field.starts_with('K') { 3 } else { 1 };
+                if fields.clone().count() != expected
+                    || !fields.all(|s| s.parse::<f32>().is_ok_and(|n| n.is_finite()))
+                {
+                    return Err("Malformed numeric material value".into());
+                }
+            }
+            Some("map_Kd")
+                if count > 0
+                    && body.starts_with("# Created by Kenney (www.kenney.nl)")
+                    && fields.next() == Some("Textures/colormap.png")
+                    && fields.next().is_none() => {}
+            _ => return Err("Unexpected material instruction or external reference".into()),
+        }
+    }
+    if count == 0 {
+        return Err("No declared materials".into());
+    }
+    Ok(())
+}
+
+#[test]
+fn checked_material_records_reject_external_texture_instructions() {
+    let prefix = "# Created by Kenney (www.kenney.nl)\nnewmtl colormap\nKd 1 1 1\nmap_Kd ";
+    assert!(check_material(&format!("{prefix}Textures/colormap.png")).is_ok());
+    for rejected in [
+        "../Textures/colormap.png",
+        "https://example.org/x",
+        "Textures/another.png",
+        "Textures/colormap.png x",
+    ] {
+        assert!(check_material(&format!("{prefix}{rejected}")).is_err());
+    }
+    assert!(check_material("# Blender MTL File\nnewmtl water\nKd 0.1 0.2 0.3\nillum 2").is_ok());
+    for unsafe_line in [
+        "map_Kd ../x.png",
+        "bump https://host/file",
+        "newmtl",
+        "illum NaN",
+        "Kd 0.0",
+    ] {
+        assert!(check_material(&format!("newmtl water\n{unsafe_line}")).is_err());
+    }
 }
 
 impl Deferred {
@@ -773,6 +898,11 @@ fn validate_signature(format: &str, head: &[u8], length: u64) -> Result<()> {
                     .any(|s| head.starts_with(s.as_bytes()))
         }
         "mtlx" => head.starts_with(b"<?xml") || head.starts_with(b"<materialx"),
+        "mtl" => {
+            (head.starts_with(b"# Blender MTL File")
+                || head.starts_with(b"# Created by Kenney (www.kenney.nl)"))
+                && length <= 16 << 10
+        }
         "bin" => true, // Only allowed as a referenced file with expected provider hash.
         _ => false,
     };
@@ -821,6 +951,7 @@ impl FileHashes {
 fn fetch_one<F: FnMut(u64, Option<u64>) -> bool>(
     source: Source,
     choice: &Variant,
+    revision: Option<&str>,
     staging: &Path,
     meter: &mut Meter<'_, F>,
 ) -> Result<DownloadedFile> {
@@ -828,7 +959,7 @@ fn fetch_one<F: FnMut(u64, Option<u64>) -> bool>(
     let length = choice.bytes.ok_or("Missing file length")?;
     meter.report(0)?;
     meter.wait()?;
-    let (mut response, mut evidence) = file_response(source, choice, None)?;
+    let (mut response, mut evidence) = file_response(source, choice, revision, None)?;
     let mut retries = 0;
     let mut buffer = vec![0u8; 128 * 1024];
     let mut hashes = FileHashes::new(choice, &evidence, length);
@@ -881,8 +1012,12 @@ fn fetch_one<F: FnMut(u64, Option<u64>) -> bool>(
                 out.sync_data().map_err(|e| e.to_string())?;
             }
             meter.wait()?;
-            (response, evidence) =
-                file_response(source, choice, reuse.then_some((received, &evidence)))?;
+            (response, evidence) = file_response(
+                source,
+                choice,
+                revision,
+                reuse.then_some((received, &evidence)),
+            )?;
             if buffered.is_some_and(|stamp| stamp != evidence.stamp()) {
                 return Err("File validator changed after pause".into());
             }
@@ -979,7 +1114,7 @@ fn select(asset: &RemoteAsset, requested: Option<&str>) -> Result<Variant> {
             .first()
             .ok_or("No supported file available")?,
     };
-    if choice.filename.contains('/') || choice.format == "bin" {
+    if choice.filename.contains('/') || matches!(choice.format.as_str(), "bin" | "mtl") {
         return Err("A dependency cannot be selected as the main file".into());
     }
     let mut seen = HashSet::new();
@@ -996,7 +1131,7 @@ fn select(asset: &RemoteAsset, requested: Option<&str>) -> Result<Variant> {
 }
 
 fn acquire(
-    asset: RemoteAsset,
+    mut asset: RemoteAsset,
     variant: Variant,
     dir: &Path,
     control: &TransferControl,
@@ -1023,22 +1158,61 @@ fn acquire(
         .prefix("asset-")
         .tempdir_in(dir)
         .map_err(|e| e.to_string())?;
-    let main = fetch_one(source, &variant, staging.path(), &mut meter)?;
+    let main = fetch_one(
+        source,
+        &variant,
+        asset.version.as_deref(),
+        staging.path(),
+        &mut meter,
+    )?;
+    if source == Source::Kitpile
+        && !crate::kitpile::digest_matches(asset.version.as_deref(), &main.sha256)
+    {
+        return Err("File SHA-256 prefix differs from the Kitpile delivery revision".into());
+    }
     if matches!(
         source,
         Source::FreeSoundEffects
             | Source::Kenney
             | Source::FreesoundLoops
             | Source::GithubIcons
+            | Source::Godot
             | Source::Blender
             | Source::OgaKenney
-    ) && asset.metadata["sha256"] != main.sha256
+            | Source::OgaQuaternius
+    ) && asset.transfer_digest(&variant.id) != &main.sha256
     {
         return Err("Catalog SHA-256 mismatch. File discarded".into());
     }
     let mut dependencies = Vec::new();
     for file in &variant.includes {
-        dependencies.push(fetch_one(source, file, staging.path(), &mut meter)?)
+        let downloaded = fetch_one(
+            source,
+            file,
+            asset.version.as_deref(),
+            staging.path(),
+            &mut meter,
+        )?;
+        if matches!(source, Source::OgaKenney | Source::OgaQuaternius)
+            && asset.metadata["dependency_sha256"][file.filename.as_str()] != downloaded.sha256
+        {
+            return Err("Companion SHA-256 mismatch. Bundle discarded".into());
+        }
+        dependencies.push(downloaded)
+    }
+    if matches!(source, Source::OgaQuaternius | Source::OgaKenney)
+        && asset.metadata["variant_sha256"].is_object()
+    {
+        asset.metadata["sha256"] = main.sha256.clone().into();
+        asset.metadata["original_filename"] = variant.filename.clone().into();
+        asset.metadata["archive_member"] = asset.metadata["variant_members"][&variant.id].clone();
+        asset.metadata["relative_path"] = asset.metadata["variant_paths"][&variant.id].clone();
+        if let Some(member) = asset.metadata["variant_palette_members"][&variant.id]
+            .as_str()
+            .map(str::to_owned)
+        {
+            asset.metadata["dependency_members"]["Textures/colormap.png"] = member.into();
+        }
     }
     meter.report(0)?;
     meter.wait()?;
@@ -1172,7 +1346,8 @@ fn checked_selection(
         || expected.version != actual.version
         || expected.creator != actual.creator
         || expected.license_url != actual.license_url
-        || expected.metadata["sha256"] != actual.metadata["sha256"]
+        || expected.transfer_digest(variant) != actual.transfer_digest(variant)
+        || expected.metadata["dependency_sha256"] != actual.metadata["dependency_sha256"]
         || expected.url != actual.url
     {
         return Err("Offer changed. Review the updated source, rights and files".into());

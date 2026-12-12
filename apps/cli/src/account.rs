@@ -5,6 +5,7 @@ use mw_sdk::{
 };
 use serde_json::json;
 use std::path::PathBuf;
+mod sync;
 #[derive(Args)]
 pub struct Options {
     #[command(subcommand)]
@@ -12,6 +13,10 @@ pub struct Options {
 }
 #[derive(Subcommand)]
 enum Account {
+    /// GitHub readiness and the next action without an account identifier.
+    Status,
+    /// Review a GitHub public star or follow. Only apply can change the account.
+    Sync(sync::Options),
     /// Show verified official account and library links. Does not contact the sites.
     Sites {
         #[arg(long)]
@@ -62,6 +67,11 @@ enum Github {
 }
 pub fn run(opt: Options) -> Result<(), Box<dyn std::error::Error>> {
     let action = match opt.action {
+        Account::Status => {
+            println!("{}", serde_json::to_string_pretty(&accounts::status())?);
+            return Ok(());
+        }
+        Account::Sync(options) => return sync::run(options),
         Account::Sites { query } => {
             let routes = mw_sdk::directory::search(query.as_deref().unwrap_or_default())?;
             println!("{}", serde_json::to_string_pretty(&routes)?);

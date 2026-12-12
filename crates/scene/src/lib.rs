@@ -6,16 +6,22 @@ mod edit;
 mod harbor;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod host;
+mod interaction;
+mod navigation;
 mod play;
+mod terrain;
 #[cfg(target_arch = "wasm32")]
 mod web;
 
 pub use animation::*;
 pub use edit::{Command, Editor};
+pub use interaction::{Action, Interaction, When};
+pub use navigation::{NavTile, Navigation};
 pub use play::{Input, Simulation};
 use rapier3d::glamx::{EulerRot, Mat4, Quat, Vec3 as Vector};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+pub use terrain::{Grid, Pattern};
 
 pub type Vec3 = [f32; 3];
 pub type Id = u64;
@@ -115,6 +121,8 @@ pub enum Kind {
     Light,
     Spawn,
     Objective,
+    Npc,
+    Enemy,
     Box,
     Camera,
     Terrain,
@@ -163,6 +171,8 @@ impl Node {
             Kind::Light => [255, 207, 105, 255],
             Kind::Spawn => [86, 209, 171, 255],
             Kind::Objective => [255, 160, 77, 255],
+            Kind::Npc => [27, 153, 149, 255],
+            Kind::Enemy => [196, 71, 72, 255],
             Kind::Terrain => [94, 119, 108, 255],
             _ => [156, 179, 199, 255],
         };
@@ -179,7 +189,26 @@ impl Node {
             body,
             velocity: [0.; 3],
             color,
-            components: Components::default(),
+            components: Components {
+                interaction: match kind {
+                    Kind::Npc => Some(Interaction {
+                        when: When::Use,
+                        action: Action::Message,
+                        target: None,
+                        radius: 2.,
+                        message: "Welcome to the harbor.".into(),
+                    }),
+                    Kind::Enemy => Some(Interaction {
+                        when: When::Nearby,
+                        action: Action::Respawn,
+                        target: None,
+                        radius: 0.8,
+                        message: "Back to the starting point.".into(),
+                    }),
+                    _ => None,
+                },
+                ..Default::default()
+            },
         }
     }
     fn validate(&self) -> Result<()> {
@@ -321,6 +350,7 @@ impl Scene {
                 .or_default()
                 .push(node);
         }
+        self.validate_links()?;
         let mut resolved = BTreeMap::new();
         let mut stack = vec![(0, World::default())];
         while let Some((id, parent)) = stack.pop() {

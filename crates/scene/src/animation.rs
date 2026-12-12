@@ -17,6 +17,10 @@ pub struct Components {
     pub collider: Option<Collider>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub light: Option<Light>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grid: Option<Grid>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interaction: Option<Interaction>,
 }
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -81,6 +85,12 @@ impl Components {
         self == &Self::default()
     }
     pub(crate) fn validate(&self, node: &Node) -> Result<()> {
+        if let Some(recipe) = &self.grid {
+            if node.kind != Kind::Group {
+                return Err("Generated terrain belongs to a group".into());
+            }
+            recipe.validate()?;
+        }
         if let Some(track) = &self.timeline {
             if track.keys.is_empty()
                 || track.keys.len() > 4096
@@ -187,11 +197,15 @@ impl Timeline {
 impl Scene {
     /// A non-destructive editor preview. Render the authored document again to leave the playhead.
     pub fn preview_frame(&self, frame: u32) -> Result<Vec<f32>> {
+        self.animation_frame(frame, false)
+    }
+    /// Play the time-based visual tracks in games that already own their physics world.
+    pub fn animation_frame(&self, frame: u32, playback: bool) -> Result<Vec<f32>> {
         self.validate()?;
         let mut sample = self.clone();
         for node in &mut sample.nodes {
             if let Some(track) = &node.components.timeline {
-                node.transform = track.sample(node.transform, frame.into(), false);
+                node.transform = track.sample(node.transform, frame.into(), playback);
             }
         }
         sample.render_layout()
