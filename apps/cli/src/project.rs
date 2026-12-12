@@ -1,4 +1,4 @@
-//! Read-only project handoff checks. Writes stay in "mw library export".
+//! Asset project review, integrity checks and explicit recovery.
 use clap::{Args, Subcommand};
 use mw_sdk::{Settings, library::Library, projects};
 use serde_json::json;
@@ -31,6 +31,17 @@ enum Action {
         #[arg(long)]
         projects_from: Option<PathBuf>,
     },
+    /// Review recovery of one missing original from a verified portable package.
+    Recover {
+        directory: PathBuf,
+        id: String,
+        /// A separately retained SHA-256 fingerprint of the package manifest.
+        #[arg(long)]
+        fingerprint: String,
+        /// Repair missing bytes or reconnect a missing link to its package copy.
+        #[arg(long)]
+        apply: bool,
+    },
     /// Verify a folder containing assets.json and CREDITS.txt.
     Check {
         directory: PathBuf,
@@ -55,6 +66,20 @@ pub fn run(o: Options) -> Result<(), Box<dyn std::error::Error>> {
         Action::Credits { ids } => json!(projects::credits(&library()?, &ids)?),
         Action::Usage { id, projects_from } => {
             json!(projects::usage(&library()?, &id, projects_from.as_deref())?)
+        }
+        Action::Recover {
+            directory,
+            id,
+            fingerprint,
+            apply,
+        } => {
+            json!(projects::recover(
+                &library()?,
+                &directory,
+                &id,
+                &fingerprint,
+                apply
+            )?)
         }
         Action::Check {
             directory,

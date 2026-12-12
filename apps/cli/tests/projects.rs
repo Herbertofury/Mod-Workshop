@@ -388,3 +388,273 @@ fn personal_collection_names_require_a_distinct_read_grant() {
     );
     assert_eq!(out[1], direct);
 }
+
+#[test]
+fn explicit_nested_companions_resolve_without_a_directory_scan() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    let source = d.join("incoming/model");
+    fs::create_dir_all(source.join("maps")).unwrap();
+    fs::write(
+        source.join("asset.gltf"),
+        serde_json::to_vec(&json!({
+            "asset":{"version":"2.0"},"buffers":[{"uri":"mesh.bin","byteLength":12}],
+            "images":[{"uri":"maps/pattern.png"}]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(source.join("mesh.bin"), [0; 12]).unwrap();
+    fs::write(source.join("notes.txt"), "PRIVATE-UNRELATED").unwrap();
+    image::RgbaImage::new(4, 4)
+        .save(source.join("maps/pattern.png"))
+        .unwrap();
+    let args = [
+        "library",
+        "--root",
+        "lib",
+        "import",
+        "incoming/model/asset.gltf",
+        "--dependency",
+        "mesh.bin",
+        "--dependency",
+        "maps/pattern.png",
+    ];
+    let mut clash = cli(d);
+    assert!(
+        !clash
+            .args(args)
+            .arg("--link")
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    let request = json!({"path":"model/asset.gltf","dependencies":["mesh.bin","maps/pattern.png"]});
+    let calls = [("import", request.clone())];
+    assert_eq!(mcp(d, &[], &calls)[0]["status"], "error");
+    let grant = ["--import-from", "incoming"];
+    for list in [
+        json!(["mesh.bin"]),
+        json!(["mesh.bin", "maps/pattern.png", "notes.txt"]),
+        json!(["mesh.bin", "../maps/pattern.png"]),
+        json!(["mesh.bin", "maps/pattern.png", "MESH.BIN"]),
+        json!(["mesh.bin", "maps/pattern.png", "C:\\elsewhere.txt"]),
+        json!(["mesh.bin", "maps/pattern.png", "..\\private.txt"]),
+        json!("maps/pattern.png"),
+    ] {
+        let denied = mcp(
+            d,
+            &grant,
+            &[(
+                "import",
+                json!({"path":"model/asset.gltf","dependencies":list}),
+            )],
+        );
+        assert_eq!(denied[0]["status"], "error");
+    }
+    assert!(
+        Library::open(d.join("lib"))
+            .unwrap()
+            .list()
+            .unwrap()
+            .is_empty()
+    );
+    let item = run(d, &args);
+    let id = item["id"].as_str().unwrap();
+    assert_eq!(item["dependencies"].as_array().unwrap().len(), 2);
+    let approved = mcp(d, &grant, &calls);
+    assert_eq!(approved[0]["asset"]["id"], id);
+    let plan = run(d, &["project", "--root", "lib", "review", "Sample", id]);
+    assert_eq!(plan["reference_ready"], true);
+    assert_eq!(plan["file_count"], 3);
+    assert_eq!(plan["package_ready"], false);
+    assert_eq!(
+        Library::open(d.join("lib")).unwrap().list().unwrap().len(),
+        1
+    );
+    assert_eq!(
+        fs::read_to_string(source.join("notes.txt")).unwrap(),
+        "PRIVATE-UNRELATED"
+    );
+}
+
+#[test]
+fn pinned_package_recovers_missing_links_and_files_then_recreates_the_same_pixels() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    let linked = inputs(d).remove(0);
+    let lib = Library::open(d.join("lib")).unwrap();
+    let original = d.join("managed.png");
+    let pixels = image::RgbaImage::from_fn(32, 24, |x, y| image::Rgba([x as u8, y as u8, 87, 255]));
+    pixels.save(&original).unwrap();
+    let stored = lib
+        .import(
+            &original,
+            Source {
+                license: "CC0-1.0".into(),
+                ..Source::default()
+            },
+        )
+        .unwrap();
+    let managed = stored.id.as_str();
+    let main = lib.path(&stored).unwrap();
+    let payload = "projects/Backup";
+    let export = run(
+        d,
+        &[
+            "library",
+            "--root",
+            "lib",
+            "export",
+            payload,
+            "--project",
+            "Backup",
+            &linked,
+            managed,
+        ],
+    );
+    let pin = export["manifest_sha256"].as_str().unwrap();
+    run(
+        d,
+        &[
+            "library",
+            "--root",
+            "lib",
+            "export",
+            "projects/Working",
+            "--project",
+            "Working",
+            "--reference",
+            &linked,
+            managed,
+        ],
+    );
+    let capture = |id: &str, folder: &str| {
+        let cmd = [
+            "preview", "--root", "lib", "--output", folder, "capture", id,
+        ];
+        let take = run(d, &cmd);
+        let latest = run(
+            d,
+            &["preview", "--root", "lib", "--output", folder, "latest", id],
+        );
+        assert_eq!(take, latest);
+        assert!(!take.to_string().contains("PRIVATE-"));
+        let image = Path::new(take["_bundle_dir"].as_str().unwrap()).join("artifacts/hero.png");
+        (
+            take["manifest"]["artifacts"][0]["sha256"].clone(),
+            image::open(image).unwrap().into_rgba8(),
+        )
+    };
+    let old_link = capture(&linked, "before");
+    let old_managed = capture(managed, "before");
+    fs::rename(d.join("art-0.png"), d.join("held-link.png")).unwrap();
+    fs::rename(&main, d.join("held-main.png")).unwrap();
+    let local = [
+        "project",
+        "--root",
+        "lib",
+        "check",
+        payload,
+        "--fingerprint",
+        pin,
+    ];
+    assert!(!cli(d).args(local).output().unwrap().status.success());
+    let verified = run(
+        d,
+        &[
+            "project",
+            "check",
+            payload,
+            "--portable",
+            "--fingerprint",
+            pin,
+        ],
+    );
+    assert_eq!(verified["files_checked"], 2);
+    let attempt = |id: &str, fingerprint: &str| {
+        let mut cmd = cli(d);
+        cmd.args([
+            "project",
+            "--root",
+            "lib",
+            "recover",
+            payload,
+            id,
+            "--fingerprint",
+            fingerprint,
+            "--apply",
+        ]);
+        cmd
+    };
+    let bad = "f".repeat(64);
+    assert!(!attempt(managed, &bad).output().unwrap().status.success());
+    assert!(!main.exists());
+    fs::write(&main, "different bytes").unwrap();
+    assert!(!attempt(managed, pin).output().unwrap().status.success());
+    assert_eq!(fs::read(&main).unwrap(), b"different bytes");
+    fs::rename(&main, d.join("held-different.png")).unwrap();
+    for (id, action) in [(managed, "repair"), (linked.as_str(), "relink")] {
+        let options = [
+            "project",
+            "--root",
+            "lib",
+            "recover",
+            payload,
+            id,
+            "--fingerprint",
+            pin,
+        ];
+        let review = run(d, &options);
+        assert_eq!(review["action"], action);
+        assert_eq!(review["applied"], false);
+        assert_eq!(review["missing_files"], 1);
+        assert!(
+            !cli(d)
+                .args([
+                    "preview", "--root", "lib", "--output", "before", "latest", id
+                ])
+                .output()
+                .unwrap()
+                .status
+                .success()
+        );
+        let mut options = options.to_vec();
+        options.push("--apply");
+        let done = run(d, &options);
+        assert_eq!(done["verified"], true);
+        assert_eq!(done["applied"], true);
+        assert_eq!(done["uses_package_for_link"], action == "relink");
+        let repeated = run(d, &options);
+        assert_eq!(repeated["action"], "unchanged");
+        assert_eq!(repeated["applied"], false);
+        assert_eq!(
+            run(d, &["library", "--root", "lib", "verify", id])["asset"]["id"],
+            id
+        );
+    }
+    let done = run(d, &local);
+    assert_eq!(done["matched_library"], true);
+    let working = run(
+        d,
+        &[
+            "library",
+            "--root",
+            "lib",
+            "resolve-project",
+            "projects/Working/assets.json",
+        ],
+    );
+    assert_eq!(working["paths"].as_array().unwrap().len(), 2);
+    assert!(!d.join("projects/Working/assets").exists());
+    assert!(!d.join("art-0.png").exists());
+    assert!(
+        lib.path(&lib.verify(&linked).unwrap())
+            .unwrap()
+            .starts_with(d.join(payload))
+    );
+    assert_eq!(old_link, capture(&linked, "after"));
+    assert_eq!(old_managed, capture(managed, "after"));
+    assert_eq!(pixels, old_managed.1);
+}

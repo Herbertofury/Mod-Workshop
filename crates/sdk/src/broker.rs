@@ -159,8 +159,8 @@ const SPEC: &[(&str, &str, &str)] = &[
     ("verify", "Check original hash and metadata", "id!"),
     (
         "import",
-        "Import an authorized relative file under the import directory",
-        "path! listing title creator license version game franchise",
+        "Import one relative file under the import grant. Optional dependencies are relative to its parent.",
+        "path! dependencies listing title creator license version game franchise",
     ),
     (
         "edit",
@@ -216,6 +216,9 @@ fn schema((name, desc, fields): &(&str, &str, &str)) -> Value {
             }
             "fingerprint" => json!({"type":"string","pattern":"^[a-f0-9]{64}$"}),
             "fields" => json!({"type":"object","additionalProperties":{"type":"string"}}),
+            "dependencies" => {
+                json!({"type":"array","maxItems":16383,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":2048}})
+            }
             "expected_revision" | "rating" | "limit" | "offset" => {
                 json!({"type":"integer","minimum":0})
             }
@@ -493,30 +496,18 @@ fn execute_in(
             )
         }
         "import" => {
-            let dir = scope
-                .import
-                .as_ref()
-                .ok_or("Import scope required")?
-                .canonicalize()
-                .map_err(msg)?;
-            let relative = Path::new(s("path")?);
-            if relative
-                .components()
-                .any(|x| !matches!(x, std::path::Component::Normal(_)))
-            {
-                return Err("Use a relative path inside the import directory".into());
-            }
-            let p = dir.join(relative).canonicalize().map_err(msg)?;
-            if !p.starts_with(&dir) || !p.is_file() {
-                return Err("Outside import scope".into());
-            }
+            let dir = scope.import.as_deref().ok_or("Import scope required")?;
+            let p = crate::projects::scoped_input(dir, s("path")?)?;
             let mut fields = args;
-            fields
-                .as_object_mut()
-                .ok_or("Invalid import")?
-                .remove("path");
-            let origin: provenance::Provenance = serde_json::from_value(fields).map_err(msg)?;
-            wrap(lib.import(&p, origin.source()?).map_err(msg)?)
+            let record = fields.as_object_mut().ok_or("Invalid import")?;
+            record.remove("path");
+            let deps: Vec<String> = record.remove("dependencies")
+                .map(serde_json::from_value).transpose()
+                .map_err(|_| "Expected a list of companion filenames")?
+                .unwrap_or_default();
+            let origin: provenance::Provenance = serde_json::from_value(fields).map_err(|_| "Invalid import metadata")?;
+            wrap(crate::projects::import_bundle(lib, &p, origin.source()?, &deps)
+                .map_err(|_| "Check the selected files, formats and companion references")?)
         }
         "export" | "reference" | "project_review" | "project_usage" | "project_credits" | "project_check" => projects::call(lib,scope,op,args),
         "rebuild" if scope.edit => Ok(json!({"indexed":lib.rebuild().map_err(msg)?})),

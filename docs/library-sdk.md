@@ -63,7 +63,7 @@ Format references include the [Blender block layout](https://github.com/blender/
 
 ## Project use
 
-For an application or agent, start with the [project SDK](project-sdk.md). `mw_sdk::projects` adds selection review, dependency and public metadata checks, manifest hashes, attribution preview, scoped usage and standalone package checks. Use separate grants for agent reads (`--projects-from`) and writes (`--export-to`).
+For an application or agent, start with the [project SDK](project-sdk.md). `mw_sdk::projects` adds explicit companion import, selection review, dependency and public metadata checks, manifest hashes, attribution preview, scoped usage and standalone package checks. Use independent grants for imports (`--import-from`), project reads (`--projects-from`) and creation (`--export-to`). The [local recovery command](project-sdk.md#recover-missing-project-files) can restore missing bytes for an existing receipt from a separately verified package.
 
 Use `plan_reference(ids, project)` for a private reference and `plan_export(ids, project)` for a deployable package. Both resolve the selected receipts and verify their files. Neither writes a project or changes usage records. The returned `ProjectManifest::credits()` produces the exact text used for `CREDITS.txt`.
 

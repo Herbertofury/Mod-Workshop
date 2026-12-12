@@ -317,6 +317,12 @@ fn public_release_credits_use_exact_pinned_listing_and_license_paths() {
             "LICENSE.txt",
         ),
         (
+            "superpowers",
+            "https://github.com/sparklinlabs/superpowers-asset-packs/blob/e8674a03ab4456802f71f848c4df79eccca23f7a",
+            "backgrounds/backgrounds/1.png",
+            "LICENSE.txt",
+        ),
+        (
             "kaykit",
             "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/blob/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07",
             "addons/kaykit_dungeon_remastered/Assets/gltf/banner_blue.gltf.glb",
@@ -338,4 +344,73 @@ fn public_release_credits_use_exact_pinned_listing_and_license_paths() {
         let item = lib.import(&path, src).unwrap();
         assert!(projects::credits(&lib, &[item.id]).is_err());
     }
+}
+
+#[test]
+fn nested_text_layers_require_only_their_selected_files() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    let (lib, _) = fixture(root);
+    fs::create_dir(root.join("layers")).unwrap();
+    let main = root.join("assembly.usda");
+    fs::write(&main, "#usda 1.0\n(\nsubLayers = [@layers/mesh.usda@]\n)\n").unwrap();
+    fs::write(
+        root.join("layers/mesh.usda"),
+        "#usda 1.0\ndef Mesh \"Panel\" {\n asset texture = @map.png@\n}\n",
+    )
+    .unwrap();
+    image::RgbaImage::new(4, 4)
+        .save(root.join("layers/map.png"))
+        .unwrap();
+    let selected = ["layers/mesh.usda".into(), "layers/map.png".into()];
+    assert!(projects::import_bundle(&lib, &main, source(), &selected[..1]).is_err());
+    assert!(projects::import_bundle(&lib, &main, source(), &selected[1..]).is_err());
+    let item = projects::import_bundle(&lib, &main, source(), &selected).unwrap();
+    let dir = root.join("LayersPackage");
+    let receipt = projects::publish(&lib, &[item.id], &dir, "Layers", false, None).unwrap();
+    let report = projects::check(None, &dir, Some(&receipt.manifest_sha256)).unwrap();
+    assert_eq!(report.files_checked, 3);
+}
+
+#[test]
+fn recovery_checks_every_companion_and_keeps_healthy_bytes_untouched() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    let (lib, id) = fixture(root);
+    let item = lib.verify(&id).unwrap();
+    let main = lib.path(&item).unwrap();
+    let dir = root.join("Backup");
+    let receipt =
+        projects::publish(&lib, std::slice::from_ref(&id), &dir, "Backup", false, None).unwrap();
+    let recover = |apply| projects::recover(&lib, &dir, &id, &receipt.manifest_sha256, apply);
+    let original_time = main.metadata().unwrap().modified().unwrap();
+    let texture = main.with_file_name("texture.png");
+    let vertices = main.with_file_name("vertices.bin");
+    let saved_texture = root.join("held_texture.png");
+    fs::rename(&texture, &saved_texture).unwrap();
+    fs::rename(&vertices, root.join("held_vertices.bin")).unwrap();
+    let review = recover(false).unwrap();
+    assert_eq!(review.action, "repair");
+    assert_eq!(review.missing_files, 2);
+    assert_eq!(
+        review.missing_bytes,
+        saved_texture.metadata().unwrap().len() + 12
+    );
+    assert!(!texture.exists() && !vertices.exists());
+    fs::write(&vertices, [1; 12]).unwrap();
+    assert!(recover(true).is_err());
+    assert!(!texture.exists());
+    assert_eq!(fs::read(&vertices).unwrap(), [1; 12]);
+    fs::rename(&vertices, root.join("held_unrelated.bin")).unwrap();
+    let result = recover(true).unwrap();
+    assert!(result.applied && result.verified);
+    assert_eq!(main.metadata().unwrap().modified().unwrap(), original_time);
+    assert_eq!(
+        fs::read(&texture).unwrap(),
+        fs::read(&saved_texture).unwrap()
+    );
+    assert_eq!(lib.verify(&id).unwrap().notes, "PRIVATE-NOTES");
+    let copy = Library::open(root.join("fresh")).unwrap();
+    assert!(projects::recover(&copy, &dir, &id, &receipt.manifest_sha256, true).is_err());
+    assert!(copy.list().unwrap().is_empty());
 }

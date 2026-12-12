@@ -141,6 +141,9 @@ enum Action {
         path: PathBuf,
         #[arg(long)]
         link: bool,
+        /// Repeat for each companion file, relative to the primary file's folder.
+        #[arg(long = "dependency", conflicts_with = "link", value_name = "FILE")]
+        dependencies: Vec<String>,
         /// Record a recognized public item URL, never a private delivery link.
         #[arg(long)]
         listing: Option<String>,
@@ -329,6 +332,7 @@ pub fn run(o: Options) -> Result<(), Box<dyn std::error::Error>> {
         Action::Import {
             path,
             link,
+            dependencies,
             listing,
             title,
             creator,
@@ -351,7 +355,7 @@ pub fn run(o: Options) -> Result<(), Box<dyn std::error::Error>> {
             json!(if link {
                 l.link(&path, source)?
             } else {
-                l.import(&path, source)?
+                mw_sdk::projects::import_bundle(&l, &path, source, &dependencies)?
             })
         }
         Action::Index { folder } => json!(Library::open(&root)?.index(&folder)?),

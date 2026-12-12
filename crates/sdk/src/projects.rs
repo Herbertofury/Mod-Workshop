@@ -7,9 +7,11 @@ use std::{collections::BTreeSet, io::Read, path::Component};
 
 mod files;
 mod privacy;
-pub use files::{check, import_bundle};
+mod recovery;
 pub(crate) use files::scoped_input;
+pub use files::{check, import_bundle};
 pub(crate) use privacy::{for_agent, plain};
+pub use recovery::{Recovery, recover};
 
 const LIMIT: usize = 1024;
 const INVALID: &str = "Expected a scoped Workshop asset project";

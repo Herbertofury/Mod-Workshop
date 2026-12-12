@@ -40,7 +40,7 @@ fn relative(path: &str) -> bool {
         && path.split('/').count() <= 64
         && path.split('/').all(component)
 }
-fn metadata(path: &Path) -> Result<fs::Metadata> {
+pub(super) fn metadata(path: &Path) -> Result<fs::Metadata> {
     let m = fs::symlink_metadata(path).map_err(|_| CONTENT)?;
     #[cfg(windows)]
     {
@@ -85,7 +85,7 @@ fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
     }
     Ok(bytes)
 }
-fn verify_file(path: &Path, bytes: u64, digest: &str) -> Result<()> {
+pub(super) fn verify_file(path: &Path, bytes: u64, digest: &str) -> Result<()> {
     let m = metadata(path)?;
     if !m.is_file() || m.len() != bytes {
         return Err(CONTENT.into());
@@ -198,9 +198,7 @@ fn material_references(
 }
 
 fn inspect_bundle(path: &Path, names: &BTreeSet<&str>, data: &Value) -> Result<()> {
-    if data["inspection_error"].is_string()
-        || data["unresolved_references"] == true
-    {
+    if data["inspection_error"].is_string() || data["unresolved_references"] == true {
         return Err(INCOMPLETE.into());
     }
     // Follow declared names only within the caller's explicit file selection.
@@ -211,18 +209,25 @@ fn inspect_bundle(path: &Path, names: &BTreeSet<&str>, data: &Value) -> Result<(
         .unwrap_or("")
         .to_ascii_lowercase();
     let mut pending = data["dependencies"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .map(str::to_owned)
-            .collect::<BTreeSet<_>>();
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect::<BTreeSet<_>>();
     if format == "fbx" {
         // The FBX reader covers geometry only. Limit explicit companions to
         // texture images. Do not infer a path from an embedded FBX property.
         for name in names {
-            let ext = name.rsplit('.').next().unwrap_or_default().to_ascii_lowercase();
-            if !matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "tif" | "tiff" | "webp" | "tga" | "bmp" | "exr") {
+            let ext = name
+                .rsplit('.')
+                .next()
+                .unwrap_or_default()
+                .to_ascii_lowercase();
+            if !matches!(
+                ext.as_str(),
+                "png" | "jpg" | "jpeg" | "tif" | "tiff" | "webp" | "tga" | "bmp" | "exr"
+            ) {
                 return Err(INCOMPLETE.into());
             }
             pending.insert((*name).to_owned());
@@ -250,7 +255,7 @@ fn inspect_bundle(path: &Path, names: &BTreeSet<&str>, data: &Value) -> Result<(
             let child = reference.as_str().ok_or(INCOMPLETE)?;
             let target = match name.rsplit_once('/') {
                 Some((prefix, _)) => format!("{prefix}/{child}"),
-                None => child.to_owned()
+                None => child.to_owned(),
             };
             if !names.contains(target.as_str()) {
                 return Err(INCOMPLETE.into());
@@ -265,7 +270,7 @@ fn inspect_bundle(path: &Path, names: &BTreeSet<&str>, data: &Value) -> Result<(
 }
 
 pub(super) fn dependencies(path: &Path, row: &ProjectAsset, data: &Value) -> Result<()> {
-    let names = row.dependencies.iter().map(|d|d.path.as_str()).collect();
+    let names = row.dependencies.iter().map(|d| d.path.as_str()).collect();
     inspect_bundle(path, &names, data)
 }
 
@@ -277,24 +282,32 @@ pub(crate) fn scoped_input(root: &Path, label: &str) -> Result<PathBuf> {
     }
     let file = folder(root)?.join(name);
     folder(file.parent().ok_or(CONTENT)?)?;
-    if !metadata(&file)?.is_file() { return Err(CONTENT.into()); }
+    if !metadata(&file)?.is_file() {
+        return Err(CONTENT.into());
+    }
     Ok(file)
 }
 
 /// Import an explicit group under the primary file's parent. Empty selections
 /// retain single-file import behavior, including recoverable partial assets.
-pub fn import_bundle(lib: &Library, main: &Path, source: Source, companions: &[String]) -> Result<Asset> {
+pub fn import_bundle(
+    lib: &Library,
+    main: &Path,
+    source: Source,
+    companions: &[String],
+) -> Result<Asset> {
     if companions.is_empty() {
         return lib.import(main, source).map_err(msg);
     }
-    if companions.len() >= MAX_FILES || main.components().any(|c| matches!(c, Component::ParentDir)) {
+    if companions.len() >= MAX_FILES || main.components().any(|c| matches!(c, Component::ParentDir))
+    {
         return Err("Check the primary file and companion count".into());
     }
     let main = std::path::absolute(main).map_err(|_| CONTENT)?;
     let base = main.parent().ok_or(CONTENT)?;
-    let filename = main.file_name().and_then(|f|f.to_str()).ok_or(CONTENT)?;
+    let filename = main.file_name().and_then(|f| f.to_str()).ok_or(CONTENT)?;
     let main = scoped_input(base, filename)?;
-    let normalized: Vec<_> = companions.iter().map(|s|s.replace('\\', "/")).collect();
+    let normalized: Vec<_> = companions.iter().map(|s| s.replace('\\', "/")).collect();
     let mut unique = BTreeSet::from([filename.to_lowercase()]);
     for name in &normalized {
         if !relative(name) || !unique.insert(name.to_lowercase()) {
@@ -304,7 +317,7 @@ pub fn import_bundle(lib: &Library, main: &Path, source: Source, companions: &[S
     let names = normalized.iter().map(String::as_str).collect();
     let data = library::inspect_asset_file(&main).map_err(|_| INCOMPLETE)?;
     inspect_bundle(&main, &names, &data)?;
-    let files = normalized.iter().map(|n|base.join(n)).collect::<Vec<_>>();
+    let files = normalized.iter().map(|n| base.join(n)).collect::<Vec<_>>();
     lib.import_bundle(&main, source, &files).map_err(msg)
 }
 
