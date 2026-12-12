@@ -69,7 +69,7 @@ $files = [ordered]@{
 }
 $skillName='skills/cli-anything-mod-workshop/SKILL.md'
 $files[$skillName]="$repo/$skillName"
-foreach ($doc in @('getting-started.md','third-party.md','qualification.md','scene-sdk.md','library-sdk.md','source-integrations.md','account-sources.md','pack-authoring.md','native-comparison.md','account-sync.md','intelligence.md','workshop-browser.md')) {
+foreach ($doc in @('getting-started.md','third-party.md','qualification.md','scene-sdk.md','library-sdk.md','source-integrations.md','account-sources.md','pack-authoring.md','native-comparison.md','account-sync.md','intelligence.md','workshop-browser.md','creative-recipes.md')) {
  if (Test-Path -LiteralPath "$repo/docs/$doc") {
   $files["docs/$doc"]="$repo/docs/$doc"
   if ($old.Contains($doc)) { $files[$doc]="$repo/docs/$doc" }

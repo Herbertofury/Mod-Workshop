@@ -8,11 +8,14 @@ use std::{
     process::{Command, Output},
 };
 fn run(dir: &Path, args: &[&str]) -> Output {
+    command(dir, "app", args)
+}
+fn command(dir: &Path, group: &str, args: &[&str]) -> Output {
     let exe =
         std::env::var_os("MW_TEST_RECIPE_CLI").unwrap_or_else(|| env!("CARGO_BIN_EXE_mw").into());
     Command::new(exe)
         .current_dir(dir)
-        .args(["--json", "app", "--root", "library"])
+        .args(["--json", group, "--root", "library"])
         .args(args)
         .output()
         .unwrap()
@@ -169,6 +172,22 @@ fn single_and_batch_static_mesh_cli_retain_originals() {
     );
     let converted = ok(root, &["convert", &id, "glb-static"]);
     assert_eq!(converted["technical"]["triangles"], 1);
+    let body = serde_json::json!({"id":id,"format":"glb-static"}).to_string();
+    assert!(
+        !command(root, "library", &["call", "convert", &body])
+            .status
+            .success()
+    );
+    let scoped = command(
+        root,
+        "library",
+        &["call", "convert", &body, "--allow-convert"],
+    );
+    assert!(scoped.status.success());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&scoped.stdout).unwrap()["asset"]["id"],
+        converted["id"]
+    );
     let batch = ok(root, &["batch", "glb-static", &id, &id]);
     assert_eq!(batch[0]["asset"], converted["id"]);
     assert_eq!(batch.as_array().unwrap().len(), 1);
@@ -178,6 +197,61 @@ fn single_and_batch_static_mesh_cli_retain_originals() {
     assert!(report[0]["error"].is_string());
     assert_eq!(report[1]["asset"], converted["id"]);
     assert_eq!(fs::read(path).unwrap(), src);
+}
+
+#[test]
+fn cli_checks_avatar_metadata_before_conversion() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let lib = Library::open(root.join("library")).unwrap();
+    let path = root.join("triangle.obj");
+    fs::write(&path, b"v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n").unwrap();
+    let id = lib.link(&path, Source::default()).unwrap().id;
+    let output = ok(root, &["convert", &id, "glb-static"]);
+    let bytes = fs::read(lib.root().join(output["path"].as_str().unwrap())).unwrap();
+    let end = 20 + u32::from_le_bytes(bytes[12..16].try_into().unwrap()) as usize;
+    let mut doc: Value = serde_json::from_slice(&bytes[20..end]).unwrap();
+    for (extension, meta, allowed) in [
+        (
+            "VRMC_vrm",
+            serde_json::json!({"modification":"allowModification"}),
+            true,
+        ),
+        (
+            "VRMC_vrm",
+            serde_json::json!({"modification":"prohibited"}),
+            false,
+        ),
+        ("VRMC_vrm", serde_json::json!({}), false),
+        ("VRM", serde_json::json!({"licenseName":"CC_BY_ND"}), false),
+    ] {
+        doc["extensionsUsed"] = serde_json::json!([extension]);
+        doc["extensions"] = serde_json::json!({(extension):{"meta":meta}});
+        let mut chunk = serde_json::to_vec(&doc).unwrap();
+        chunk.resize(chunk.len().next_multiple_of(4), b' ');
+        let mut glb = bytes[..20].to_vec();
+        glb[12..16].copy_from_slice(&(chunk.len() as u32).to_le_bytes());
+        glb.extend_from_slice(&chunk);
+        glb.extend_from_slice(&bytes[end..]);
+        let length = glb.len() as u32;
+        glb[8..12].copy_from_slice(&length.to_le_bytes());
+        fs::write(root.join("fixture.vrm"), glb).unwrap();
+        // Call the selected binary for both import and export, so an older
+        // installed reader cannot get a newer library's permission metadata.
+        let imported = command(root, "library", &["import", "fixture.vrm"]);
+        assert!(imported.status.success());
+        let asset: Value = serde_json::from_slice(&imported.stdout).unwrap();
+        assert_eq!(
+            run(
+                root,
+                &["convert", asset["id"].as_str().unwrap(), "glb-static"]
+            )
+            .status
+            .success(),
+            allowed,
+            "{meta}"
+        );
+    }
 }
 
 #[test]

@@ -255,7 +255,11 @@ fn render(lib: &Library, ids: &[String], options: Options) -> Result<Product> {
         "app":"Mod Workshop","schema":SCHEMA,"format":"RGBA8888","image":PNG,
         "size":{"w":width,"h":height},"scale":"1","sha256":sha256,"options":options
     });
-    let json = serde_json::to_vec_pretty(&json!({"frames":frames,"meta":meta})).map_err(msg)?;
+    // Workspace feature unification can change serde_json's object order.
+    // Sort keys explicitly without reordering frames, UVs or other arrays.
+    let mut document = json!({"frames":frames,"meta":meta});
+    document.sort_all_objects();
+    let json = serde_json::to_vec_pretty(&document).map_err(msg)?;
     let key = hash(&json);
     let base = lib.root().join("Atlases").join(&key);
     let report = Report {
@@ -344,7 +348,7 @@ pub fn verify(lib: &Library, key: &str) -> Result<Report> {
     if hash(&bytes) != key {
         return Err("Atlas manifest digest mismatch".into());
     }
-    let doc: Value = serde_json::from_slice(&bytes).map_err(msg)?;
+    let mut doc: Value = serde_json::from_slice(&bytes).map_err(msg)?;
     if doc["meta"]["schema"] != SCHEMA {
         return Err("Unsupported atlas schema".into());
     }
@@ -362,7 +366,17 @@ pub fn verify(lib: &Library, key: &str) -> Result<Report> {
         .collect::<std::result::Result<Vec<_>, _>>()?;
     let mut product = render(lib, &ids, options)?;
     if product.report.key != key {
-        return Err("Atlas inputs, settings or layout changed".into());
+        // Accept early schema-1 files with insertion-ordered object keys. The
+        // original key still authenticates the exact JSON bytes above. Check
+        // every regenerated field, preserving the order of sprite arrays.
+        doc.sort_all_objects();
+        if doc != serde_json::from_slice::<Value>(&product.json).map_err(msg)? {
+            return Err("Atlas inputs, settings or layout changed".into());
+        }
+        product.report.key = key.to_owned();
+        product.report.image = dir.join(PNG);
+        product.report.manifest = dir.join(JSON);
+        product.json = bytes;
     }
     product.check(&dir)?;
     product.report.reused = true;

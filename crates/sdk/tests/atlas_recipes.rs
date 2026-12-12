@@ -4,6 +4,7 @@ use mw_sdk::{
     recipes::atlas::{self, Options},
     tools::{Workstation, app_command},
 };
+use sha2::{Digest, Sha256};
 use std::{fs, sync::Barrier};
 
 #[test]
@@ -46,6 +47,40 @@ fn concurrent_publish_has_one_owner_and_rejects_unexpected_files() {
     assert!(atlas::verify(&lib, &item.key).is_err());
     assert_eq!(fs::read_to_string(&note).unwrap(), "manual edit");
     lib.verify(&id).unwrap();
+}
+
+#[test]
+fn schema_one_verifies_legacy_field_order_and_rejects_other_changes() {
+    let tmp = tempfile::tempdir().unwrap();
+    let lib = Library::open(tmp.path().join("library")).unwrap();
+    let path = tmp.path().join("tile.png");
+    RgbaImage::from_pixel(17, 21, Rgba([23, 41, 74, 129]))
+        .save(&path)
+        .unwrap();
+    let id = lib.import(&path, Source::default()).unwrap().id;
+    let result = atlas::build(&lib, &[id], Options::default(), false).unwrap();
+    let text = fs::read_to_string(&result.manifest).unwrap();
+    let canonical = "\"h\": 21,\n        \"w\": 17,\n        \"x\": 2,\n        \"y\": 2";
+    let old_order = "\"x\": 2,\n        \"y\": 2,\n        \"w\": 17,\n        \"h\": 21";
+    assert!(text.contains(canonical));
+    let early = text.replace(canonical, old_order);
+    let write = |json: &str| {
+        let key = format!("{:x}", Sha256::digest(json.as_bytes()));
+        let dir = lib.root().join("Atlases").join(&key);
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("atlas.json"), json).unwrap();
+        fs::copy(&result.image, dir.join("atlas.png")).unwrap();
+        key
+    };
+    let prior = write(&early);
+    let check = atlas::verify(&lib, &prior).unwrap();
+    assert_eq!(check.key, prior);
+    assert_eq!(
+        check.image,
+        lib.root().join("Atlases").join(prior).join("atlas.png")
+    );
+    let stale = write(&early.replacen("\"x\": 2", "\"x\": 3", 1));
+    assert!(atlas::verify(&lib, &stale).is_err());
 }
 
 #[test]
