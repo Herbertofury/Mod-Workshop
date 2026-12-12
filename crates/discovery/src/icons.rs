@@ -41,7 +41,9 @@ impl Icon {
     }
 }
 
-static PUBLIC: [Icon; 21] = [
+static PUBLIC: [Icon; 23] = [
+    Icon::new("commons", "https://commons.wikimedia.org/favicon.ico"),
+    Icon::new("kaykit", "https://kaylousberg.itch.io/favicon.ico"),
     Icon::new("godot-library", "https://godotengine.org/favicon.ico"),
     Icon::new("kitpile", "https://kitpile.com/static/favicon.svg"),
     Icon::new("polyhaven", "https://polyhaven.com/favicon.ico"),
@@ -100,7 +102,7 @@ static ARTISTECH: Icon = Icon::new("ccmixter--publisher", directory::ARTISTECH);
 fn public(id: &str) -> Result<&'static Icon> {
     let key = match crate::source_id(id).unwrap_or(id) {
         // Free Sound Effects provides no favicon. Identify its actual GitHub Pages host.
-        "github" | "free-sound-effects" => "github-icons",
+        "github" | "free-sound-effects" | "superpowers" => "github-icons",
         "oga" => "oga-kenney",
         "oga-quaternius" => "quaternius",
         "freesound-loops" => "freesound",

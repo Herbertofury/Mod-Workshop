@@ -3,7 +3,6 @@ use mw_scene::{Editor, Input as Player, Kind, Scene, Simulation};
 use mw_sdk::worker::{Worker, supervise};
 use mw_sdk::{
     browser::Browser,
-    mesh::Model,
     tools::{Workstation, app_command},
 };
 use std::process::Stdio;
@@ -18,11 +17,8 @@ pub struct Desk {
     pub play: Option<Simulation>,
     pub epoch: u64,
     pub movement: Player,
-    pub frame: Option<Arc<RenderImage>>,
-    pub camera: [f32; 3],
-    pub wire: bool,
-    pub model: Option<Arc<Model>>,
-    render: u64,
+    pub viewer: Viewer,
+    pub audio_epoch: u64,
     pub variants: bool,
     pub error: Option<String>,
     pub scale: f32,
@@ -54,23 +50,16 @@ impl Desk {
             play: None,
             epoch: 0,
             movement: Player::default(),
-            frame: None,
-            camera: [0.52, 0.32, 1.55],
-            wire: false,
-            model: None,
-            render: 0,
+            viewer: Viewer::default(),
+            audio_epoch: 0,
             variants: false,
             error,
             scale: 28.,
             edit_path: None,
         }
     }
-    pub fn reset(&mut self) {
-        self.frame = None;
-        self.model = None;
-        self.camera = [0.52, 0.32, 1.55];
-        self.wire = false;
-        self.render += 1;
+    pub fn reset(&mut self, cx: &mut Context<Studio>) {
+        self.viewer.clear(cx);
         self.variants = false;
         self.stop_audio()
     }
@@ -80,6 +69,8 @@ impl Desk {
         self.movement = Player::default()
     }
     pub fn stop_audio(&mut self) {
+        self.audio_epoch += 1;
+        self.viewer.audio_pending = false;
         if let Some(mut child) = self.audio.take() {
             let _ = child.kill();
             let _ = child.wait();
@@ -143,6 +134,7 @@ impl Studio {
         let root = self.root();
         let key = item.key();
         let epoch = self.epoch;
+        let audio_epoch = self.desk.audio_epoch;
         self.status = "Preparing audio…".into();
         std::thread::spawn(move || {
             let res = (|| -> Result<(PathBuf, Vec<u8>)> {
@@ -161,7 +153,7 @@ impl Studio {
                 Ok((exe, data))
             })();
             post(&tx, move |s, _| {
-                if epoch != s.epoch || s.l.selected != key {
+                if epoch != s.epoch || s.l.selected != key || s.desk.audio_epoch != audio_epoch {
                     return;
                 }
                 s.status = match res.and_then(|(exe, data)| {
@@ -195,51 +187,6 @@ impl Studio {
                     Err(e) => e,
                 };
             });
-        });
-    }
-    pub fn orbit(&mut self, a: Arc<Asset>, dx: f32, dy: f32, scale: f32) {
-        self.zoom = true;
-        self.desk.camera[0] += dx;
-        self.desk.camera[1] = (self.desk.camera[1] + dy).clamp(-1.55, 1.55);
-        self.desk.camera[2] = (self.desk.camera[2] * scale).clamp(0.25, 12.);
-        self.desk.render += 1;
-        let serial = self.desk.render;
-        let epoch = self.epoch;
-        let [x, y, z] = self.desk.camera;
-        let wire = self.desk.wire;
-        let model = self.desk.model.clone();
-        let tx = self.tx.clone();
-        let root = self.root();
-        std::thread::spawn(move || {
-            let res = (|| -> Result<_> {
-                let m = match model {
-                    Some(m) => m,
-                    None => Arc::new(Model::load(&Library::open(&root).map_err(msg)?, &a)?),
-                };
-                let mut frame = m.render(x, y, z, wire)?;
-                for p in frame.pixels_mut() {
-                    p.0.swap(0, 2)
-                }
-                Ok((
-                    m,
-                    Arc::new(RenderImage::new(vec![image::Frame::new(frame)])),
-                ))
-            })();
-            post(&tx, move |s, _| {
-                if epoch == s.epoch && serial == s.desk.render {
-                    match res {
-                        Ok((model, frame)) => {
-                            s.status = format!(
-                                "DX12   /   {} triangles   /   Static material colors",
-                                model.triangles
-                            );
-                            s.desk.model = Some(model);
-                            s.desk.frame = Some(frame)
-                        }
-                        Err(e) => s.status = e,
-                    }
-                }
-            })
         });
     }
     pub fn map_edit(&mut self, op: impl FnOnce(&mut Editor, u64) -> Result<u64>) {

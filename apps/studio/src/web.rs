@@ -218,7 +218,7 @@ impl Studio {
                 self.section(Section::Websites, w, cx);
             }
             self.l.tab = Tab::Browser;
-            self.zoom = false;
+            self.preview(false, cx);
             self.web_visible(true);
         }
         self.open_page(i, url, true, false);

@@ -10,6 +10,9 @@ mod site;
 pub(super) use site::SitePane;
 #[path = "sorting.rs"]
 mod sorting;
+#[path = "viewer.rs"]
+mod viewer;
+pub(super) use viewer::Viewer;
 #[path = "web.rs"]
 mod web;
 pub(super) use identity::Accounts;
@@ -656,7 +659,9 @@ impl Studio {
             .on_click(cx.listener(move |s, e: &ClickEvent, w, cx| {
                 s.focus.focus(w, cx);
                 s.select(i, cx);
-                s.zoom = e.click_count() > 1;
+                if e.click_count() > 1 {
+                    s.preview(true, cx)
+                }
                 s.save()
             }));
         if self.l.compact {
@@ -790,9 +795,17 @@ impl Studio {
                 .flex_shrink_0()
                 .child(line("Inspector").font_weight(FontWeight::SEMIBOLD))
                 .child(spacer())
-                .child(button(cx, "expand", "maximize-2", "", false, |s, _, _| {
-                    s.zoom = !s.zoom
-                })),
+                .child(button(
+                    cx,
+                    "expand",
+                    "maximize-2",
+                    "",
+                    self.zoom,
+                    |s, w, cx| {
+                        s.focus.focus(w, cx);
+                        s.preview(!s.zoom, cx)
+                    },
+                )),
         );
         let Some(item) = self.selected.clone() else {
             return scroll
@@ -808,8 +821,9 @@ impl Studio {
                 .rounded(px(5.))
                 .overflow_hidden()
                 .child(self.picture(&item))
-                .on_click(cx.listener(|s, _, _, cx| {
-                    s.zoom = true;
+                .on_click(cx.listener(|s, _, w, cx| {
+                    s.focus.focus(w, cx);
+                    s.preview(true, cx);
                     cx.notify()
                 })),
         );
@@ -850,7 +864,7 @@ impl Studio {
         if item.kind() == "Sound Effect"
             || item.site_id() == "freesound-loops"
             || matches!(&item,Item::Web(a) if a.source=="oga-kenney" && a.variants.get(self.variant).is_some_and(|v|v.format=="ogg"))
-            || matches!(&item,Item::Local(a) if matches!(a.format.as_str(),"ogg"|"flac"|"mp3"|"wav"))
+            || matches!(&item,Item::Local(a) if mw_sdk::preview::Media::audio(&a.format))
         {
             let sound = item.clone();
             p = p.child(
@@ -861,10 +875,18 @@ impl Studio {
                         "play",
                         "Audition",
                         false,
-                        move |s, _, _| s.audition(sound.clone()),
+                        move |s, _, cx| {
+                            if s.zoom && matches!(sound, Item::Local(_)) {
+                                if !s.desk.viewer.is_playing() {
+                                    s.preview_play(cx)
+                                }
+                            } else {
+                                s.audition(sound.clone())
+                            }
+                        },
                     ))
                     .child(button(cx, "mute", "square", "Stop", false, |s, _, _| {
-                        s.desk.stop_audio()
+                        s.preview_pause()
                     })),
             )
         }
@@ -1173,38 +1195,18 @@ impl Studio {
                         s.focus.focus(w, cx)
                     },
                 ));
-                if mw_sdk::mesh::Model::supports(&a.format) {
-                    let mut controls = row().gap(px(3.));
-                    for (icon, x, y, factor) in [
-                        ("rotate-ccw", -0.35, 0., 1.),
-                        ("rotate-cw", 0.35, 0., 1.),
-                        ("chevron-up", 0., 0.22, 1.),
-                        ("chevron-down", 0., -0.22, 1.),
-                        ("zoom-in", 0., 0., 1.2),
-                        ("zoom-out", 0., 0., 0.83),
-                        ("grid-3x3", 0., 0., 1.),
-                    ] {
-                        let m = a.clone();
-                        controls = controls.child(
-                            button(
-                                cx,
-                                icon,
-                                icon,
-                                "",
-                                icon == "grid-3x3" && self.desk.wire,
-                                move |s, _, _| {
-                                    if icon == "grid-3x3" {
-                                        s.desk.wire = !s.desk.wire
-                                    }
-                                    s.orbit(m.clone(), x, y, factor)
-                                },
-                            )
-                            .px(px(6.)),
-                        )
-                    }
-                    p = p
-                        .child(label("ORBIT   /   ZOOM   /   WIREFRAME"))
-                        .child(controls);
+                if Viewer::supports(&a.format) && !self.zoom {
+                    p = p.child(button(
+                        cx,
+                        "inspect-media",
+                        "scan-eye",
+                        "Interactive preview",
+                        false,
+                        |s, w, cx| {
+                            s.focus.focus(w, cx);
+                            s.preview(true, cx)
+                        },
+                    ));
                 }
                 let editors = self
                     .desk
@@ -1634,9 +1636,18 @@ impl Render for Studio {
             return self.site_view(w, cx);
         }
         let width: f32 = w.viewport_size().width.into();
-        let nav = self.sidebar && width >= 1020. && !matches!(self.l.tab, Tab::Map | Tab::Browser);
+        let expanded = self.zoom && self.desk.viewer.expanded;
+        let nav = !expanded
+            && self.sidebar
+            && width >= 1020.
+            && !matches!(self.l.tab, Tab::Map | Tab::Browser);
         let iw = if width >= 1280. { 310. } else { 270. };
-        let inspect = self.l.inspector && self.l.tab != Tab::Settings;
+        let inspect = !expanded
+            && self.l.inspector
+            && !matches!(
+                self.l.tab,
+                Tab::Settings | Tab::Accounts | Tab::Workstation | Tab::Map | Tab::Browser
+            );
         let available = width - if nav { 202. } else { 0. } - if inspect { iw } else { 0. };
         self.cols = if self.l.compact {
             1
@@ -1662,31 +1673,16 @@ impl Render for Studio {
         } else if self.l.tab == Tab::Settings {
             body = body.child(self.preferences(cx))
         } else {
-            let mut center = col().flex_1().child(self.toolbar(cx, available));
-            if self.l.tab == Tab::Downloads {
+            let mut center = col()
+                .flex_1()
+                .when(!self.zoom, |c| c.child(self.toolbar(cx, available)));
+            if !self.zoom && self.l.tab == Tab::Downloads {
                 center = center.child(self.transfers(cx))
             }
             if self.zoom
                 && let Some(a) = self.selected.clone()
             {
-                center = center.child(
-                    div()
-                        .id("zoom-preview")
-                        .flex_1()
-                        .min_h_0()
-                        .child(if let Some(frame) = &self.desk.frame {
-                            img(frame.clone())
-                                .size_full()
-                                .object_fit(ObjectFit::Contain)
-                                .into_any_element()
-                        } else {
-                            self.picture(&a).into_any_element()
-                        })
-                        .on_click(cx.listener(|s, _, _, cx| {
-                            s.zoom = false;
-                            cx.notify()
-                        })),
-                )
+                center = center.child(self.viewer_panel(&a, available, cx))
             } else {
                 center = center.child(self.gallery(cx))
             }
@@ -1737,9 +1733,9 @@ impl Render for Studio {
             .text_size(px(13.))
             .text_color(rgb(TEXT))
             .bg(rgb(BLACK))
-            .child(self.top(cx, width))
+            .when(!expanded, |d| d.child(self.top(cx, width)))
             .child(body)
-            .child(footer)
+            .when(!expanded, |d| d.child(footer))
             .into_any_element()
     }
 }

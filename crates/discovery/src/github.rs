@@ -13,7 +13,11 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 mod godot;
+mod kaykit;
 mod oga;
+mod superpowers;
+pub(super) use kaykit::BANNER as KAYKIT_BANNER;
+pub use kaykit::glb_preview;
 
 #[derive(Clone, Copy)]
 pub(super) struct Pack {
@@ -93,6 +97,8 @@ pub(super) fn packs(source: Source) -> &'static [Pack] {
         Source::OgaKenney => &oga::RELEASE,
         Source::OgaQuaternius => &oga::QUATERNIUS,
         Source::Godot => &godot::RELEASE,
+        Source::KayKit => &kaykit::RELEASE,
+        Source::Superpowers => &superpowers::RELEASE,
         _ => &[],
     }
 }
@@ -153,6 +159,9 @@ fn proof(source: Source, pack: Pack, name: &str, expected: &str) -> Result<Strin
 
 impl Pack {
     pub fn index_url(self) -> Result<Url> {
+        if self.key == superpowers::RELEASE[0].key {
+            return crate::http::clean_url(&superpowers::index(self));
+        }
         if let Some(address) = godot::index(self) {
             return crate::http::clean_url(&address);
         }
@@ -185,6 +194,12 @@ impl Pack {
     }
 
     fn path_id(self, source: Source, path: &str) -> Option<String> {
+        if source == Source::Superpowers {
+            return superpowers::member_id(self, path);
+        }
+        if source == Source::KayKit {
+            return kaykit::member_id(self, path);
+        }
         if source == Source::Godot {
             return godot::member_id(self, path);
         }
@@ -217,6 +232,9 @@ impl Pack {
     }
 
     pub fn parse(self, source: Source, body: &Value) -> Result<Vec<RemoteAsset>> {
+        if source == Source::Superpowers {
+            return superpowers::parse(self, body);
+        }
         if source == Source::Godot {
             return godot::parse(self, body);
         }
@@ -253,6 +271,9 @@ impl Pack {
         }
         if format!("{:x}", digest.finalize()) != self.scope_hash {
             return Err("Release manifest differs from the reviewed file set".into());
+        }
+        if source == Source::KayKit {
+            return kaykit::parse(self, entries);
         }
         let mut items = Vec::with_capacity(entries.len());
         for (path, (id, bytes, hash)) in entries {
@@ -313,13 +334,7 @@ impl Pack {
 }
 
 pub(super) fn identify(path: &str) -> Result<(String, String)> {
-    for source in [
-        Source::Kenney,
-        Source::GithubIcons,
-        Source::OgaKenney,
-        Source::OgaQuaternius,
-        Source::Godot,
-    ] {
+    for source in crate::SOURCES {
         for p in packs(source) {
             if let Some(relative) = path.strip_prefix(&format!("/{}/blob/{}/", p.repo, p.commit))
                 && let Some(id) = p.path_id(source, relative)

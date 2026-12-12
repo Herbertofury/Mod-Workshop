@@ -93,6 +93,7 @@ mod audio;
 mod blender;
 mod catalog;
 mod checkpoint;
+mod commons;
 mod control;
 mod filter;
 mod github;
@@ -112,7 +113,7 @@ pub use checkpoint::{
 };
 pub use control::TransferControl;
 pub use filter::{AssetFilter, search_filtered_page};
-pub use github::github_packs;
+pub use github::{github_packs, glb_preview};
 pub use icons::{
     cached_site_icon, fetch_account_icon, private_site_icon, site_icon, site_icon_url,
 };
@@ -159,9 +160,12 @@ enum Source {
     OgaQuaternius,
     Kitpile,
     Godot,
+    KayKit,
+    Superpowers,
+    Commons,
 }
 
-const SOURCES: [Source; 14] = [
+const SOURCES: [Source; 17] = [
     Source::PolyHaven,
     Source::AmbientCg,
     Source::ThreeDAssets,
@@ -176,6 +180,9 @@ const SOURCES: [Source; 14] = [
     Source::OgaQuaternius,
     Source::Kitpile,
     Source::Godot,
+    Source::KayKit,
+    Source::Superpowers,
+    Source::Commons,
 ];
 
 impl Source {
@@ -195,6 +202,9 @@ impl Source {
                 | Self::Kenney
                 | Self::GithubIcons
                 | Self::Godot
+                | Self::KayKit
+                | Self::Superpowers
+                | Self::Commons
                 | Self::OgaKenney
                 | Self::OgaQuaternius
                 | Self::FreesoundLoops
@@ -213,6 +223,9 @@ impl Source {
             Self::Kenney => "kenney",
             Self::GithubIcons => "github-icons",
             Self::Godot => "godot-library",
+            Self::KayKit => "kaykit",
+            Self::Superpowers => "superpowers",
+            Self::Commons => "commons",
             Self::HuggingFace => "huggingface",
             Self::Blender => "blender",
             Self::OgaKenney => "oga-kenney",
@@ -231,6 +244,9 @@ impl Source {
             Self::Kenney => "Kenney Starter Kits",
             Self::GithubIcons => "GitHub Map Icons",
             Self::Godot => "Godot Asset Library",
+            Self::KayKit => "KayKit",
+            Self::Superpowers => "Superpowers Asset Packs",
+            Self::Commons => "Wikimedia Commons",
             Self::HuggingFace => "Hugging Face 3D",
             Self::Blender => "Blender Asset Libraries",
             Self::OgaKenney => "OpenGameArt via Zuujis",
@@ -249,6 +265,9 @@ impl Source {
             "kenney" | "kenney starter kits" => Ok(Self::Kenney),
             "github-icons" | "github map icons" => Ok(Self::GithubIcons),
             "godot-library" | "godot asset library" | "godot" => Ok(Self::Godot),
+            "kaykit" | "kaykit game assets" => Ok(Self::KayKit),
+            "superpowers" | "superpowers asset packs" | "sparklin" => Ok(Self::Superpowers),
+            "commons" | "wikimedia commons" | "wikimedia-commons" => Ok(Self::Commons),
             "oga-kenney" | "opengameart via zuujis" => Ok(Self::OgaKenney),
             "oga-quaternius" | "quaternius via zuujis" => Ok(Self::OgaQuaternius),
             "freesound-loops" | "freesound loops via zenodo" => Ok(Self::FreesoundLoops),
@@ -263,12 +282,14 @@ impl Source {
             Self::Kitpile => format!("https://kitpile.com/en/assets/{id}"),
             Self::AmbientCg => format!("https://ambientcg.com/a/{id}"),
             Self::ThreeDAssets => format!("https://3dassets.dev/assets/{id}"),
-            Self::Blender | Self::FreesoundLoops => String::new(),
+            Self::Blender | Self::FreesoundLoops | Self::Commons => String::new(),
             // The provider's stable IDs differ from its friendly listing slugs.
             Self::Kitbitz
             | Self::Kenney
             | Self::GithubIcons
             | Self::Godot
+            | Self::KayKit
+            | Self::Superpowers
             | Self::HuggingFace
             | Self::OgaKenney
             | Self::OgaQuaternius => String::new(),
@@ -323,6 +344,7 @@ pub fn identify_url(raw: &str) -> Result<(String, String)> {
     let path = url.path().trim_end_matches('/');
     let (source, id) = match (url.host_str(), path, url.query()) {
         (Some("github.com"), path, None) => return github::identify(path),
+        (Some("commons.wikimedia.org"), _, None) => (Source::Commons, commons::identify(&url)?),
         (Some("freesound.org"), _, None) => {
             return Ok((
                 Source::FreesoundLoops.id().into(),
@@ -405,7 +427,10 @@ mod tests {
             if !github::packs(provider).is_empty()
                 || matches!(
                     provider,
-                    Source::HuggingFace | Source::Blender | Source::FreesoundLoops
+                    Source::HuggingFace
+                        | Source::Blender
+                        | Source::FreesoundLoops
+                        | Source::Commons
                 )
             {
                 continue;

@@ -303,7 +303,7 @@ impl Studio {
         Self::guard_site(w, cx);
         if std::env::args_os()
             .nth(1)
-            .is_some_and(|a| a == "--check-ui" || a == "--check-browser")
+            .is_some_and(|a| a == "--check-ui" || a == "--check-browser" || viewer_check())
         {
             // Windows stops issuing repaint events to hidden windows. Exercise
             // the same GPUI layout and image pipelines without stealing focus.
@@ -367,6 +367,18 @@ impl Studio {
             accounts: Accounts::new(w, cx),
             saves: Saves::new(w, cx),
         };
+        #[cfg(feature = "render-check")]
+        if viewer_check() {
+            this.l = Layout {
+                tab: Tab::Library,
+                q: String::new(),
+                ..Default::default()
+            };
+            this.search.update(cx, |v, cx| v.set_value("", w, cx));
+            this.reload(cx);
+            Self::qualify_viewer(cx);
+            return this;
+        }
         if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--check-ui")) {
             this.l = Layout::default();
             Self::qualification(
@@ -410,10 +422,9 @@ impl Studio {
         this
     }
     fn save(&mut self) {
-        if std::env::args_os()
-            .nth(1)
-            .is_some_and(|a| a == "--check-ui" || a == "--check-browser" || a == "--check-site")
-        {
+        if std::env::args_os().nth(1).is_some_and(|a| {
+            a == "--check-ui" || a == "--check-browser" || a == "--check-site" || viewer_check()
+        }) {
             return;
         }
         self.settings.workspace = serde_json::to_value(&self.l).unwrap_or_default();
@@ -572,7 +583,7 @@ impl Studio {
         }
         self.fetch_icons();
         self.l.kind.clear();
-        self.zoom = false;
+        self.preview(false, cx);
         self.scroll = UniformListScrollHandle::new();
         if matches!(
             self.l.tab,
@@ -743,6 +754,7 @@ impl Studio {
             .position(|i| i.key() == self.links.focus(&self.l.selected))
             .unwrap_or_default();
         if self.rows.is_empty() {
+            self.preview(false, cx);
             self.selected = None
         } else {
             self.select(idx, cx)
@@ -757,12 +769,16 @@ impl Studio {
     }
     fn select_item(&mut self, item: Item, cx: &mut Context<Self>) {
         let key = item.key();
-        if key != self.l.selected {
+        let changed = key != self.l.selected;
+        if changed {
             self.variant = 0;
-            self.desk.reset();
+            self.desk.reset(cx);
         }
         self.l.selected = key.clone();
         self.selected = Some(item.clone());
+        if changed && self.zoom {
+            self.preview(true, cx)
+        }
         if let Item::Web(a) = item {
             if let Some(d) = self.details.get(&key) {
                 self.selected = Some(Item::Web(d.clone()));
@@ -875,6 +891,7 @@ impl Studio {
             self.status = e.to_string();
             return;
         }
+        self.preview(false, cx);
         self.desk = Desk::new(&self.root());
         self.accounts = Accounts::new(w, cx);
         self.saves = Saves::new(w, cx);
@@ -936,7 +953,7 @@ impl Studio {
             input.update(cx, |v, cx| v.set_value("", w, cx))
         }
         self.l.selected = id.clone();
-        self.desk.reset();
+        self.desk.reset(cx);
         self.tab(Tab::Library, w, cx);
         if let Some(i) = self.rows.iter().position(|a| a.key() == id) {
             self.select(i, cx);
@@ -975,8 +992,12 @@ impl Studio {
         if self.l.tab == Tab::Browser {
             return;
         }
+        if (self.focus.is_focused(w) || k.key == "escape") && self.preview_key(&k.key, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if k.key == "escape" {
-            self.zoom = false;
+            self.preview(false, cx);
             self.focus.focus(w, cx);
             cx.notify();
             return;
@@ -999,7 +1020,7 @@ impl Studio {
             "up" => i.saturating_sub(self.cols),
             "down" => i + self.cols,
             "space" | "enter" => {
-                self.zoom = !self.zoom;
+                self.preview(!self.zoom, cx);
                 i
             }
             _ => return,
@@ -1012,8 +1033,26 @@ impl Studio {
         cx.notify();
     }
 }
+fn viewer_check() -> bool {
+    cfg!(feature = "render-check")
+        && std::env::args_os()
+            .nth(1)
+            .is_some_and(|v| v == "--check-viewer")
+}
 fn main() {
-    let settings = match Settings::load() {
+    let settings = match if viewer_check() {
+        assert_eq!(std::env::var("SDL_AUDIODRIVER").as_deref(), Ok("dummy"));
+        let root = std::env::current_dir()
+            .unwrap()
+            .join("target/viewer-check/library");
+        assert!(root.is_dir());
+        Ok(Settings {
+            root,
+            ..Default::default()
+        })
+    } else {
+        Settings::load()
+    } {
         Ok(s) => s,
         Err(e) => {
             rfd::MessageDialog::new()
@@ -1026,6 +1065,7 @@ fn main() {
     let testing = std::env::args_os().nth(1).is_some_and(|v| {
         v == "--check-ui"
             || v == "--check-browser"
+            || viewer_check()
             || (cfg!(feature = "render-check") && v == "--check-site")
     });
     let site_test = cfg!(feature = "render-check")

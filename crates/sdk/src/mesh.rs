@@ -324,6 +324,18 @@ impl Model {
             96 << 20,
             (a.format != "tcraft").then_some(a.sha256.as_str()),
         )?;
+        let base = path.parent().ok_or("Missing model path")?;
+        Self::decode(file, Some((base, &a)))
+    }
+    /// Read a self-contained model for an approved public catalog tile.
+    /// No filesystem base is supplied, even for unknown buffer or image URIs.
+    pub fn from_embedded_glb(file: Vec<u8>) -> Result<Self> {
+        if file.len() > 256 << 10 || !file.starts_with(b"glTF") {
+            return Err("Expected an embedded GLB of at most 256 KiB".into());
+        }
+        Self::decode(file, None)
+    }
+    fn decode(file: Vec<u8>, siblings: asset::Siblings<'_>) -> Result<Self> {
         let (json, bin) = if file.starts_with(b"glTF") {
             let glb = gltf::binary::Glb::from_slice(&file).map_err(msg)?;
             (glb.json.into_owned(), glb.bin.map(|v| v.into_owned()))
@@ -335,14 +347,22 @@ impl Model {
         }
         let doc: Value = serde_json::from_slice(&json).map_err(msg)?;
         drop(json);
-        let base = path.parent().ok_or("Missing model path")?;
-        let buffers = asset::buffers(&doc, base, &a, bin)?;
+        if siblings.is_none()
+            && ["buffers", "images"].iter().any(|&key| {
+                doc[key]
+                    .as_array()
+                    .is_some_and(|items| items.iter().any(|v| v.get("uri").is_some()))
+            })
+        {
+            return Err("Catalog GLB references non-embedded resources".into());
+        }
+        let buffers = asset::buffers(&doc, siblings, bin)?;
         let input = Source {
             doc: &doc,
             buf: &buffers,
             remaining: std::cell::Cell::new(48 << 20),
         };
-        let (materials, textures) = asset::materials(&input, base, &a)?;
+        let (materials, textures) = asset::materials(&input, siblings)?;
         let (rig, clips) = Rig::read(&input, &materials)?;
         drop(buffers);
         drop(doc);

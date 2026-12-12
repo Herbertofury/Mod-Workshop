@@ -5,6 +5,229 @@ use sha2::{Digest, Sha256};
 use std::{fs, time::Instant};
 
 #[test]
+#[ignore = "checks two bounded Commons API replies, original sound effects and local waveforms"]
+fn commons_verified_recordings() {
+    let page = search_page("", &["commons".into()], 20, 0);
+    assert!(page.errors.is_empty(), "{:?}", page.errors);
+    assert_eq!(page.items.len(), 12);
+    assert_eq!(
+        page.items
+            .iter()
+            .map(|a| a.variants[0].bytes.unwrap())
+            .sum::<u64>(),
+        4_177_368
+    );
+    let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("target");
+    let stage = tempfile::tempdir_in(target).unwrap();
+    for item in &page.items {
+        assert!(!item.variants[0].url.contains('?'));
+        assert_eq!(
+            item.license_url,
+            "https://creativecommons.org/publicdomain/zero/1.0/"
+        );
+        assert!(item.metadata["durationSeconds"].as_f64().unwrap() < 48.);
+        let image = image::load_from_memory(&preview(item).unwrap()).unwrap();
+        assert_eq!((image.width(), image.height()), (512, 192));
+    }
+    for (id, author, digest) in [
+        (
+            "34803865",
+            "Mx. Granger",
+            "3362b0bd105382bd8f5e0d268b8e7318233abd966c43449241bfee1f35b47c35",
+        ),
+        (
+            "32225188",
+            "Amada44",
+            "3a00855408e16a823176c25052bc801b2f70023c382e75fa11d7d913609daa80",
+        ),
+    ] {
+        let item = page.items.iter().find(|a| a.id == id).unwrap();
+        assert_eq!(item.creator, author);
+        checked_media(item, stage.path(), digest);
+    }
+}
+
+fn checked_media(item: &mw_discovery::RemoteAsset, stage: &std::path::Path, expected: &str) {
+    assert!(item.license == "CC0-1.0" && !item.creator.is_empty() && item.free);
+    assert_eq!(
+        mw_discovery::identify_url(&item.url).unwrap(),
+        (item.source.clone(), item.id.clone())
+    );
+    assert!(item.metadata["user_rating"].is_null() && item.metadata["rating_count"].is_null());
+    let file = &item.variants[0];
+    let raw = preview(item).unwrap();
+    let image = image::load_from_memory(&raw).unwrap();
+    let receipt =
+        mw_discovery::download(&item.source, &item.id, Some(&file.id), stage, |_, _| true).unwrap();
+    let bytes = fs::read(receipt.path).unwrap();
+    assert_eq!(receipt.sha256, expected);
+    assert_eq!(file.bytes, Some(bytes.len() as u64));
+    assert_eq!(item.metadata["sha256"], expected);
+    if file.format == "ogg" {
+        assert_eq!(bytes, mw_discovery::audio_preview(item).unwrap());
+        let rate = u32::from_le_bytes(bytes[40..44].try_into().unwrap());
+        let end = bytes.windows(4).rposition(|w| w == b"OggS").unwrap() + 6;
+        let frames = u64::from_le_bytes(bytes[end..end + 8].try_into().unwrap());
+        assert_eq!(item.metadata["frames"], frames);
+        assert_eq!(item.metadata["sampleRate"], rate);
+        assert_eq!(item.metadata["channels"], bytes[39]);
+        assert_eq!(
+            item.metadata["durationSeconds"].as_f64(),
+            Some(frames as f64 / f64::from(rate))
+        );
+        assert!(image.width() >= 120);
+    } else {
+        assert_eq!(raw, bytes);
+        assert_eq!(item.metadata["max_resolution"][0], image.width());
+        assert_eq!(item.metadata["max_resolution"][1], image.height());
+    }
+    eprintln!(
+        "{} {} bytes, {} × {} preview",
+        item.id,
+        bytes.len(),
+        image.width(),
+        image.height()
+    );
+}
+
+#[test]
+#[ignore = "checks the Superpowers Git tree, two PNGs and one Vorbis clip"]
+fn superpowers_verified_assets() {
+    let site = "superpowers".to_owned();
+    let mut items = vec![];
+    for offset in [0, 500] {
+        let page = search_page("", std::slice::from_ref(&site), 500, offset);
+        assert!(page.errors.is_empty(), "{:?}", page.errors);
+        assert_eq!(page.providers[0].total, 839);
+        items.extend(page.items);
+    }
+    assert_eq!(items.len(), 839);
+    let count = |fmt: &str| items.iter().filter(|i| i.variants[0].format == fmt).count();
+    assert_eq!((count("png"), count("ogg")), (762, 77));
+    let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("target");
+    let stage = tempfile::tempdir_in(target).unwrap();
+    for (id, hash) in [
+        (
+            "sparklin--medieval-fantasy--monsters--dragon",
+            "938c05391ddeb48692a5b35b45c4fe3a24a4ab54556c387ac9ba02da29e63dd4",
+        ),
+        (
+            "sparklin--ninja-adventure--sounds--menu-1",
+            "df9e4489690fefd1e33cb4c75af24ff240b0e9a60268f2fbffd9b29c747e8b98",
+        ),
+        (
+            "sparklin--rpg-battle-system--monster--slime--sprite-sheet-141x107",
+            "4679b6cfeb276d828dca7f4c6e9032ed371b553af320cbeed05d639f7c90f9ee",
+        ),
+    ] {
+        let item = items.iter().find(|i| i.id == id).unwrap();
+        assert_eq!(item.creator, "Pixel-boy");
+        checked_media(item, stage.path(), hash);
+        let mut swapped = item.clone();
+        swapped.preview_url = items[0].preview_url.clone();
+        assert!(preview(&swapped).is_err());
+    }
+}
+
+#[test]
+#[ignore = "checks one public KayKit manifest, two small GLBs and the first-party pack artwork"]
+fn kaykit_self_contained_models() {
+    let source = "kaykit";
+    let page = search_page("", &[source.into()], 300, 0);
+    assert!(page.errors.is_empty(), "{:?}", page.errors);
+    assert_eq!(page.items.len(), 203);
+    assert_eq!(
+        page.items
+            .iter()
+            .map(|i| i.variants[0].bytes.unwrap())
+            .sum::<u64>(),
+        9_054_260
+    );
+    assert!(page.items.iter().all(|i| i.creator == "Kay Lousberg"
+        && i.license == "CC0-1.0"
+        && i.variants[0].bytes.unwrap() <= 256 << 10
+        && i.variants[0].includes.is_empty()));
+    let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("target");
+    let stage = tempfile::tempdir_in(target).unwrap();
+    let icon = mw_discovery::site_icon(source, stage.path()).unwrap();
+    let banner = image::load_from_memory(&preview(&page.items[0]).unwrap()).unwrap();
+    assert_eq!((banner.width(), banner.height()), (600, 200));
+    eprintln!(
+        "KayKit 203 models, favicon {:?}, banner 600 × 200",
+        image::image_dimensions(icon).unwrap()
+    );
+    for (id, size, hash) in [
+        (
+            "dungeon--barrel-large",
+            44292,
+            "9fae6a79056241baf253fe9272dc7a7ddb174e1caf153eb5013c58a596722148",
+        ),
+        (
+            "dungeon--chest",
+            81412,
+            "f72fd2201cd42ad399928a0b7bcc34d5b0e6d0624aeaf824fef81852109955f8",
+        ),
+    ] {
+        let item = page.items.iter().find(|i| i.id == id).unwrap();
+        assert_eq!(
+            mw_discovery::from_url(&item.url).unwrap().variants,
+            item.variants
+        );
+        let glb = mw_discovery::glb_preview(item).unwrap();
+        let receipt =
+            mw_discovery::download(source, id, Some("glb"), stage.path(), |_, _| true).unwrap();
+        assert_eq!(receipt.bytes, size);
+        assert_eq!(receipt.sha256, hash);
+        assert_eq!(glb, fs::read(receipt.path).unwrap());
+        let n = u32::from_le_bytes(glb[12..16].try_into().unwrap()) as usize;
+        let doc: serde_json::Value = serde_json::from_slice(&glb[20..20 + n]).unwrap();
+        let meshes = doc["meshes"].as_array().unwrap();
+        let mut vertices = 0;
+        let mut faces = 0;
+        for mesh in meshes {
+            for p in mesh["primitives"].as_array().unwrap() {
+                let count = |idx: &serde_json::Value| {
+                    doc["accessors"][idx.as_u64().unwrap() as usize]["count"]
+                        .as_u64()
+                        .unwrap()
+                };
+                vertices += count(&p["attributes"]["POSITION"]);
+                faces += count(&p["indices"]) / 3;
+            }
+        }
+        assert_eq!(item.metadata["stats"]["triangles"], faces);
+        assert_eq!(item.metadata["stats"]["vertices"], vertices);
+        assert_eq!(item.metadata["stats"]["meshes"], meshes.len());
+        assert!(doc["buffers"][0]["uri"].is_null() && doc["images"][0]["uri"].is_null());
+        let view = &doc["bufferViews"][doc["images"][0]["bufferView"].as_u64().unwrap() as usize];
+        let at = 28 + n + view["byteOffset"].as_u64().unwrap_or_default() as usize;
+        let image =
+            image::load_from_memory(&glb[at..at + view["byteLength"].as_u64().unwrap() as usize])
+                .unwrap();
+        assert_eq!((image.width(), image.height()), (1024, 1024));
+        let mut changed = item.clone();
+        changed.url = page.items[0].url.clone();
+        assert!(mw_discovery::glb_preview(&changed).is_err());
+        eprintln!("{id} {size} bytes, {vertices} vertices, {faces} triangles");
+    }
+}
+
+#[test]
 #[ignore = "uses live public catalogs and preview CDNs"]
 fn public_catalogs() {
     for (query, limit, offset) in [
@@ -50,6 +273,7 @@ fn public_catalogs() {
                     | "oga-kenney"
                     | "kitpile"
                     | "godot-library"
+                    | "kaykit"
             )));
             assert_eq!(
                 filtered

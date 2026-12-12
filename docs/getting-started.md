@@ -2,7 +2,7 @@
 
 ## Start with the library
 
-Open **Mod Workshop** from Start or the desktop. The toolbar switches between Discover, Library, Downloads, Map, Tools and Accounts. Preferences is the sliders button. Choose **Open or create library** to select a dedicated folder with enough room. The CLI and desktop share the selection. Pick a previously opened root to switch back.
+Open **Mod Workshop** from Start or the desktop. The toolbar switches between Discover, Library, Browser, Downloads, Map, Tools and Accounts. Preferences is the sliders button. Choose **Open or create library** to select a dedicated folder with enough room. The CLI and desktop share the selection. Pick a previously opened root to switch back.
 
 1. Try `forest` in **Discover**. Pick a source at the left or leave **All sources** selected. **Free assets only** starts on. Positive rights filters exclude unknown permissions. Inspect the publisher, terms and file size for the variant you want.
 2. Download that selection. In Downloads, pause, resume, retry or prioritize waiting jobs. A matching, verified receipt reuses the stored original. Automatic intake currently requires verified free CC0 offers from a supported adapter.
@@ -16,19 +16,33 @@ Open **Mod Workshop** from Start or the desktop. The toolbar switches between Di
 | Ctrl+1 / Ctrl+2 | Discover / Library |
 | Ctrl+B / Ctrl+I | Toggle sidebar / inspector |
 | Arrows | Select when the gallery has focus |
-| Enter or Space / Esc | Enlarge / return to gallery |
+| Enter or Space / Esc | Open a preview / return to gallery |
+| Space in preview | Play or pause a clip, or turn a static model |
+| Left / Right in preview | Previous / next asset |
+| F11 in preview | Toggle the expanded viewport |
+| R / W in preview | Reset camera / toggle wireframe |
+
+## Inspect a model, image or recording
+
+Double-click a tile, click the inspector image or press Enter. Drag a model to orbit, hold Shift and drag to pan, and scroll to zoom. Choose a motion or the rest pose from the lower menu. The playhead seeks through clips. The material, skeleton, shape and detail controls depend on what the asset contains. Turntable motion can run alongside a clip. A preview uses a bounded local render and leaves the source unchanged.
+
+Choose a sprite grid and frame rate on a still image. On an HDR or EXR, choose **Perspective** to look around and **Use for model lighting** to light subsequent model previews in this workspace. Open a local video explicitly to generate its poster. Audio and video use verified FFmpeg tools for playback. A checked video can play across six-second buffers. If playback stalls, the timeline pauses while the next segment loads. Selecting another asset stops the previous stream.
+
+See [Creative recipes](creative-recipes.md) to make static meshes, collision shapes and sprite atlases.
 
 ## Sort, save and sync
 
 Use the **Relevance** dropdown above the results to choose a field. The arrow reverses its direction. Source rank follows the order supplied by each source within the results loaded so far. User rating comes from the community, while My rating uses your one to five stars. Select the same star again to clear it. Quality uses declared pixels or a labeled edition. Downloads, likes and publication dates have their own options. Missing data falls to the end in either direction. The inspector identifies historical snapshot dates when supplied.
 
-In Discover, select a listing and click **Save** or **Save creator**. Enter a collection name before saving to group links. Open Accounts → Saved to find the links again. This list is separate from the star on a downloaded local file. Accounts → Websites filters the public directory. **Get site icons** contacts the displayed public sites for missing artwork and caches small verified PNGs. Initials stand in for unavailable art.
+In Discover, select a listing and click **Save** or **Save creator**. Enter a collection name before saving to group links. Open Accounts → Saved to find the links again. This list is separate from the star on a downloaded local file. Accounts → Websites filters the public directory. **Get site icons** contacts the displayed public sites for missing artwork and caches small verified PNGs. A globe marks sites with unavailable artwork.
 
-Use **Sign in** at the site’s official sign-in page. The default browser manages its own remembered sessions and any second factor. Opening a page gives Workshop no access to that browser's login. Accounts → Private sources keeps opt-in sources separate. Enable a site, use its official sign-in page, then provide a project permalink and a file acquired with permission. Private material stays outside default public results and exports.
+**Accounts → Websites** shows one sign-in per shared login page. Expand itch.io to see individual creators, or GitHub for repositories. Search also finds those nested pages. Choose **Sign-ins only** to hide sites without a login. Use **Sign in** and complete the official form. Return with **Visit** and the same profile. The [integrated browser](workshop-browser.md) and your external browser keep separate sessions. The site controls session lifetime and any second factor. Accounts → Private sources keeps opt-in sources separate. Enable a site, use its official sign-in page, then provide a project permalink and a file acquired with permission. Private material stays outside default public results and exports.
 
 **Sync from GitHub** imports public stars and followed creators using an active GitHub CLI keyring profile. **Sync from Hugging Face** reads public likes, collections and follows. Supply a public handle, or leave it blank for the official hf client's current account. Browser sign-in and CLI sign-in are independent. Records are separated by library, provider and profile. Review conflicts before accepting a remote removal. These sync actions never modify the website.
 
 ```powershell
+mw account sites --grouped --query "LimeZu"
+mw account sites --sign-ins-only
 mw account sites --query "Blender"
 mw account artwork polyhaven --fetch
 mw account hf-status
@@ -98,7 +112,7 @@ Run `scope` to check permissions. Only add flags needed for the current job. Use
 
 Use `semantic_search` and `related_assets` for [offline discovery](intelligence.md). Review `suggest_metadata` before calling `apply_metadata` with edit scope. For the [separate agent bookmark list](library-sdk.md#agent-bookmarks), `saved_list` requires `--allow-saved`. Its `save` and `unsave` methods require both `--allow-saved` and `--allow-edit`. These methods have no access to personal saved items, provider profiles or synced follows.
 
-To check [GitHub readiness](account-sync.md) without returning a profile name or email, grant `--allow-account-status` and call `account_status` with `{}`. The check uses the bound GitHub CLI and can contact GitHub. The agent cannot switch accounts, start sign-in or change stars and follows.
+To check [GitHub readiness](account-sync.md) without returning a profile name or email, grant `--allow-account-status` and call `account_status` with `{}`. The check uses the bound GitHub CLI and can contact GitHub. The agent cannot switch accounts, start sign-in or change stars and follows through this check.
 
 ## Reuse selected assets
 
@@ -117,7 +131,7 @@ References resolve against the existing library. Web export makes a self-contain
 
 ## Accounts and the optional browser
 
-Public catalogs work without an account. For approved GitHub pack checks, bind a trusted GitHub CLI using `mw account github bind` with the absolute executable path. Use `mw account github status`, `mw account github packs` and `mw account github check PACK`. Use the official interactive terminal workflow for account changes. This profile is shared with other GitHub CLI clients. The broker cannot retrieve authentication secrets. Keep credentials and private pages out of the experimental Noxviola preview.
+Public catalogs work without an account. For approved GitHub pack checks, bind a trusted GitHub CLI using `mw account github bind` with the absolute executable path. Use `mw account github status`, `mw account github packs` and `mw account github check PACK`. Use the official interactive terminal workflow for account changes. This profile is shared with other GitHub CLI clients. The broker cannot retrieve authentication secrets. Use the separate account pane for sign-in and keep private URLs out of public browser tabs.
 
 ## Install or update a source build
 

@@ -49,7 +49,10 @@ pub(super) fn fetch_json(
     {
         return Ok(None);
     }
-    if response.status() != StatusCode::OK {
+    // MediaWiki can signal a busy replica with HTTP 200 and Retry-After.
+    if response.status() != StatusCode::OK
+        || source == Source::Commons && response.headers().contains_key(header::RETRY_AFTER)
+    {
         return Err(http::status_error(source, &response));
     }
     if !response
@@ -320,11 +323,13 @@ fn page(
             })
         })
     } else {
-        // Kitpile's first page alone cannot validate the following pages.
+        // The first page cannot validate Kitpile's following pages or
+        // the independent structured rights statements on Commons.
         fetch_json(
             source,
             &url,
-            old.as_ref().filter(|_| source != Source::Kitpile),
+            old.as_ref()
+                .filter(|_| !matches!(source, Source::Kitpile | Source::Commons)),
         )
     };
     let loaded = response.and_then(|response| {

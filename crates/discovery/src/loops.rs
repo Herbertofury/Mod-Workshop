@@ -6,7 +6,6 @@ use crate::{
     adapters::{initial, strings},
     audio, http,
 };
-use base64::{Engine, engine::general_purpose::STANDARD};
 use flate2::bufread::DeflateDecoder;
 use reqwest::{StatusCode, Url, header};
 use serde_json::{Value, json, value::RawValue};
@@ -358,11 +357,7 @@ fn reviewed(asset: &RemoteAsset) -> Result<&'static Member> {
 }
 pub(super) fn waveform(asset: &RemoteAsset) -> Result<Vec<u8>> {
     let m = reviewed(asset)?;
-    let mut bars = [0; audio::BARS];
-    if STANDARD.decode_slice(m.bars, &mut bars) != Ok(audio::BARS) {
-        return Err("Invalid loop waveform".into());
-    }
-    audio::render_bars(&bars)
+    audio::render_envelope(m.bars)
 }
 pub(super) fn playback(asset: &RemoteAsset) -> Result<Vec<u8>> {
     let m = reviewed(asset)?;
@@ -402,6 +397,7 @@ pub(super) fn file(selected: &Variant) -> Result<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use base64::{Engine, engine::general_purpose::STANDARD};
     #[test]
     fn only_exact_partial_responses_and_licensed_members() {
         let mut headers = header::HeaderMap::new();

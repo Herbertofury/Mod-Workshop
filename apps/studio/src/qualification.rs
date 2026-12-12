@@ -3,7 +3,7 @@ use super::*;
 use serde_json::json;
 use std::time::Duration;
 #[cfg(feature = "render-check")]
-fn record_scene(window: &mut Window, name: &str) {
+pub(crate) fn record_scene(window: &mut Window, name: &str) {
     if let Ok(pixels) = window.render_to_image() {
         let _ = pixels.save(format!("target/scene-{name}.png"));
     }

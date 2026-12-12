@@ -58,6 +58,87 @@ fn sample() -> Value {
     doc["accessors"][0]["max"] = json!([0.5, 0.5, 0.]);
     doc
 }
+#[test]
+fn public_tile_accepts_only_small_embedded_glb() {
+    let mut doc = sample();
+    let mut bin = STANDARD
+        .decode(
+            doc["buffers"][0]["uri"]
+                .as_str()
+                .unwrap()
+                .split_once(',')
+                .unwrap()
+                .1,
+        )
+        .unwrap();
+    doc["buffers"][0].as_object_mut().unwrap().remove("uri");
+    let png = STANDARD
+        .decode(
+            doc["images"][0]["uri"]
+                .as_str()
+                .unwrap()
+                .split_once(',')
+                .unwrap()
+                .1,
+        )
+        .unwrap();
+    let views = doc["bufferViews"].as_array_mut().unwrap();
+    let index = views.len();
+    views.push(json!({"buffer":0,"byteOffset":bin.len(),"byteLength":png.len()}));
+    bin.extend(png);
+    doc["buffers"][0]["byteLength"] = json!(bin.len());
+    doc["images"][0] = json!({"bufferView":index,"mimeType":"image/png"});
+    let glb = |doc: &Value| {
+        use std::borrow::Cow;
+        gltf::binary::Glb {
+            header: gltf::binary::Header {
+                magic: *b"glTF",
+                version: 2,
+                length: 0,
+            },
+            json: Cow::Owned(serde_json::to_vec(doc).unwrap()),
+            bin: Some(Cow::Borrowed(&bin)),
+        }
+        .to_vec()
+        .unwrap()
+    };
+    let m = Model::from_embedded_glb(glb(&doc)).unwrap();
+    assert_eq!((m.triangles, m.texture_count()), (1, 1));
+    let mut large = glb(&doc);
+    large.resize((256 << 10) + 1, 0);
+    assert!(Model::from_embedded_glb(large).is_err());
+    for key in ["images", "buffers"] {
+        let mut external = doc.clone();
+        external[key][0]["uri"] = json!("another-file.bin");
+        assert!(
+            Model::from_embedded_glb(glb(&external))
+                .err()
+                .unwrap()
+                .contains("non-embedded")
+        );
+    }
+    assert!(Model::from_embedded_glb(b"{}".to_vec()).is_err());
+}
+
+#[test]
+#[ignore = "Requires the official KayKit catalog and native graphics"]
+fn public_dungeon_tiles_render_distinct_models() {
+    let d = tempfile::tempdir_in(root()).unwrap();
+    let mut images = vec![];
+    for (key, triangles) in [("dungeon--barrel-large", 561), ("dungeon--chest", 728)] {
+        let listing = mw_sdk::online::details("kaykit", key).unwrap();
+        let m = Model::from_embedded_glb(mw_sdk::online::glb_preview(&listing).unwrap()).unwrap();
+        assert_eq!((m.triangles, m.texture_count()), (triangles, 1));
+        let png = mw_sdk::preview::remote(d.path(), &listing).unwrap();
+        assert_eq!(png, mw_sdk::preview::remote(d.path(), &listing).unwrap());
+        let image = image::open(png).unwrap().to_rgba8();
+        assert_eq!(image.dimensions(), (640, 640));
+        let sample = image[(0, 0)];
+        assert!(image.pixels().filter(|&&p| p != sample).count() > 6000);
+        images.push(image);
+    }
+    assert!(images[0] != images[1]);
+}
 fn load(doc: Value) -> Result<Model, String> {
     let base = root();
     fs::create_dir_all(&base).unwrap();

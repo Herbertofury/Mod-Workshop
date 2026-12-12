@@ -113,15 +113,30 @@ pub(super) fn allowed(source: Source) -> Result<()> {
 
 pub(super) fn status_error(source: Source, response: &Response) -> String {
     let code = response.status();
+    let headers = response.headers();
+    let exhausted = code == StatusCode::FORBIDDEN
+        && response.url().host_str() == Some("api.github.com")
+        && headers
+            .get("x-ratelimit-remaining")
+            .is_some_and(|v| v == "0");
     if code == StatusCode::TOO_MANY_REQUESTS
-        || (code == StatusCode::SERVICE_UNAVAILABLE
-            && response.headers().contains_key(header::RETRY_AFTER))
+        || exhausted
+        || headers.contains_key(header::RETRY_AFTER)
     {
-        let wait = response
-            .headers()
+        let reset = if exhausted {
+            headers
+                .get("x-ratelimit-reset")
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.parse::<u64>().ok())
+                .map(|epoch| epoch.saturating_sub(crate::now()).saturating_add(1))
+        } else {
+            None
+        };
+        let wait = headers
             .get(header::RETRY_AFTER)
             .and_then(|v| v.to_str().ok())
             .and_then(retry_seconds)
+            .max(reset)
             .unwrap_or(60)
             .max(1);
         if let Some(deadline) = Instant::now().checked_add(Duration::from_secs(wait)) {
@@ -134,7 +149,11 @@ pub(super) fn status_error(source: Source, response: &Response) -> String {
                 .and_modify(|old| *old = (*old).max(deadline))
                 .or_insert(deadline);
         }
-        return format!("HTTP {}. Retry in {wait} s", code.as_u16());
+        return if code.is_success() {
+            format!("Source temporarily busy. Retry in {wait} s")
+        } else {
+            format!("HTTP {}. Retry in {wait} s", code.as_u16())
+        };
     }
     match code.as_u16() {
         401 | 403 => format!(

@@ -363,11 +363,14 @@ pub(super) fn search_url(source: Source, query: &str, limit: usize, offset: usiz
         Source::PolyHaven => http::clean_url("https://api.polyhaven.com/assets"),
         Source::FreeSoundEffects => http::clean_url(crate::audio::CATALOG),
         Source::FreesoundLoops => http::clean_url(crate::loops::RECORD),
+        Source::Commons => crate::commons::index(false),
         Source::Kitbitz => http::clean_url(crate::kitbitz::ENDPOINT),
         Source::Kitpile => http::clean_url(crate::kitpile::INDEX),
         Source::HuggingFace => crate::huggingface::dataset(query)?.index_url(),
         Source::Blender => crate::blender::library(query)?.index_url(),
         Source::Kenney
+        | Source::Superpowers
+        | Source::KayKit
         | Source::GithubIcons
         | Source::OgaKenney
         | Source::OgaQuaternius
@@ -419,6 +422,8 @@ pub(super) fn parse_page(
             (rows, count)
         }
         Source::Kenney
+        | Source::Superpowers
+        | Source::KayKit
         | Source::GithubIcons
         | Source::OgaKenney
         | Source::OgaQuaternius
@@ -429,6 +434,11 @@ pub(super) fn parse_page(
         }
         Source::FreeSoundEffects => {
             let rows = crate::audio::parse(body)?;
+            let count = rows.len();
+            (rows, count)
+        }
+        Source::Commons => {
+            let rows = crate::commons::parse(body)?;
             let count = rows.len();
             (rows, count)
         }
@@ -497,7 +507,10 @@ pub(super) fn details(source: Source, id: &str) -> Result<RemoteAsset> {
     let asset = match source {
         Source::FreeSoundEffects
         | Source::FreesoundLoops
+        | Source::Commons
         | Source::Kenney
+        | Source::Superpowers
+        | Source::KayKit
         | Source::GithubIcons
         | Source::Godot
         | Source::OgaKenney

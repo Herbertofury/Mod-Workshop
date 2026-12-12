@@ -139,6 +139,18 @@ pub fn remote(root: &Path, a: &online::RemoteAsset) -> Result<PathBuf> {
         a.id,
         a.preview_url.as_deref().unwrap_or("")
     );
+    if a.source == "kaykit" {
+        let path = cache_path(
+            root,
+            &format!("embedded-v1-{key}-{}", a.version.as_deref().unwrap_or("")),
+        )?;
+        if !path.is_file() {
+            let model = crate::mesh::Model::from_embedded_glb(online::glb_preview(a)?)?;
+            let image = model.render_view(&crate::mesh::View::default())?;
+            cache(&path, &DynamicImage::ImageRgba8(image))?;
+        }
+        return Ok(path);
+    }
     thumbnail(root, &key, || online::preview(a))
 }
 pub fn trim(root: &Path) -> io::Result<()> {

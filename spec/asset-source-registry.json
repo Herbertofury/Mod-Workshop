@@ -469,15 +469,31 @@
       "cost_model_hint": "mixed",
       "evidence_status": "source-confirmed",
       "url": "https://kaylousberg.itch.io/",
-      "evidence_url": "https://kaylousberg.itch.io/",
-      "note": "Stylized modular kits; version and license per pack.",
+      "evidence_url": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/blob/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/LICENSE.txt",
+      "note": "Kay Lousberg’s Dungeon Remastered 1.0 public release includes 203 reviewed CC0 GLBs with embedded textures. Paid extras, project files and other releases are outside this adapter.",
       "checked_on": "2026-12-12",
-      "adapter_status": "unimplemented",
-      "purchase_support": "not_verified",
-      "download_support": "not_verified",
-      "planned_route": "verify_then_supported_api_or_user_browser",
+      "adapter_status": "public_files",
+      "purchase_support": "unsupported",
+      "download_support": "public_variants",
+      "planned_route": "official_catalog",
       "observation_kind": "first_party_site",
-      "previous_evidence": "lead"
+      "previous_evidence": "lead",
+      "asset_kinds": [
+        "Models & animation"
+      ],
+      "game_scopes": [
+        "shared"
+      ],
+      "adapter_id": "kaykit",
+      "operations": [
+        "search",
+        "details",
+        "preview",
+        "download",
+        "refresh",
+        "cancel"
+      ],
+      "evidence_test": "crates/discovery/tests/live.rs"
     },
     {
       "id": "syntystore",
@@ -1346,13 +1362,31 @@
       "cost_model_hint": "free",
       "evidence_status": "source-confirmed",
       "url": "https://github.com/sparklinlabs/superpowers-asset-packs",
-      "evidence_url": "https://github.com/sparklinlabs/superpowers-asset-packs",
-      "note": "Repository declares CC0 asset packs.",
-      "checked_on": "2026-11-30",
-      "adapter_status": "unimplemented",
-      "purchase_support": "not_verified",
-      "download_support": "not_verified",
-      "planned_route": "verify_then_supported_api_or_user_browser"
+      "evidence_url": "https://github.com/sparklinlabs/superpowers-asset-packs/tree/e8674a03ab4456802f71f848c4df79eccca23f7a",
+      "note": "Original CC0 work by Pixel-boy for Sparklin Labs. The reviewed release includes 762 distinct PNG sprites, backgrounds and interface elements plus 77 short Ogg effects. Music, scripts and other files are outside this adapter.",
+      "checked_on": "2026-12-12",
+      "adapter_status": "public_files",
+      "purchase_support": "unsupported",
+      "download_support": "public_variants",
+      "planned_route": "official_catalog",
+      "asset_kinds": [
+        "UI & graphics",
+        "Textures & packs",
+        "Audio"
+      ],
+      "game_scopes": [
+        "shared"
+      ],
+      "adapter_id": "superpowers",
+      "operations": [
+        "search",
+        "details",
+        "preview",
+        "download",
+        "refresh",
+        "cancel"
+      ],
+      "evidence_test": "crates/discovery/tests/live.rs"
     },
     {
       "id": "gdq-sprites",
@@ -3184,15 +3218,31 @@
       "cost_model_hint": "free",
       "evidence_status": "source-confirmed",
       "url": "https://commons.wikimedia.org/",
-      "evidence_url": "https://commons.wikimedia.org/",
-      "note": "File-level license and source metadata.",
+      "evidence_url": "https://www.mediawiki.org/wiki/API:Imageinfo",
+      "note": "Twelve original CC0 Ogg recordings from Wikimedia Commons. File metadata and structured statements must agree on authorship, dedication and license. Thumbnails use measured local waveforms. Other Commons works require individual review.",
       "checked_on": "2026-12-12",
-      "adapter_status": "unimplemented",
-      "purchase_support": "not_verified",
-      "download_support": "not_verified",
-      "planned_route": "verify_then_supported_api_or_user_browser",
+      "adapter_status": "public_files",
+      "purchase_support": "unsupported",
+      "download_support": "public_variants",
+      "planned_route": "official_catalog",
       "observation_kind": "first_party_site",
-      "previous_evidence": "lead"
+      "previous_evidence": "lead",
+      "asset_kinds": [
+        "Audio"
+      ],
+      "game_scopes": [
+        "shared"
+      ],
+      "adapter_id": "commons",
+      "operations": [
+        "search",
+        "details",
+        "preview",
+        "download",
+        "refresh",
+        "cancel"
+      ],
+      "evidence_test": "crates/discovery/tests/live.rs"
     },
     {
       "id": "met",

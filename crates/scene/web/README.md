@@ -84,6 +84,19 @@ node crates/scene/tests/studio-smoke.mjs PATH_TO_HARBOR_PACKAGE
 
 The additional Rust test run covers decimal coordinates in desktop applications that enable arbitrary-precision JSON. The browser keeps its smaller WASM decoder.
 
+For the library-to-player test, select a current CLI build and its matching runtime. Node is required. Set `MW_SCENE_TEST_PLAY=1` when the pinned Playwright dependencies and local Chrome are available. This extra check runs both WebGPU and WebGL. Leave the variable unset to exercise only the native export and local host checks.
+
+```powershell
+$env:MW_SCENE_TEST_CLI = (Get-Command mw -CommandType Application).Source
+$env:MW_SCENE_TEST_RUNTIME = (Resolve-Path -LiteralPath target/mw-scene-web).Path
+$env:MW_SCENE_TEST_PLAY = '1'
+cargo test --locked --offline -p mw-library --test scene_cli -- --ignored --nocapture
+```
+
+The test creates a short-lived library under `target`, generates a textured animated GLB and records two synthetic receipts with different permissions. It verifies private reference export, refusal of the unreviewed package, one-step undo and redo, scoped release of the approved receipt and exact catalog bytes. It also packages a split glTF with a separate geometry buffer and PNG texture in different subfolders. The local host rejects a same-length edit to a copied companion.
+
+The optional browser run places two instances, exports their receipt pins and plays each at its own animation offset. Both renderers fetch the self-contained GLB once. The split case reads its small glTF descriptor twice, once for validation and once for the model loader. Each companion is fetched once. A second instance reuses the loaded source.
+
 For a repeatable alignment comparison, run `node crates/scene/tests/arrange-bench.mjs per-object PATH_TO_RUNTIME` and repeat with `batch`. Use trusted local bundles. The first path reproduces the former object-by-object sequence. The second calls the shared Rust command. Both check five alignments of 48 selected objects in a 128-object scene and verify the exact undo preimage. In the local pre-update and candidate runtime comparison, ten Hyperfine runs per command after two warmups had median process times of 80.89 ms and 59.33 ms, including Node startup. The measurements are specific to this workstation.
 
 Both tests use a temporary headless browser profile and block external requests. The studio test constructs its own small rigged GLB with a checkerboard texture and a transform clip. It checks local source rejection, texture loading, animation sampling, material isolation, recovery, handles, group alignment, terrain, navigation, replayed interaction and stacked placement. These checks cover one desktop. Other browsers, physical touch and gamepad hardware, device loss and production rendering parity need separate qualification.

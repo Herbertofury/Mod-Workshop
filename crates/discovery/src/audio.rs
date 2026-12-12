@@ -6,6 +6,7 @@ use crate::{
     adapters::{initial, require, require_positive, strings},
     transfer,
 };
+use base64::{Engine, engine::general_purpose::STANDARD};
 use lewton::inside_ogg::OggStreamReader;
 use serde_json::{Value, json};
 use std::io::Cursor;
@@ -134,7 +135,7 @@ pub fn audio_preview(asset: &RemoteAsset) -> Result<Vec<u8>> {
     }
     if !matches!(
         Source::parse(&asset.source)?,
-        SOURCE | Source::Kenney | Source::OgaKenney
+        SOURCE | Source::Kenney | Source::OgaKenney | Source::Superpowers | Source::Commons
     ) {
         return Err("No audio preview available for this source".into());
     }
@@ -288,6 +289,14 @@ pub fn waveform(bytes: &[u8]) -> Result<Vec<u8>> {
         *h = (1 + peak * (H / 2 - 12) / scale) as u8;
     }
     render_bars(&heights)
+}
+
+pub(super) fn render_envelope(encoded: &str) -> Result<Vec<u8>> {
+    let mut bars = [0; BARS];
+    if STANDARD.decode_slice(encoded, &mut bars) != Ok(BARS) {
+        return Err("Invalid waveform envelope".into());
+    }
+    render_bars(&bars)
 }
 
 pub(super) fn render_bars(heights: &[u8; BARS]) -> Result<Vec<u8>> {

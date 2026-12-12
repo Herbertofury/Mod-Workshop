@@ -122,6 +122,16 @@ impl Media {
     /// Keep the returned worker alive through consecutive visual segments. Drop
     /// it on pause, stop, asset change or before launching a replacement seek.
     pub fn play_audio(lib: &Library, a: &Asset, tools: &Workstation, start: f32) -> Result<Worker> {
+        Self::prepare_audio(lib, a, tools, start)?()
+    }
+    /// Verify a local file and the tools off the UI thread. The returned one-shot
+    /// launch is deliberately inert until the caller confirms the selection is current.
+    pub fn prepare_audio(
+        lib: &Library,
+        a: &Asset,
+        tools: &Workstation,
+        start: f32,
+    ) -> Result<impl FnOnce() -> Result<Worker> + Send + use<>> {
         let format = audio_format(&a.format).ok_or("Unsupported local audio or video format")?;
         if !Self::has_audio(a) {
             return Err(Self::NO_AUDIO.into());
@@ -153,10 +163,8 @@ impl Media {
             .arg(filter)
             .args(["-i", "fd:"])
             .stdin(Stdio::from(input))
-            .stdout(Stdio::null())
-            .spawn()
-            .and_then(supervise)
-            .map_err(msg)
+            .stdout(Stdio::null());
+        Ok(move || command.spawn().and_then(supervise).map_err(msg))
     }
 }
 

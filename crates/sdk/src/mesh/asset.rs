@@ -140,7 +140,9 @@ pub(super) fn bounded_file(path: &Path, max: usize, expected: Option<&str>) -> R
     }
     Ok(bytes)
 }
-fn local(uri: &str, base: &Path, asset: &Asset, max: usize) -> Result<Vec<u8>> {
+pub(super) type Siblings<'a> = Option<(&'a Path, &'a Asset)>;
+fn local(uri: &str, siblings: Siblings<'_>, max: usize) -> Result<Vec<u8>> {
+    let (base, asset) = siblings.ok_or("A catalog model must embed all buffers and images")?;
     if let Some(data) = uri.strip_prefix("data:") {
         let (mime, value) = data.split_once(',').ok_or("Malformed embedded data")?;
         if !matches!(
@@ -178,8 +180,7 @@ fn local(uri: &str, base: &Path, asset: &Asset, max: usize) -> Result<Vec<u8>> {
 }
 pub(super) fn buffers(
     doc: &Value,
-    base: &Path,
-    a: &Asset,
+    siblings: Siblings<'_>,
     mut bin: Option<Vec<u8>>,
 ) -> Result<Vec<Vec<u8>>> {
     let mut result = vec![];
@@ -189,7 +190,7 @@ pub(super) fn buffers(
             return Err("Too many buffers".into());
         }
         let mut bytes = if let Some(uri) = b["uri"].as_str() {
-            local(uri, base, a, budget)?
+            local(uri, siblings, budget)?
         } else {
             bin.take().ok_or("Missing binary chunk")?
         };
@@ -234,13 +235,12 @@ fn decode(input: &[u8], pixels: &mut u64) -> Result<RgbaImage> {
 fn layer(
     input: &Source<'_>,
     i: usize,
-    base: &Path,
-    a: &Asset,
+    siblings: Siblings<'_>,
     pixels: &mut u64,
 ) -> Result<RgbaImage> {
     let source = &input.doc["images"][i];
     if let Some(uri) = source["uri"].as_str() {
-        return decode(&local(uri, base, a, 32 << 20)?, pixels);
+        return decode(&local(uri, siblings, 32 << 20)?, pixels);
     }
     let v = &input.doc["bufferViews"][number(&source["bufferView"])?];
     let offset = v.get("byteOffset").map(number).transpose()?.unwrap_or(0);
@@ -254,8 +254,7 @@ fn layer(
 }
 pub(super) fn materials(
     input: &Source<'_>,
-    base: &Path,
-    a: &Asset,
+    siblings: Siblings<'_>,
 ) -> Result<(Vec<Material>, Vec<RgbaImage>)> {
     let doc = input.doc;
     let mut materials = Vec::new();
@@ -323,7 +322,7 @@ pub(super) fn materials(
     // Preserve small textures without enlarging all layers to 1024 pixels.
     let mut edge = 1;
     for (idx, slot) in unique {
-        let mut image = layer(input, idx, base, a, &mut pixels)?;
+        let mut image = layer(input, idx, siblings, &mut pixels)?;
         let original = image.width().max(image.height());
         if original > max_edge {
             image = image::imageops::resize(

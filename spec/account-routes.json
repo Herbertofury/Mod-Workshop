@@ -369,7 +369,7 @@
       "library": "https://itch.io/my-purchases",
       "help": "https://itch.io/support",
       "kind": "browser",
-      "note": "Use your itch.io account for this creator’s page and any purchases. Keep personal delivery links private.",
+      "note": "Dungeon Remastered public models require no account. Use your itch.io account for any purchases and keep personal delivery links private.",
       "evidence": "https://kaylousberg.itch.io/",
       "private": false
     },
@@ -393,7 +393,7 @@
       "library": null,
       "help": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github",
       "kind": "browser",
-      "note": "Use GitHub for repository account features. Check each file’s source and license, including any external links.",
+      "note": "Browse the selected public CC0 Superpowers sprites, backgrounds and effects without signing in. GitHub account features stay on GitHub.",
       "evidence": "https://github.com/sparklinlabs/superpowers-asset-packs",
       "private": false
     },
@@ -1269,7 +1269,7 @@
       "library": null,
       "help": "https://commons.wikimedia.org/wiki/Help:Contents",
       "kind": "browser",
-      "note": "Use Log in on Wikimedia Commons. Preserve each file’s author, license and attribution.",
+      "note": "The selected CC0 sound effects are public. For other files, check each author, source and license on Commons. Use Log in there for account features.",
       "evidence": "https://commons.wikimedia.org/wiki/Help:Contents",
       "private": false
     },

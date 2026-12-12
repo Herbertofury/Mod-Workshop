@@ -24,12 +24,16 @@ pub(super) fn preview_url(source: Source, raw: &str) -> Result<Url> {
     let path = url.path();
     let valid = match source {
         Source::Godot => crate::github::godot_preview(&url),
+        Source::KayKit => url.as_str() == crate::github::KAYKIT_BANNER,
         Source::Blender => crate::blender::valid_file(&url, true),
+        Source::Commons => crate::commons::valid_url(&url),
         Source::FreesoundLoops => crate::loops::identify(&url).is_ok(),
         Source::HuggingFace => crate::huggingface::file_id(&url, true).is_ok(),
-        Source::Kenney | Source::GithubIcons | Source::OgaKenney | Source::OgaQuaternius => {
-            crate::github::valid_url(source, &url)
-        }
+        Source::Kenney
+        | Source::Superpowers
+        | Source::GithubIcons
+        | Source::OgaKenney
+        | Source::OgaQuaternius => crate::github::valid_url(source, &url),
         Source::Kitbitz => crate::kitbitz::file_parts(&url).is_ok() && path.ends_with(".png"),
         Source::Kitpile => crate::kitpile::thumbnail(&url).is_some(),
         Source::FreeSoundEffects => crate::audio::valid_url(&url),
@@ -69,13 +73,17 @@ pub(super) fn file_url(source: Source, raw: &str) -> Result<Url> {
     let url = http::clean_url(raw)?;
     let path = url.path();
     let allowed = match source {
-        Source::Godot => crate::github::valid_url(source, &url),
         Source::Blender => crate::blender::valid_file(&url, false),
+        Source::Commons => crate::commons::valid_url(&url),
         Source::FreesoundLoops => crate::loops::identify(&url).is_ok(),
         Source::HuggingFace => crate::huggingface::file_id(&url, false).is_ok(),
-        Source::Kenney | Source::GithubIcons | Source::OgaKenney | Source::OgaQuaternius => {
-            crate::github::valid_url(source, &url)
-        }
+        Source::Godot
+        | Source::KayKit
+        | Source::Kenney
+        | Source::Superpowers
+        | Source::GithubIcons
+        | Source::OgaKenney
+        | Source::OgaQuaternius => crate::github::valid_url(source, &url),
         Source::Kitbitz => crate::kitbitz::file_parts(&url).is_ok(),
         Source::Kitpile => crate::kitpile::download_id(&url).is_some(),
         Source::FreeSoundEffects => crate::audio::valid_url(&url),
@@ -278,13 +286,15 @@ pub fn preview(asset: &RemoteAsset) -> Result<Vec<u8>> {
             let current = crate::catalog::item(source, &asset.id, false)?;
             current.preview_url == asset.preview_url && current.version == asset.version
         }
-        Source::Kenney | Source::OgaKenney if url.path().ends_with(".ogg") => {
+        Source::Kenney | Source::Superpowers | Source::OgaKenney
+            if url.path().ends_with(".ogg") =>
+        {
             return crate::waveform(&crate::audio_preview(asset)?);
         }
         Source::OgaKenney if !url.path().contains("/Previews/") => {
             return verified_clip(asset, "png");
         }
-        Source::Godot | Source::OgaKenney => {
+        Source::Godot | Source::KayKit | Source::OgaKenney => {
             let current = crate::catalog::item(source, &asset.id, false)?;
             if current.preview_url != asset.preview_url || current.version != asset.version {
                 return Err("Model preview changed. Refresh the listing".into());
@@ -297,7 +307,7 @@ pub fn preview(asset: &RemoteAsset) -> Result<Vec<u8>> {
             );
             true
         }
-        Source::Kenney => return verified_clip(asset, "png"),
+        Source::Kenney | Source::Superpowers => return verified_clip(asset, "png"),
         Source::OgaQuaternius => {
             let source = verified_clip(asset, "blend")?;
             let image = mw_blend::thumbnail(&source)
@@ -311,6 +321,7 @@ pub fn preview(asset: &RemoteAsset) -> Result<Vec<u8>> {
         Source::GithubIcons => return crate::svg_preview(&verified_clip(asset, "svg")?),
         Source::FreeSoundEffects => return crate::waveform(&crate::audio_preview(asset)?),
         Source::FreesoundLoops => return crate::loops::waveform(asset),
+        Source::Commons => return crate::commons::waveform(asset),
         Source::PolyHaven | Source::AmbientCg => {
             url.path().ends_with(&format!("/{}.png", asset.id))
         }
@@ -531,6 +542,9 @@ impl Representation {
                             | Source::Kenney
                             | Source::GithubIcons
                             | Source::Godot
+                            | Source::KayKit
+                            | Source::Superpowers
+                            | Source::Commons
                             | Source::OgaKenney
                             | Source::OgaQuaternius
                             | Source::Blender
@@ -1177,6 +1191,9 @@ fn acquire(
             | Source::FreesoundLoops
             | Source::GithubIcons
             | Source::Godot
+            | Source::KayKit
+            | Source::Superpowers
+            | Source::Commons
             | Source::Blender
             | Source::OgaKenney
             | Source::OgaQuaternius
