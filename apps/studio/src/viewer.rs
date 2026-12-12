@@ -695,9 +695,9 @@ impl Studio {
             return false;
         }
         match key {
-            "escape" | "f11" if self.desk.viewer.expanded => self.desk.viewer.expanded = false,
-            "f11" => self.desk.viewer.expanded = true,
-            "escape" | "enter" => self.preview(false, cx),
+            "escape" if self.desk.viewer.expanded => self.expand_preview(),
+            "f11" => self.expand_preview(),
+            "escape" | "enter" => self.leave_preview(cx),
             "space" => self.preview_play(cx),
             "left" => self.preview_step(-1, cx),
             "right" => self.preview_step(1, cx),

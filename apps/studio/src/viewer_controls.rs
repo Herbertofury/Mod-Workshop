@@ -204,7 +204,16 @@ impl Studio {
                     stamp(c.duration)
                 )
             }));
-            let text = compact(&clips[active], if width < 640. { 12 } else { 24 });
+            let text = compact(
+                &clips[active],
+                if width < 475. {
+                    7
+                } else if width < 640. {
+                    12
+                } else {
+                    24
+                },
+            );
             controls = controls.child(menu(cx, "view-motion", text, clips, active, |s, i, cx| {
                 let v = &mut s.desk.viewer;
                 v.view.clip = i.checked_sub(1);
@@ -274,7 +283,13 @@ impl Studio {
                 cx,
                 "view-spin",
                 "rotate-3d",
-                if short { "Spin" } else { "Turntable" },
+                if width < 525. {
+                    ""
+                } else if short {
+                    "Spin"
+                } else {
+                    "Turntable"
+                },
                 v.spin,
                 |s, w, cx| {
                     s.focus.focus(w, cx);
@@ -285,7 +300,7 @@ impl Studio {
                 cx,
                 "view-wire",
                 "grid-3x3",
-                "Wire",
+                if width < 525. { "" } else { "Wire" },
                 camera.wire,
                 |v| v.view.wire ^= true,
             ));
@@ -294,7 +309,13 @@ impl Studio {
                 cx,
                 "view-rig",
                 "bone",
-                if short { "Rig" } else { "Skeleton" },
+                if width < 525. {
+                    ""
+                } else if short {
+                    "Rig"
+                } else {
+                    "Skeleton"
+                },
                 camera.skeleton,
                 |v| v.view.skeleton ^= true,
             ))
@@ -311,7 +332,7 @@ impl Studio {
             controls = controls.child(menu(
                 cx,
                 "view-material",
-                compact(&labels[active], 16),
+                compact(&labels[active], if width < 510. { 7 } else { 16 }),
                 labels,
                 active,
                 |s, i, cx| {
@@ -366,7 +387,11 @@ impl Studio {
                 cx,
                 "view-light",
                 "sun",
-                format!("{}°", camera.light.to_degrees().round() as i32),
+                if width < 490. {
+                    String::new()
+                } else {
+                    format!("{}°", camera.light.to_degrees().round() as i32)
+                },
                 camera.light != 0.,
                 |v| {
                     v.view.light = (v.view.light + std::f32::consts::FRAC_PI_4)
@@ -744,7 +769,7 @@ impl Studio {
                 v.expanded,
                 |s, w, cx| {
                     s.focus.focus(w, cx);
-                    s.desk.viewer.expanded ^= true
+                    s.expand_preview()
                 },
             ))
             .child(button(
@@ -755,7 +780,7 @@ impl Studio {
                 false,
                 |s, w, cx| {
                     s.focus.focus(w, cx);
-                    s.preview(false, cx)
+                    s.leave_preview(cx)
                 },
             ));
         let mut out = col()
@@ -859,13 +884,15 @@ impl Studio {
         } else {
             "Drag to pan    ·    Scroll to zoom    ·    R  Reset"
         };
-        out.child(
-            bar()
-                .border_t_1()
-                .child(small(info))
-                .child(spacer())
-                .when(width > 645., |d| d.child(small(hint))),
-        )
+        out.when(width >= 480., |d| {
+            d.child(
+                bar()
+                    .border_t_1()
+                    .child(small(info))
+                    .child(spacer())
+                    .when(width > 645., |d| d.child(small(hint))),
+            )
+        })
         .into_any_element()
     }
 }

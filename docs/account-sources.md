@@ -2,6 +2,8 @@
 
 In **Accounts → Websites**, each sign-in appears once. Expand **GitHub** to see its repositories or **itch.io** for its creator pages. Search for a creator, project or username to reveal the matching links. **Visit** opens a listed child in the provider’s Workshop profile. **Sign-ins only** hides sites without a verified login link.
 
+The desktop includes one local Open3DLab Network shortcut for the three private providers. Searching for `smut`, `smutba.se` or `sfmlab` selects that particular site. **Sign in** enables the selected site. **Private sources** manages access and local files. The public CLI directory, search adapters and agent catalog exclude private sources.
+
 Run `mw account sites --grouped` for the same 237 provider groups, `mw account sites --sign-ins-only` for 101 distinct sign-in destinations, or `mw account sites --grouped --query LimeZu` for a nested match. The original route identifiers remain valid.
 
 Use `mw account sites` for the public directory. Add `--query github`, `--query fab` or another source name to narrow it. This command reads the bundled directory offline. It does not open a session, inspect browser state or start a transfer.

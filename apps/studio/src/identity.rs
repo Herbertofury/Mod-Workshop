@@ -3,6 +3,8 @@ use mw_sdk::browser::dock::site::Page;
 use mw_sdk::lab::{self, Preferences, SITES, Site};
 pub struct Accounts {
     pub prefs: Preferences,
+    pub network_site: Site,
+    operation: u64,
     pub listing: Entity<InputState>,
     pub query: Entity<InputState>,
     pub creator: Entity<InputState>,
@@ -13,22 +15,56 @@ pub struct Accounts {
 }
 impl Accounts {
     pub fn new(w: &mut Window, cx: &mut Context<Studio>) -> Self {
-        let prefs = Preferences::load();
+        let prefs = if fixture_check() {
+            Ok(Preferences::default())
+        } else {
+            Preferences::load()
+        };
         let notice = prefs.as_ref().err().cloned().unwrap_or_default();
+        let prefs = prefs.unwrap_or_default();
+        let network_site = SITES
+            .into_iter()
+            .find(|site| prefs.allows(*site))
+            .unwrap_or(SITES[0]);
+        let query = input(w, cx, "Search private files", String::new());
+        cx.subscribe_in(&query, w, |s, _, event: &InputEvent, _, cx| {
+            if matches!(event, InputEvent::PressEnter { .. }) && s.saves.section == Section::Private
+            {
+                s.filter_private(s.accounts.filter, cx)
+            }
+        })
+        .detach();
         Self {
-            prefs: prefs.unwrap_or_default(),
+            prefs,
+            network_site,
+            operation: 0,
             notice,
             results: Vec::new(),
             filter: None,
             listing: input(w, cx, "Project permalink", String::new()),
-            query: input(w, cx, "Search private files", String::new()),
+            query,
             creator: input(w, cx, "Creator", String::new()),
             license: input(w, cx, "License label", String::new()),
         }
     }
 }
 impl Studio {
+    pub(super) fn open_network(&mut self, site: Site, page: Page<'_>, w: &mut Window, cx: &mut C) {
+        self.accounts.network_site = site;
+        if !self.accounts.prefs.allows(site)
+            && let Err(e) = self.accounts.prefs.set(site, true)
+        {
+            self.accounts.notice = e.clone();
+            self.status = e;
+            return;
+        }
+        self.fetch_icons();
+        self.start_site(site.id, page, w, cx)
+    }
     pub fn filter_private(&mut self, site: Option<Site>, cx: &mut Context<Self>) {
+        self.accounts.operation += 1;
+        let operation = self.accounts.operation;
+        let generation = self.saves.generation;
         self.accounts.filter = site;
         self.accounts.results.clear();
         let query = self.accounts.query.read(cx).value().trim().to_owned();
@@ -41,6 +77,9 @@ impl Studio {
             let result = lab::private_search(&root, &prefs, site, &query);
             post(&tx, move |s, _| {
                 if epoch != s.epoch
+                    || s.accounts.operation != operation
+                    || s.saves.generation != generation
+                    || s.saves.section != Section::Private
                     || s.accounts.filter != site
                     || s.accounts.prefs.enabled != prefs.enabled
                     || s.l.tab != Tab::Accounts
@@ -85,11 +124,17 @@ impl Studio {
         let epoch = self.epoch;
         let tx = self.tx.clone();
         let root = self.root();
+        let generation = self.saves.generation;
         self.accounts.notice = "Inspecting original…".into();
         std::thread::spawn(move || {
             let result = lab::intake(&root, &file, &url, meta, link);
             post(&tx, move |s, cx| {
-                if epoch == s.epoch && s.l.tab == Tab::Accounts && s.accounts.prefs.allows(site) {
+                if epoch == s.epoch
+                    && s.l.tab == Tab::Accounts
+                    && s.saves.generation == generation
+                    && s.saves.section == Section::Private
+                    && s.accounts.prefs.allows(site)
+                {
                     match result {
                         Ok(_) => s.filter_private(Some(site), cx),
                         Err(e) => s.accounts.notice = e,
@@ -100,54 +145,44 @@ impl Studio {
     }
     pub(super) fn accounts_view(&self, cx: &mut C) -> AnyElement {
         let a = &self.accounts;
-        let mut pane=col().flex_1().id("account-view").overflow_y_scroll().p(px(23.)).gap(px(8.))
-            .child(line("Accounts").font_weight(FontWeight::SEMIBOLD).text_size(px(19.)))
-            .child(label("OPEN3DLAB NETWORK   /   PRIVATE SOURCES"))
-            .child(line("One network account   ·   Choose Remember Me on each site that asks."))
-            .child(small("Sign in opens the site inside Workshop. Use Visit to return with the same Windows-encrypted profile."))
-            .child(small("The embedded browser is experimental. Use the external option for sign-in on your usual browser."))
-            .child(small("Use your case-sensitive username. The sites require adult access. Private files stay out of public searches and exports."));
-        for site in SITES {
-            let enabled = a.prefs.allows(site);
-            let mut item = row()
-                .h(px(59.))
-                .flex_shrink_0()
-                .bg(rgb(PANEL))
-                .border_b_1()
-                .border_color(rgb(LINE))
-                .px(px(12.))
-                .child(if enabled {
-                    self.source_icon(site.id, 22.)
-                } else {
-                    glyph("lock")
-                        .size(px(18.))
-                        .text_color(rgb(MID))
-                        .into_any_element()
-                })
-                .child(
-                    col()
-                        .flex_1()
-                        .child(line(site.name).font_weight(FontWeight::SEMIBOLD))
-                        .child(small(site.domain)),
-                );
-            if enabled {
-                item = item.child(button(
+        let site = a.network_site;
+        let enabled = a.prefs.allows(site);
+        let mut destinations = row().gap(px(5.)).flex_wrap();
+        for choice in SITES {
+            let selected = choice == site;
+            let icon = if a.prefs.allows(choice) {
+                self.source_icon(choice.id, 17.)
+            } else {
+                glyph("lock").size(px(14.)).into_any_element()
+            };
+            destinations = destinations.child(
+                button(
                     cx,
-                    format!("visit-{}", site.id),
-                    "globe",
-                    "Visit",
-                    false,
-                    move |s, w, cx| s.start_site(site.id, Page::Home, w, cx),
-                ));
-            }
-            item = item.child(button(
+                    format!("network-{}", choice.id),
+                    "",
+                    "",
+                    selected,
+                    move |s, _, _| {
+                        s.accounts.network_site = choice;
+                        s.accounts.notice.clear();
+                    },
+                )
+                .child(icon)
+                .child(line(choice.name)),
+            );
+        }
+        let mut actions = row()
+            .flex_shrink_0()
+            .gap(px(5.))
+            .child(button(
                 cx,
-                format!("enable-{}", site.id),
+                "network-enabled",
                 if enabled { "square-check" } else { "square" },
                 if enabled { "Enabled" } else { "Enable" },
                 enabled,
                 move |s, _, _| match s.accounts.prefs.set(site, !enabled) {
                     Ok(()) => {
+                        s.accounts.operation += 1;
                         s.accounts.results.clear();
                         s.accounts.filter = None;
                         if enabled {
@@ -157,39 +192,50 @@ impl Studio {
                             s.fetch_icons()
                         }
                         s.accounts.notice = format!(
-                            "{}  /  Access {}",
+                            "{}    /    Access {}",
                             site.name,
                             if enabled { "off" } else { "on" }
                         );
                     }
                     Err(e) => s.accounts.notice = e,
                 },
-            ));
-            item = item.child(button(
+            ))
+            .child(div().mx(px(3.)).h(px(16.)).w(px(1.)).bg(rgb(LINE)));
+        if enabled {
+            actions = actions.child(button(
                 cx,
-                format!("outside-{}", site.id),
+                "network-visit",
+                "globe",
+                "Visit",
+                false,
+                move |s, w, cx| s.start_site(site.id, Page::Home, w, cx),
+            ))
+        }
+        actions = actions
+            .child(button(
+                cx,
+                "network-external",
                 "external-link",
                 "External",
                 false,
                 move |_, _, cx| cx.open_url(&site.login()),
-            ));
-            item = item.child(primary(button(
+            ))
+            .child(primary(button(
                 cx,
-                format!("login-{}", site.id),
+                "network-auth",
                 "log-in",
-                "Sign in",
+                format!("Sign in at {}", site.domain),
                 false,
-                move |s, w, cx| {
-                    if let Err(e) = s.accounts.prefs.set(site, true) {
-                        s.accounts.notice = e;
-                        return;
-                    }
-                    s.fetch_icons();
-                    s.start_site(site.id, Page::SignIn, w, cx)
-                },
+                move |s, w, cx| s.open_network(site, Page::SignIn, w, cx),
             )));
-            pane = pane.child(item);
-        }
+        let mut pane=col().flex_1().id("account-view").overflow_y_scroll().p(px(20.)).gap(px(9.))
+            .child(row().child(glyph("lock").text_color(rgb(GOLD))).child(line("Open3DLab Network").font_weight(FontWeight::SEMIBOLD).text_size(px(16.))))
+            .child(line("One account for three sites. Choose where to sign in."))
+            .child(destinations)
+            .child(actions)
+            .child(small("Sign in enables the selected adult site. Use your case-sensitive username and choose Remember Me."))
+            .child(small("Return with Visit in the same profile. Each domain can request its own sign-in. External uses your usual browser."))
+            .child(small("The embedded browser is experimental. Private files stay out of public searches and exports."));
         if !a.notice.is_empty() {
             pane = pane.child(line(a.notice.clone()).text_color(rgb(GOLD)))
         }
@@ -244,7 +290,7 @@ impl Studio {
                         .child(button(
                             cx,
                             format!("view-{id}"),
-                            "external-link",
+                            "globe",
                             "Listing",
                             false,
                             move |s, w, cx| {
@@ -256,19 +302,6 @@ impl Studio {
                 );
             }
         }
-        pane.child(label("GITHUB"))
-            .child(
-                row()
-                    .child(button(
-                        cx,
-                        "account-check",
-                        "user-round",
-                        "Check sign-in",
-                        false,
-                        |s, _, _| s.check_account(None),
-                    ))
-                    .child(small(self.account_label.clone()).flex_1()),
-            )
-            .into_any_element()
+        pane.into_any_element()
     }
 }

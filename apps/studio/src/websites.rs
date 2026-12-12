@@ -1,9 +1,136 @@
 //! Group public catalog links around the account that actually signs them in.
 use super::*;
 use directory::{Route, SiteGroup};
+use mw_sdk::lab::{SITES, Site};
+// Only a local directory shortcut. Nothing from a private profile, library or
+// browsing history is queried here or passed to a public provider.
+fn match_network(query: &str, preferred: Site) -> Option<Site> {
+    let q = query.trim().to_ascii_lowercase();
+    if q.is_empty() {
+        return Some(preferred);
+    }
+    let key = q
+        .trim_start_matches("https://")
+        .trim_start_matches("www.")
+        .trim_end_matches('/')
+        .replace([' ', '.', '-', '_'], "");
+    if key.is_empty() {
+        return None;
+    }
+    let mut matched = SITES.iter().copied().filter(|s| {
+        [
+            s.id.to_string(),
+            s.domain.replace('.', ""),
+            s.login().trim_start_matches("https://").replace('.', ""),
+        ]
+        .iter()
+        .any(|name| name.contains(&key))
+    });
+    if let Some(first) = matched.next() {
+        return Some(if matched.any(|other| other == preferred) {
+            preferred
+        } else {
+            first
+        });
+    }
+    ["open3dlabnetwork", "privatesources", "18+", "adult"]
+        .iter()
+        .any(|name| name.contains(&key))
+        .then_some(preferred)
+}
+impl Studio {
+    fn network_row(&self, selected: Site, cx: &mut C) -> Div {
+        let enabled = self.accounts.prefs.allows(selected);
+        let mut choices = row().gap(px(3.));
+        for site in SITES {
+            let has_icon = self.icons.contains_key(site.id);
+            let mut label = button(
+                cx,
+                format!("web-choice-{}", site.id),
+                "",
+                "",
+                site == selected,
+                move |s, _, _| {
+                    s.saves.websites.chosen = Some(site);
+                    s.accounts.network_site = site;
+                    s.accounts.notice.clear();
+                },
+            )
+            .gap(px(5.))
+            .px(px(7.));
+            if has_icon {
+                label = label.child(self.source_icon(site.id, 16.))
+            }
+            choices = choices.child(label.child(line(site.name)));
+        }
+        let mut actions = row()
+            .gap(px(5.))
+            .child(line("Open3DLab Network").font_weight(FontWeight::SEMIBOLD))
+            .child(spacer())
+            .child(choices)
+            .child(button(
+                cx,
+                "web-private-controls",
+                "settings-2",
+                "",
+                false,
+                move |s, w, cx| {
+                    s.accounts.network_site = selected;
+                    s.section(Section::Private, w, cx)
+                },
+            ));
+        actions = actions.child(button(
+            cx,
+            "web-network-login",
+            "log-in",
+            format!("Sign in · {}", selected.name),
+            true,
+            move |s, w, cx| s.open_network(selected, Page::SignIn, w, cx),
+        ));
+        if enabled {
+            actions = actions.child(button(
+                cx,
+                "web-network-visit",
+                "globe",
+                "Visit",
+                false,
+                move |s, w, cx| s.open_network(selected, Page::Home, w, cx),
+            ))
+        }
+        let tip = if enabled {
+            format!(
+                "Private  ·  {}  ·  Use your network username and Remember Me. Choose Visit to return.",
+                selected.domain
+            )
+        } else {
+            format!(
+                "Private  ·  18+  ·  Sign in enables only {}. Use your network username and Remember Me.",
+                selected.domain
+            )
+        };
+        row()
+            .w_full()
+            .h(px(70.))
+            .flex_shrink_0()
+            .px(px(18.))
+            .border_b_1()
+            .border_color(rgb(LINE))
+            .child(if self.icons.contains_key(selected.id) {
+                self.source_icon(selected.id, 22.)
+            } else {
+                glyph("lock")
+                    .size(px(20.))
+                    .text_color(rgb(GOLD))
+                    .into_any_element()
+            })
+            .child(col().flex_1().gap(px(2.)).child(actions).child(small(tip)))
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Websites {
     pub(super) only_accounts: bool,
+    chosen: Option<Site>,
     groups: Vec<SiteGroup>,
     rows: Vec<(usize, Option<usize>)>,
     toggles: BTreeSet<&'static str>,
@@ -14,6 +141,7 @@ impl Websites {
     pub(super) fn filter(&mut self, query: &str) {
         if query != self.query {
             self.query = query.to_owned();
+            self.chosen = None;
             self.toggles.clear()
         }
         self.error = None;
@@ -61,12 +189,16 @@ impl Studio {
         if let Some(e) = &view.error {
             return panel.child(line(e.clone())).into_any_element();
         }
-        let count = view.groups.len();
+        let network = view
+            .chosen
+            .or_else(|| match_network(&view.query, self.accounts.network_site));
+        let count = view.groups.len() + usize::from(network.is_some());
         let accounts = view
             .groups
             .iter()
             .filter(|g| g.primary.login.is_some())
-            .count();
+            .count()
+            + usize::from(network.is_some());
         let noun = if accounts == 1 { "sign-in" } else { "sign-ins" };
         let heading = if view.only_accounts {
             format!("{accounts} {noun}")
@@ -106,7 +238,11 @@ impl Studio {
         };
         let panel = panel
             .child(linebar)
-            .child(small(notice).px(px(19.)).mb(px(12.)));
+            .child(small(notice).px(px(19.)).mb(px(7.)))
+            .when_some(network, |p, site| p.child(self.network_row(site, cx)));
+        if view.rows.is_empty() && network.is_some() {
+            return panel.into_any_element();
+        }
         if view.rows.is_empty() {
             return panel
                 .child(
@@ -315,7 +451,33 @@ impl Studio {
 }
 #[cfg(test)]
 mod tests {
-    use super::Websites;
+    use super::{SITES, Websites, match_network};
+    #[test]
+    fn private_account_by_name_or_domain_in_both_login_filters() {
+        let [open, smut, sfm] = SITES;
+        let mut d = Websites::default();
+        for logins in [true, false] {
+            d.only_accounts = logins;
+            for (q, site) in [
+                ("smut", smut),
+                ("SMUTBASE", smut),
+                ("smutba.se", smut),
+                ("https://smutba.se/", smut),
+                ("sfm lab", sfm),
+                ("open3dlab", open),
+                ("sfmlab.com", sfm),
+            ] {
+                d.filter(q);
+                assert_eq!(match_network(&d.query, open), Some(site));
+                assert!(d.groups.iter().all(|g| !g.primary.private));
+            }
+        }
+        assert_eq!(match_network("", smut), Some(smut));
+        assert_eq!(match_network("network", sfm), Some(sfm));
+        assert_eq!(match_network("LimeZu", smut), None);
+        assert_eq!(match_network("github", sfm), None);
+        assert_eq!(match_network("example.org", smut), None);
+    }
     use std::collections::BTreeSet;
     #[test]
     fn expand_once_match_creator_then_reset() {

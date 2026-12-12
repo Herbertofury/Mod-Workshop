@@ -83,11 +83,42 @@ impl Studio {
  });
  cx.background_executor().timer(Duration::from_millis(360)).await;
  #[cfg(feature="render-check")]
+ if name=="Library" && fixture_check() {
+    this.update_in(cx,|s,w,cx|{
+        s.l.sort=0;
+        s.search.update(cx,|field,cx|field.set_value("",w,cx));
+        s.new_catalog(true,w,cx);
+        let index=s.rows.iter().position(|a|a.name()=="Mage").expect("Mage fixture");
+        s.select(index,cx);
+        s.set_split(Split::Preview,w,cx);
+        assert!(s.zoom&&s.split()==Split::Preview);
+    }).unwrap();
+    cx.background_executor().timer(Duration::from_millis(1050)).await;
+    this.update_in(cx,|s,w,cx|{
+        record_scene(w,"Workspace");
+        s.l.web.split=true;
+        s.set_split(Split::Studio,w,cx);
+        assert!(s.zoom && s.browser_showing() && s.split()==Split::Studio);
+        s.detach_window(cx);
+    }).unwrap();
+    cx.background_executor().timer(Duration::from_millis(1000)).await;
+    this.update_in(cx,|s,w,cx|{
+        record_scene(w,"Dock");
+        assert!(cx.windows().len()>1,"detached window absent");
+        s.l.web.split=false;
+        s.set_split(Split::Single,w,cx);
+        s.close_catalog(None,w,cx);
+        s.l.workspace=Workspace::default();
+        s.save();
+        assert!(!s.zoom&&!s.browser_showing()&&!s.detached);
+    }).unwrap();
+ }
+ #[cfg(feature="render-check")]
  if matches!(name.as_str(),"Discover"|"Accounts"|"Browser"|"Map"){
     let _=this.update_in(cx,|_,w,_|record_scene(w,&name));
     if name=="Accounts"{
         // Local catalog only. Never open or record a sign-in window.
-        for (query,scene) in [("LimeZu","Creator"),("mapbox/maki","Repository"),("","")] {
+        for (query,scene) in [("LimeZu","Creator"),("mapbox/maki","Repository"),("smut","FindNetwork"),("sfmlab.com","FindSfm"),("","")] {
             let _=this.update_in(cx,|s,w,cx|{
                 s.saves.filter.update(cx,|field,cx|field.set_value(query,w,cx));
                 s.saves.search=query.to_lowercase();
@@ -97,6 +128,18 @@ impl Studio {
             cx.background_executor().timer(Duration::from_millis(220)).await;
             if !scene.is_empty(){let _=this.update_in(cx,|s,w,_|if s.site.is_none(){record_scene(w,scene)});}
         }
+        // Empty, in-memory state only. Do not enable or contact any private site.
+        let _=this.update(cx,|s,cx|{
+            s.saves.section=Section::Private;
+            s.accounts.prefs=Default::default();s.accounts.network_site=mw_sdk::lab::SITES[0];
+            s.accounts.notice.clear();s.accounts.results.clear();
+            cx.notify()
+        });
+        cx.background_executor().timer(Duration::from_millis(250)).await;
+        let _=this.update_in(cx,|s,w,cx|{
+            if s.site.is_none(){record_scene(w,"Network")}
+            s.saves.section=Section::Websites;cx.notify()
+        });
     }
  }
  if let Ok(row)=this.update(cx,|s,_|json!({"tab":name,"visible_records":s.rows.len(),"preview_count":s.thumbs.values().filter(|x|x.is_some()).count(),"play_ticks":s.desk.play.as_ref().map(|sim|sim.tick()),"renders":s.frames,"icons":online::sources().iter().filter(|key|s.icons.contains_key(*key)).count(),"tools":s.desk.tools.tools.len(),"local":s.local.len()})){checks.push(row)}

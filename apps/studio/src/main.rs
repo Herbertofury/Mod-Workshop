@@ -50,6 +50,7 @@ enum Tab {
 struct Layout {
     tab: Tab,
     web: WebLayout,
+    workspace: Workspace,
     site_profile: String,
     q: String,
     provider: String,
@@ -75,6 +76,7 @@ impl Default for Layout {
         Self {
             tab: Tab::Discover,
             web: WebLayout::default(),
+            workspace: Workspace::default(),
             site_profile: "main".into(),
             q: "forest".into(),
             provider: String::new(),
@@ -200,6 +202,9 @@ struct Studio {
     focus: FocusHandle,
     zoom: bool,
     sidebar: bool,
+    resize: Option<Resize>,
+    overlay: Overlay,
+    detached: bool,
     provider_info: String,
     accounts: Accounts,
     saves: Saves,
@@ -225,10 +230,13 @@ impl Studio {
     fn new(
         settings: Settings,
         initial_icons: HashMap<String, PathBuf>,
+        detached: bool,
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let l: Layout = serde_json::from_value(settings.workspace.clone()).unwrap_or_default();
+        let mut l: Layout = serde_json::from_value(settings.workspace.clone()).unwrap_or_default();
+        l.workspace.sanitize();
+        let sidebar = l.workspace.panels.sidebar;
         let search = input(
             w,
             cx,
@@ -360,7 +368,10 @@ impl Studio {
             cols: 3,
             focus: cx.focus_handle(),
             zoom: false,
-            sidebar: true,
+            sidebar,
+            resize: None,
+            overlay: Overlay::None,
+            detached,
             provider_info: String::new(),
             account_label: "Check your GitHub CLI sign-in for pack updates".into(),
             checking_account: false,
@@ -368,7 +379,7 @@ impl Studio {
             saves: Saves::new(w, cx),
         };
         #[cfg(feature = "render-check")]
-        if viewer_check() {
+        if !detached && viewer_check() {
             this.l = Layout {
                 tab: Tab::Library,
                 q: String::new(),
@@ -379,7 +390,9 @@ impl Studio {
             Self::qualify_viewer(cx);
             return this;
         }
-        if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--check-ui")) {
+        if !detached
+            && std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--check-ui"))
+        {
             this.l = Layout::default();
             Self::qualification(
                 cx,
@@ -389,32 +402,44 @@ impl Studio {
             );
         }
         #[cfg(feature = "render-check")]
-        if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--check-site")) {
+        if !detached
+            && std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--check-site"))
+        {
             this.l = Layout::default();
             this.l.tab = Tab::Accounts;
             this.saves.section = Section::Private;
             Self::check_site(w, cx);
             return this;
         }
-        if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--sites")) {
+        if !detached
+            && std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--sites"))
+        {
             this.l.tab = Tab::Accounts;
             this.saves.section = Section::Websites;
             this.directory_art(String::new(), false);
         }
-        if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--accounts")) {
+        if !detached
+            && std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--accounts"))
+        {
             this.l.tab = Tab::Accounts;
             this.saves.section = Section::Private;
         }
-        if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--check-browser")) {
+        if !detached
+            && std::env::args_os().nth(1).as_deref()
+                == Some(std::ffi::OsStr::new("--check-browser"))
+        {
             this.l = Layout::default();
             this.l.tab = Tab::Browser;
             this.l.web.split = true;
             Self::qualify_browser(cx);
-        } else if this.l.tab == Tab::Browser {
+        } else if this.browser_showing() {
             this.restore_web();
         }
+        this.snapshot_tab();
         this.fetch_icons();
-        this.recover_jobs();
+        if !detached && !fixture_check() {
+            this.recover_jobs();
+        }
         this.reload(cx);
         if this.l.tab == Tab::Discover {
             this.request(false, cx)
@@ -422,9 +447,12 @@ impl Studio {
         this
     }
     fn save(&mut self) {
-        if std::env::args_os().nth(1).is_some_and(|a| {
-            a == "--check-ui" || a == "--check-browser" || a == "--check-site" || viewer_check()
-        }) {
+        self.snapshot_tab();
+        if self.detached
+            || std::env::args_os().nth(1).is_some_and(|a| {
+                a == "--check-ui" || a == "--check-browser" || a == "--check-site" || viewer_check()
+            })
+        {
             return;
         }
         self.settings.workspace = serde_json::to_value(&self.l).unwrap_or_default();
@@ -568,14 +596,16 @@ impl Studio {
         self.submit(cx)
     }
     fn tab(&mut self, t: Tab, w: &mut Window, cx: &mut Context<Self>) {
+        self.overlay = Overlay::None;
         self.desk.stop_play();
         if self.l.tab == Tab::Accounts {
-            self.accounts = Accounts::new(w, cx);
             self.section(Section::Websites, w, cx);
         }
-        let was = self.l.tab == Tab::Browser;
+        self.snapshot_tab();
+        let was = self.browser_showing();
+        self.preview(false, cx);
         self.l.tab = t;
-        if self.l.tab == Tab::Browser {
+        if self.browser_showing() {
             self.web_visible(true);
             self.restore_web()
         } else if was {
@@ -583,7 +613,6 @@ impl Studio {
         }
         self.fetch_icons();
         self.l.kind.clear();
-        self.preview(false, cx);
         self.scroll = UniformListScrollHandle::new();
         if matches!(
             self.l.tab,
@@ -776,7 +805,7 @@ impl Studio {
         }
         self.l.selected = key.clone();
         self.selected = Some(item.clone());
-        if changed && self.zoom {
+        if changed && self.zoom || !self.zoom && self.split().preview() {
             self.preview(true, cx)
         }
         if let Item::Web(a) = item {
@@ -823,13 +852,15 @@ impl Studio {
         if account {
             self.directory_art(String::new(), false);
             ids.extend(online::manual_sources().into_iter().map(|p| (p.id, false)));
-            ids.extend(
-                self.accounts
-                    .prefs
-                    .enabled
-                    .iter()
-                    .map(|key| (key.clone(), true)),
-            );
+            if matches!(self.saves.section, Section::Private | Section::Websites) {
+                ids.extend(
+                    self.accounts
+                        .prefs
+                        .enabled
+                        .iter()
+                        .map(|key| (key.clone(), true)),
+                );
+            }
         }
         ids.retain(|(key, _)| {
             (online || path.join("site-icons-v1").join(key).is_dir())
@@ -879,6 +910,10 @@ impl Studio {
 
 impl Studio {
     fn change(&mut self, root: PathBuf, w: &mut Window, cx: &mut Context<Self>) {
+        if self.detached {
+            self.status = "Change the library in the main window".into();
+            return;
+        }
         if self
             .jobs
             .iter()
@@ -906,6 +941,11 @@ impl Studio {
         self.pinned.clear();
         self.jobs.clear();
         self.recover_jobs();
+        self.web_visible(false);
+        self.l.workspace = Workspace::default();
+        self.l.tab = Tab::Library;
+        self.l.selected.clear();
+        self.selected = None;
         self.l.recent.clear();
         self.tab(Tab::Library, w, cx)
     }
@@ -972,17 +1012,41 @@ impl Studio {
     }
     fn key(&mut self, e: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
         let k = &e.keystroke;
+        if self.overlay != Overlay::None && k.key == "escape" {
+            self.overlay = Overlay::None;
+            self.focus.focus(w, cx);
+            cx.stop_propagation();
+            cx.notify();
+            return;
+        }
         if self.web_key(k, true, e.is_held, w, cx) {
             cx.stop_propagation();
             return;
         }
         if k.modifiers.control || k.modifiers.platform {
             match k.key.as_str() {
-                "f" | "k" => self.search.update(cx, |i, cx| i.focus(w, cx)),
+                "f" | "k" => {
+                    if self.zoom && !self.split().preview() {
+                        self.leave_preview(cx)
+                    }
+                    self.search.update(cx, |i, cx| i.focus(w, cx))
+                }
+                "t" => self.new_catalog(false, w, cx),
+                "w" if self.l.tab.catalog() => self.close_catalog(None, w, cx),
+                "tab" => self.next_catalog(k.modifiers.shift, w, cx),
+                "n" => self.detach_window(cx),
+                "\\" => {
+                    let mode = if self.split().preview() {
+                        Split::Single
+                    } else {
+                        Split::Preview
+                    };
+                    self.set_split(mode, w, cx)
+                }
                 "1" => self.tab(Tab::Discover, w, cx),
                 "2" => self.tab(Tab::Library, w, cx),
-                "b" => self.sidebar = !self.sidebar,
-                "i" => self.l.inspector = !self.l.inspector,
+                "b" => self.toggle_nav(w),
+                "i" => self.toggle_inspector(w),
                 _ => return,
             }
             cx.stop_propagation();
@@ -1039,8 +1103,16 @@ fn viewer_check() -> bool {
             .nth(1)
             .is_some_and(|v| v == "--check-viewer")
 }
+fn fixture_check() -> bool {
+    viewer_check()
+        || (cfg!(feature = "render-check")
+            && std::env::args_os()
+                .nth(1)
+                .is_some_and(|s| s == "--check-ui")
+            && std::env::args_os().any(|s| s == "--fixtures"))
+}
 fn main() {
-    let settings = match if viewer_check() {
+    let settings = match if fixture_check() {
         assert_eq!(std::env::var("SDL_AUDIODRIVER").as_deref(), Ok("dummy"));
         let root = std::env::current_dir()
             .unwrap()
@@ -1121,7 +1193,7 @@ fn main() {
                     } else {
                         "Mod Workshop   /   Asset Library"
                     });
-                    cx.new(|cx| Studio::new(settings, initial_icons, w, cx))
+                    cx.new(|cx| Studio::new(settings, initial_icons, false, w, cx))
                 },
             )
             .detach_and_log_err(cx);

@@ -1,4 +1,7 @@
 use super::*;
+#[path = "catalog_controls.rs"]
+mod catalog_controls;
+pub(super) use catalog_controls::Overlay;
 #[path = "identity.rs"]
 mod identity;
 #[path = "panels.rs"]
@@ -13,6 +16,9 @@ mod sorting;
 #[path = "viewer.rs"]
 mod viewer;
 pub(super) use viewer::Viewer;
+#[path = "workspace.rs"]
+mod workspace;
+pub(super) use workspace::{Resize, Split, Workspace};
 #[path = "web.rs"]
 mod web;
 pub(super) use identity::Accounts;
@@ -178,9 +184,14 @@ impl Studio {
             .border_b_1()
             .border_color(rgb(LINE));
         r = r
-            .child(button(cx, "menu", "panel-left", "", false, |s, _, _| {
-                s.sidebar = !s.sidebar
-            }))
+            .child(button(
+                cx,
+                "menu",
+                "panel-left",
+                "",
+                self.overlay == Overlay::Nav,
+                |s, w, _| s.toggle_nav(w),
+            ))
             .child(
                 row()
                     .w(px(if width < 1080. { 31. } else { 151. }))
@@ -224,29 +235,30 @@ impl Studio {
                 |s, w, cx| s.tab(Tab::Compare, w, cx),
             ))
         }
-        r.child(button(
-            cx,
-            "settings",
-            "settings-2",
-            "",
-            self.l.tab == Tab::Settings,
-            |s, w, cx| s.tab(Tab::Settings, w, cx),
-        ))
-        .child(primary(button(
-            cx,
-            "import",
-            "plus",
-            if width < 900. { "" } else { "Import" },
-            false,
-            |s, _, _| {
-                if let Some(v) = rfd::FileDialog::new()
-                    .set_title("Import originals into the library")
-                    .pick_files()
-                {
-                    s.import(v)
-                }
-            },
-        )))
+        r.child(self.layout_menu(cx))
+            .child(button(
+                cx,
+                "settings",
+                "settings-2",
+                "",
+                self.l.tab == Tab::Settings,
+                |s, w, cx| s.tab(Tab::Settings, w, cx),
+            ))
+            .child(primary(button(
+                cx,
+                "import",
+                "plus",
+                if width < 900. { "" } else { "Import" },
+                false,
+                |s, _, _| {
+                    if let Some(v) = rfd::FileDialog::new()
+                        .set_title("Import originals into the library")
+                        .pick_files()
+                    {
+                        s.import(v)
+                    }
+                },
+            )))
     }
     fn sidebar(&self, cx: &mut C) -> impl IntoElement {
         let mut p = panel()
@@ -305,14 +317,7 @@ impl Studio {
                     "",
                     "",
                     self.l.provider == k && self.l.tab == Tab::Discover,
-                    move |s, w, cx| {
-                        s.l.provider = k.clone();
-                        if s.l.tab == Tab::Discover {
-                            s.submit(cx)
-                        } else {
-                            s.tab(Tab::Discover, w, cx)
-                        }
-                    },
+                    move |s, w, cx| s.choose_provider(k.clone(), w, cx),
                 )
                 .child(emblem)
                 .child(line(name)),
@@ -396,10 +401,10 @@ impl Studio {
         }
         p
     }
-    fn toolbar(&self, cx: &mut C, width: f32) -> Div {
+    fn toolbar(&self, cx: &mut C, width: f32, dense: bool) -> Div {
         let mut a = row()
-            .h(px(54.))
-            .px(px(14.))
+            .h(px(if dense { 41. } else { 54. }))
+            .px(px(if dense { 8. } else { 14. }))
             .flex_shrink_0()
             .child(
                 div().flex_1().min_w_0().child(
@@ -410,9 +415,14 @@ impl Studio {
                 ),
             )
             .child(
-                button(cx, "go", "arrow-right", "Search", false, |s, _, cx| {
-                    s.submit(cx)
-                })
+                button(
+                    cx,
+                    "go",
+                    "arrow-right",
+                    if width < 570. { "" } else { "Search" },
+                    false,
+                    |s, _, cx| s.submit(cx),
+                )
                 .bg(rgb(SURFACE)),
             );
         if width > 560. {
@@ -442,7 +452,8 @@ impl Studio {
                 },
             ))
         }
-        if self.l.tab == Tab::Discover && width > 425. {
+        if self.l.tab == Tab::Discover {
+            a = a.child(self.sources_menu(width, cx));
             a = a.child(button(
                 cx,
                 "free",
@@ -451,7 +462,11 @@ impl Studio {
                 } else {
                     "square"
                 },
-                "Free assets only",
+                if width < 650. {
+                    "Free"
+                } else {
+                    "Free assets only"
+                },
                 self.l.free,
                 |s, _, cx| {
                     s.l.free = !s.l.free;
@@ -460,7 +475,11 @@ impl Studio {
                 },
             ))
         }
-        let mut b = row().px(px(14.)).h(px(40.)).flex_shrink_0().gap(px(5.));
+        let mut b = row()
+            .px(px(if dense { 8. } else { 14. }))
+            .h(px(if dense { 34. } else { 40. }))
+            .flex_shrink_0()
+            .gap(px(4.));
         let title = match &self.l.tab {
             Tab::Library => "Library",
             Tab::Discover => "Results",
@@ -475,69 +494,54 @@ impl Studio {
             Tab::Browser => "Browser",
         };
         b = b
-            .child(line(title.to_owned()).font_weight(FontWeight::SEMIBOLD))
+            .when(width > 395., |d| {
+                d.child(line(title.to_owned()).font_weight(FontWeight::SEMIBOLD))
+            })
             .child(small(self.rows.len().to_string()))
             .child(spacer());
         if self.l.tab == Tab::Discover && self.more && !self.busy {
-            b = b.child(button(cx, "more", "plus", "More", false, |s, _, cx| {
-                s.request(true, cx)
-            }))
-        }
-        if width > 580. {
             b = b.child(button(
                 cx,
-                "filter",
-                "funnel",
-                known(&self.l.kind, "All types"),
-                !self.l.kind.is_empty(),
-                |s, _, cx| {
-                    let mut kinds: BTreeSet<_> = s
-                        .local
-                        .iter()
-                        .chain(&s.remote)
-                        .map(|a| a.kind().to_owned())
-                        .collect();
-                    kinds.remove("");
-                    s.l.kind = kinds
-                        .into_iter()
-                        .find(|a| a > &s.l.kind)
-                        .unwrap_or_default();
-                    s.rebuild(cx);
-                    s.save()
-                },
+                "more",
+                "plus",
+                if width < 570. { "" } else { "More" },
+                false,
+                |s, _, cx| s.request(true, cx),
             ))
         }
-        b = b.child(self.sort_picker(cx, width < 530.));
-        b = b
-            .child(button(
-                cx,
-                "grid",
-                "layout-grid",
-                "",
-                !self.l.compact,
-                |s, _, _| {
-                    if !s.l.compact {
-                        s.l.large = !s.l.large
-                    }
-                    s.l.compact = false;
+        if width > 405. || dense {
+            b = b.child(self.type_menu(width, cx));
+        }
+        b = b.child(self.sort_picker(cx, width < 680.));
+        if !dense {
+            b = b
+                .child(button(
+                    cx,
+                    "grid",
+                    "layout-grid",
+                    "",
+                    !self.l.compact,
+                    |s, _, _| {
+                        if !s.l.compact {
+                            s.l.large = !s.l.large
+                        }
+                        s.l.compact = false;
+                        s.save()
+                    },
+                ))
+                .child(button(cx, "list", "list", "", self.l.compact, |s, _, _| {
+                    s.l.compact = true;
                     s.save()
-                },
-            ))
-            .child(button(cx, "list", "list", "", self.l.compact, |s, _, _| {
-                s.l.compact = true;
-                s.save()
-            }))
-            .child(button(
-                cx,
-                "inspector",
-                "panel-right",
-                "",
-                self.l.inspector,
-                |s, _, _| {
-                    s.l.inspector = !s.l.inspector;
-                    s.save()
-                },
-            ));
+                }));
+        }
+        b = b.child(button(
+            cx,
+            "inspector",
+            "panel-right",
+            "",
+            self.overlay == Overlay::Inspect || self.l.inspector && self.split() == Split::Single,
+            |s, w, _| s.toggle_inspector(w),
+        ));
         b = b.child(button(
             cx,
             "toggle-constraints",
@@ -625,7 +629,7 @@ impl Studio {
         }
         d
     }
-    fn tile(&mut self, i: usize, cx: &mut C) -> impl IntoElement {
+    fn tile(&mut self, i: usize, dense: bool, cx: &mut C) -> impl IntoElement {
         let item = self.rows[i].clone();
         let active = item.key() == self.links.focus(&self.l.selected);
         let local = match &item {
@@ -660,20 +664,24 @@ impl Studio {
                 s.focus.focus(w, cx);
                 s.select(i, cx);
                 if e.click_count() > 1 {
-                    s.preview(true, cx)
+                    s.want_preview(cx)
                 }
                 s.save()
             }));
-        if self.l.compact {
+        if self.l.compact || dense {
             tile = tile
                 .flex_row()
                 .items_center()
                 .gap(px(12.))
                 .pr(px(12.))
                 .child(div().w(px(67.)).h_full().child(self.picture(&item)))
-                .child(line(item.name().to_owned()).flex_1())
-                .child(small(item.kind().to_owned()))
-                .child(self.site_line(&item))
+                .child(
+                    col()
+                        .flex_1()
+                        .child(line(item.name().to_owned()).font_weight(FontWeight::MEDIUM))
+                        .child(self.site_line(&item)),
+                )
+                .when(!dense, |d| d.child(small(item.kind().to_owned())))
                 .when(local_metric, |d| {
                     d.child(glyph("hard-drive").size(px(14.)).text_color(rgb(GOLD)))
                 })
@@ -708,7 +716,7 @@ impl Studio {
         }
         tile
     }
-    fn gallery(&mut self, cx: &mut C) -> AnyElement {
+    fn gallery(&mut self, cx: &mut C, dense: bool) -> AnyElement {
         if self.rows.is_empty() {
             return col()
                 .flex_1()
@@ -739,7 +747,7 @@ impl Studio {
                 .into_any_element();
         }
         let n = self.cols;
-        let height = if self.l.compact {
+        let height = if self.l.compact || dense {
             66.
         } else if self.l.large || self.l.tab == Tab::Compare {
             326.
@@ -760,7 +768,7 @@ impl Studio {
                             .px(px(14.));
                         for i in r * n..(r + 1) * n {
                             d = if i < s.rows.len() {
-                                d.child(s.tile(i, cx))
+                                d.child(s.tile(i, dense, cx))
                             } else {
                                 d.child(spacer())
                             }
@@ -803,7 +811,11 @@ impl Studio {
                     self.zoom,
                     |s, w, cx| {
                         s.focus.focus(w, cx);
-                        s.preview(!s.zoom, cx)
+                        if s.zoom {
+                            s.leave_preview(cx)
+                        } else {
+                            s.preview(true, cx)
+                        }
                     },
                 )),
         );
@@ -823,7 +835,7 @@ impl Studio {
                 .child(self.picture(&item))
                 .on_click(cx.listener(|s, _, w, cx| {
                     s.focus.focus(w, cx);
-                    s.preview(true, cx);
+                    s.want_preview(cx);
                     cx.notify()
                 })),
         );
@@ -863,7 +875,7 @@ impl Studio {
         }
         if item.kind() == "Sound Effect"
             || item.site_id() == "freesound-loops"
-            || matches!(&item,Item::Web(a) if a.source=="oga-kenney" && a.variants.get(self.variant).is_some_and(|v|v.format=="ogg"))
+            || matches!(&item,Item::Web(a) if matches!(a.source.as_str(),"oga-kenney"|"kenney"|"superpowers"|"commons") && a.variants.get(self.variant).is_some_and(|v|v.format=="ogg"))
             || matches!(&item,Item::Local(a) if mw_sdk::preview::Media::audio(&a.format))
         {
             let sound = item.clone();
@@ -1204,7 +1216,7 @@ impl Studio {
                         false,
                         |s, w, cx| {
                             s.focus.focus(w, cx);
-                            s.preview(true, cx)
+                            s.want_preview(cx)
                         },
                     ));
                 }
@@ -1637,27 +1649,30 @@ impl Render for Studio {
         }
         let width: f32 = w.viewport_size().width.into();
         let expanded = self.zoom && self.desk.viewer.expanded;
-        let nav = !expanded
-            && self.sidebar
-            && width >= 1020.
-            && !matches!(self.l.tab, Tab::Map | Tab::Browser);
-        let iw = if width >= 1280. { 310. } else { 270. };
-        let inspect = !expanded
-            && self.l.inspector
-            && !matches!(
-                self.l.tab,
-                Tab::Settings | Tab::Accounts | Tab::Workstation | Tab::Map | Tab::Browser
-            );
-        let available = width - if nav { 202. } else { 0. } - if inspect { iw } else { 0. };
-        self.cols = if self.l.compact {
-            1
-        } else if self.l.tab == Tab::Compare {
-            2
+        let split = self.split();
+        let tabs = !expanded
+            && self.l.tab.catalog()
+            && (self.l.workspace.panels.tabs || split != Split::Single);
+        let height = f32::from(w.viewport_size().height)
+            - if expanded {
+                0.
+            } else {
+                76. + if tabs { 35. } else { 0. }
+            };
+        let nav = !expanded && self.sidebar && self.room_for_nav(width);
+        let iw = self.l.workspace.panels.inspector.min(if width >= 1280. {
+            (width * 0.33).min(620.)
         } else {
-            ((available - 18.) / if self.l.large { 274. } else { 188. })
-                .floor()
-                .max(1.) as usize
-        };
+            270.
+        });
+        let inspect = !expanded && self.l.inspector && self.room_for_inspector(width);
+        if expanded
+            || self.overlay == Overlay::Nav && nav
+            || self.overlay == Overlay::Inspect && (inspect || !self.l.tab.catalog())
+        {
+            self.overlay = Overlay::None
+        }
+        let available = width - if nav { 202. } else { 0. } - if inspect { iw + 5. } else { 0. };
         let mut body = row().flex_1().min_h_0().items_stretch().gap_0();
         if nav {
             body = body.child(self.sidebar(cx))
@@ -1673,22 +1688,11 @@ impl Render for Studio {
         } else if self.l.tab == Tab::Settings {
             body = body.child(self.preferences(cx))
         } else {
-            let mut center = col()
-                .flex_1()
-                .when(!self.zoom, |c| c.child(self.toolbar(cx, available)));
-            if !self.zoom && self.l.tab == Tab::Downloads {
-                center = center.child(self.transfers(cx))
-            }
-            if self.zoom
-                && let Some(a) = self.selected.clone()
-            {
-                center = center.child(self.viewer_panel(&a, available, cx))
-            } else {
-                center = center.child(self.gallery(cx))
-            }
-            body = body.child(center);
+            body = body.child(self.workspace_view(available, height, w, cx));
             if inspect {
-                body = body.child(self.inspector(cx, iw))
+                body = body
+                    .child(self.inspector_divider(cx))
+                    .child(self.inspector(cx, iw))
             }
         }
         let mut footer = row()
@@ -1722,6 +1726,9 @@ impl Render for Studio {
         col()
             .size_full()
             .id("workshop")
+            .on_mouse_move(cx.listener(|s, e: &MouseMoveEvent, _, cx| s.resizing(e, cx)))
+            .on_mouse_up(MouseButton::Left, cx.listener(|s, _, _, _| s.resize_end()))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(|s, _, _, _| s.resize_end()))
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key))
             .on_key_up(cx.listener(Self::key_up))
@@ -1734,8 +1741,12 @@ impl Render for Studio {
             .text_color(rgb(TEXT))
             .bg(rgb(BLACK))
             .when(!expanded, |d| d.child(self.top(cx, width)))
+            .when(tabs, |d| d.child(self.catalog_bar(cx)))
             .child(body)
             .when(!expanded, |d| d.child(footer))
+            .when(self.overlay != Overlay::None, |d| {
+                d.child(self.side_overlay(if tabs { 84. } else { 49. }, cx))
+            })
             .into_any_element()
     }
 }

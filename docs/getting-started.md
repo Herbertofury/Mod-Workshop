@@ -34,9 +34,9 @@ See [Creative recipes](creative-recipes.md) to make static meshes, collision sha
 
 Use the **Relevance** dropdown above the results to choose a field. The arrow reverses its direction. Source rank follows the order supplied by each source within the results loaded so far. User rating comes from the community, while My rating uses your one to five stars. Select the same star again to clear it. Quality uses declared pixels or a labeled edition. Downloads, likes and publication dates have their own options. Missing data falls to the end in either direction. The inspector identifies historical snapshot dates when supplied.
 
-In Discover, select a listing and click **Save** or **Save creator**. Enter a collection name before saving to group links. Open Accounts → Saved to find the links again. This list is separate from the star on a downloaded local file. Accounts → Websites filters the public directory. **Get site icons** contacts the displayed public sites for missing artwork and caches small verified PNGs. A globe marks sites with unavailable artwork.
+In Discover, select a listing and click **Save** or **Save creator**. Enter a collection name before saving to group links. Open Accounts → Saved to find the links again. This list is separate from the star on a downloaded local file. Accounts → Websites searches the account directory. **Get site icons** contacts the displayed public sites for missing artwork and caches small verified PNGs. A globe marks sites with unavailable artwork.
 
-**Accounts → Websites** shows one sign-in per shared login page. Expand itch.io to see individual creators, or GitHub for repositories. Search also finds those nested pages. Choose **Sign-ins only** to hide sites without a login. Use **Sign in** and complete the official form. Return with **Visit** and the same profile. The [integrated browser](workshop-browser.md) and your external browser keep separate sessions. The site controls session lifetime and any second factor. Accounts → Private sources keeps opt-in sources separate. Enable a site, use its official sign-in page, then provide a project permalink and a file acquired with permission. Private material stays outside default public results and exports.
+**Accounts → Websites** shows one sign-in per shared login page. Expand itch.io to see individual creators, or GitHub for repositories. Search also finds those nested pages. Choose **Sign-ins only** to hide sites without a login. Use **Sign in** and complete the official form. Return with **Visit** and the same profile. The [integrated browser](workshop-browser.md) and your external browser keep separate sessions. The site controls session lifetime and any second factor. Search Websites for `smut`, `sfmlab` or `open3dlab` to select a domain in the shared Open3DLab Network row. **Sign in** enables that site. Use the case-sensitive username, check **Remember Me** and choose **Visit** when returning. Accounts → Private sources manages each site's access and can link a project permalink to a file acquired with permission. Private material stays outside default public results and exports.
 
 **Sync from GitHub** imports public stars and followed creators using an active GitHub CLI keyring profile. **Sync from Hugging Face** reads public likes, collections and follows. Supply a public handle, or leave it blank for the official hf client's current account. Browser sign-in and CLI sign-in are independent. Records are separated by library, provider and profile. Review conflicts before accepting a remote removal. These sync actions never modify the website.
 
@@ -128,6 +128,14 @@ node HarborGame/preview.mjs
 ```
 
 References resolve against the existing library. Web export makes a self-contained package for the selected scene. Run the last command only for a trusted export. Open its printed loopback URL. Use WASD and Space to collect the bells. The embedded editor can change the map and export JSON. Ctrl+C closes the preview. [Scene SDK](scene-sdk.md) covers runtime installation, prefabs and troubleshooting.
+
+## Arrange a workspace
+
+Choose **Layout** for gallery, live preview, browser and combined views. **Split** in the browser adds a second independent reference pane. Drag a divider to resize the panels. Short panes use a list to keep the selected file visible. Use **Layout** to store up to three panel arrangements, duplicate or pin a catalog tab, change its group color, or open it in another window. Detached windows share library files and leave the primary workspace settings alone.
+
+Use Ctrl+T for a library tab, Ctrl+Tab and Ctrl+Shift+Tab to cycle, Ctrl+W to close an unpinned tab and Ctrl+N for another window. Drag a tab to reorder it. Ctrl+B toggles the sidebar and Ctrl+I the inspector. On small screens these controls open a panel over the gallery. Escape dismisses it. With a browser page focused, browser shortcuts take precedence.
+
+In Discover, the source menu lists the native catalogs first. Under **Search on the website**, select a publisher to open its public search for your current keywords. The site receives those words only when you choose it. The site decides how to display results and what can be downloaded.
 
 ## Accounts and the optional browser
 

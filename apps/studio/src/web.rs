@@ -211,10 +211,10 @@ impl Studio {
     }
     pub(super) fn show_page(&mut self, url: &str, w: &mut Window, cx: &mut C) {
         let i = self.browser.active;
-        if self.l.tab != Tab::Browser {
+        if !self.browser_showing() {
+            self.snapshot_tab();
             self.desk.stop_play();
             if self.l.tab == Tab::Accounts {
-                self.accounts = Accounts::new(w, cx);
                 self.section(Section::Websites, w, cx);
             }
             self.l.tab = Tab::Browser;
@@ -495,11 +495,17 @@ impl Studio {
         w: &mut Window,
         cx: &mut C,
     ) -> bool {
-        if self.l.tab != Tab::Browser {
+        if !self.browser_showing() {
             return false;
         }
         let i = self.browser.active;
         let p = &self.browser.panes[i];
+        if self.l.tab != Tab::Browser
+            && !p.focus.is_focused(w)
+            && !(down && (k.modifiers.control || k.modifiers.platform) && k.key == "l")
+        {
+            return false;
+        }
         if down {
             let accel = k.modifiers.control || k.modifiers.platform;
             let cmd = match k.key.as_str() {
@@ -590,7 +596,9 @@ impl Studio {
                 cx,
                 "toggle-web-filtering",
                 "shield",
-                if self.l.web.filtering {
+                if width < 650. {
+                    ""
+                } else if self.l.web.filtering {
                     "Ad block on"
                 } else {
                     "Ad block off"
@@ -616,7 +624,7 @@ impl Studio {
                 cx,
                 "profile-edit",
                 "user-round",
-                "Profiles",
+                if width < 650. { "" } else { "Profiles" },
                 self.browser.edit_profiles,
                 |s, _, _| s.browser.edit_profiles = !s.browser.edit_profiles,
             ))
@@ -635,7 +643,7 @@ impl Studio {
                 cx,
                 "split-web",
                 "columns-2",
-                "Split",
+                if width < 650. { "" } else { "Split" },
                 self.l.web.split,
                 |s, _, _| {
                     s.l.web.split = !s.l.web.split;
@@ -660,19 +668,22 @@ impl Studio {
                 },
             ))
         }
-        controls = controls.child(button(
-            cx,
-            "web-library",
-            "library",
-            "Assets",
-            self.l.web.assets,
-            |s, _, _| {
-                s.l.web.assets = !s.l.web.assets;
-                s.save()
-            },
-        ));
+        if self.l.tab == Tab::Browser {
+            controls = controls.child(button(
+                cx,
+                "web-library",
+                "library",
+                "Assets",
+                self.l.web.assets,
+                |s, _, _| {
+                    s.l.web.assets = !s.l.web.assets;
+                    s.save()
+                },
+            ));
+        }
+        let assets = self.l.web.assets && self.l.tab == Tab::Browser;
         let mut body = row().items_stretch().gap(px(2.)).min_h_0().flex_1();
-        let available = width - if self.l.web.assets { 265. } else { 0. };
+        let available = width - if assets { 265. } else { 0. };
         let stacked = self.l.web.split && (self.l.web.horizontal || available < 970.);
         let mut pages = if stacked {
             col()
@@ -688,7 +699,7 @@ impl Studio {
             pages = pages.child(self.web_pane(i, w, cx, narrow));
         }
         body = body.child(pages.flex_1());
-        if self.l.web.assets {
+        if assets {
             let mut strip = panel().border_l_1().w(px(265.)).px(px(12.)).child(
                 row()
                     .h(px(40.))
@@ -827,7 +838,13 @@ impl Studio {
                     .flex_1()
                     .child(Input::new(&p.url).cleanable(true)),
             )
-            .child(b("open", "arrow-right", "Go".into(), false, cx))
+            .child(b(
+                "open",
+                "arrow-right",
+                if width < 475. { "" } else { "Go" }.into(),
+                false,
+                cx,
+            ))
             .child(b("new", "plus", "".into(), false, cx))
             .child(b(
                 "bookmark",
@@ -836,7 +853,7 @@ impl Studio {
                 p.index.bookmarks.contains(&url),
                 cx,
             ))
-            .child(b("index", "history", "".into(), p.index_open, cx));
+            .child(b("index", "rotate-ccw-clock", "".into(), p.index_open, cx));
         shell = shell.child(title_bar);
         let mut section = row().min_h_0().items_stretch().flex_1().gap_0();
         let mut content = col().flex_1();
@@ -978,7 +995,7 @@ impl Studio {
                         .child(primary(button(
                             cx,
                             format!("resume-{i}"),
-                            "history",
+                            "rotate-ccw-clock",
                             "Restore tabs",
                             false,
                             move |s, w, cx| s.web_command(i, "restore", w, cx),

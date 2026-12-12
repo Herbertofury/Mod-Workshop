@@ -153,6 +153,9 @@ impl Studio {
         });
     }
     pub fn section(&mut self, section: Section, w: &mut Window, cx: &mut C) {
+        if self.saves.section == Section::Private && section != Section::Private {
+            self.accounts = Accounts::new(w, cx);
+        }
         self.saves.section = section;
         self.saves.kind = None;
         self.saves.group = None;
@@ -454,7 +457,23 @@ impl Studio {
         ));
         let mut panel = panel.child(linebar);
         if section == Section::GitHub {
-            panel = panel.child(self.github_controls(cx));
+            panel = panel
+                .child(
+                    row()
+                        .px(px(18.))
+                        .pb(px(7.))
+                        .child(self.source_icon("github", 17.))
+                        .child(small(self.account_label.clone()).flex_1())
+                        .child(button(
+                            cx,
+                            "account-check",
+                            "user-round",
+                            "Check CLI sign-in",
+                            false,
+                            |s, _, _| s.check_account(None),
+                        )),
+                )
+                .child(self.github_controls(cx));
         }
         if section == Section::Saved
             && let Some(control) = self.membership_controls(cx)
