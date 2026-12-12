@@ -75,7 +75,7 @@ pub(super) fn call(lib: &Library, scope: &Scope, op: &str, args: Value) -> Resul
         .map_err(|_| "Invalid arguments. See mw library schema")?;
     let ranked = |input: Find<'_>, filter: &str, offset: usize, limit: usize| {
         page(offset, limit)?;
-        serde_json::to_value(intelligence::find(
+        let mut page = intelligence::find(
             lib,
             input,
             Options {
@@ -84,8 +84,16 @@ pub(super) fn call(lib: &Library, scope: &Scope, op: &str, args: Value) -> Resul
                 filter,
                 model: None,
             },
-        )?)
-        .map_err(msg)
+        )?;
+        page.hits = page
+            .hits
+            .into_iter()
+            .map(|mut hit| {
+                hit.asset = crate::projects::for_agent(hit.asset);
+                hit
+            })
+            .collect();
+        serde_json::to_value(page).map_err(msg)
     };
     match request {
         Request::SemanticSearch {

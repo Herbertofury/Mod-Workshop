@@ -63,6 +63,8 @@ Format references include the [Blender block layout](https://github.com/blender/
 
 ## Project use
 
+For an application or agent, start with the [project SDK](project-sdk.md). `mw_sdk::projects` adds selection review, dependency and public metadata checks, manifest hashes, attribution preview, scoped usage and standalone package checks. Use separate grants for agent reads (`--projects-from`) and writes (`--export-to`).
+
 Use `plan_reference(ids, project)` for a private reference and `plan_export(ids, project)` for a deployable package. Both resolve the selected receipts and verify their files. Neither writes a project or changes usage records. The returned `ProjectManifest::credits()` produces the exact text used for `CREDITS.txt`.
 
 For a scoped export, pass a policy function to `export_checked(ids, destination, project, reference, check)`. The library applies its existing rules, passes the immutable manifest to the function once and publishes that same manifest only on success. Reject with an I/O error to leave the destination and usage records untouched. Each copied file is verified against its reviewed digest. A later edit to a linked source can invalidate an existing private reference, so resolve again when opening it.
@@ -72,6 +74,8 @@ To inspect an already packaged file independently, call `mw_library::inspect_ass
 `reference(ids, destination, project)` writes a private `assets.json` and credits without copying bytes. `resolve` checks it against the local library, including dependencies. `export` writes a new project folder. Both publication paths record project usage. Distribution requires recorded CC0 or explicit redistribution with supporting evidence and no outstanding restrictions. Unknown rights, missing declared dependencies and malformed inspected files block packaging. The application cannot certify legal rights, runtime behavior or terms of every package member. Review source licenses and archive contents before distributing. Only explicit selection and listed dependencies ship. No private notes, filesystem bindings, browser data, download requests or personal collections enter project records.
 
 ## Saved items, collections and creators
+
+The library broker's `collections` method returns `collection_count` and `smart_count` with empty lists by default. Start `mw library mcp --allow-collections` or run `mw library call collections --allow-collections` to read personal collection names and saved queries from the selected local library. Records with embedded links or unsafe text stay hidden even with this grant, so counts can exceed returned rows. This read grant is independent of edits, local agent bookmarks and synced accounts. It does not open any account partition.
 
 `mw_library::follows::Store` is a local account partition. Choose a public provider ID and a stable opaque label. Use `local` and `default` for general offline bookmarks. Each saved item has a stable provider ID, its original display title, a cleaned public page URL when available and optional collection labels. Links do not download assets or grant reuse rights.
 

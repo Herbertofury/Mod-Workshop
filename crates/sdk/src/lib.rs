@@ -13,6 +13,7 @@ pub mod broker;
 pub mod hf;
 pub mod intelligence;
 pub mod preview;
+pub mod projects;
 pub mod provenance;
 pub mod recipes;
 pub type Result<T> = std::result::Result<T, String>;

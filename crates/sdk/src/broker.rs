@@ -2,6 +2,7 @@
 use super::*;
 use std::io::{BufRead, Read};
 pub mod bookmarks;
+mod projects;
 mod review;
 #[derive(Default, Clone)]
 pub struct Scope {
@@ -12,11 +13,15 @@ pub struct Scope {
     pub edit: bool,
     /// Access only the dedicated local partition for agent public links.
     pub saved: bool,
+    /// Personal collection names and saved filters, excluding embedded links.
+    pub collections: bool,
     /// Separately granted readiness check only, without profile information.
     pub account_status: bool,
     pub convert: bool,
     pub import: Option<PathBuf>,
     pub export: Option<PathBuf>,
+    /// Read only the selected local asset projects. This never grants writes.
+    pub projects: Option<PathBuf>,
 }
 const SPEC: &[(&str, &str, &str)] = &[
     (
@@ -118,7 +123,7 @@ const SPEC: &[(&str, &str, &str)] = &[
     ),
     (
         "collections",
-        "List virtual collections and saved queries",
+        "Count virtual collections and saved searches. Personal names and queries require collections scope.",
         "",
     ),
     (
@@ -163,14 +168,34 @@ const SPEC: &[(&str, &str, &str)] = &[
         "id! favorite rating name notes tags collections expected_revision projects fields",
     ),
     (
+        "project_review",
+        "Verify selected masters, declared dependencies and redistribution before writing. Returns reference and package fingerprints.",
+        "ids! project!",
+    ),
+    (
+        "project_credits",
+        "Generate CREDITS.txt in memory for selected verified masters",
+        "ids!",
+    ),
+    (
+        "project_usage",
+        "Count recorded projects. With project read scope, list only independently verified matches.",
+        "id!",
+    ),
+    (
+        "project_check",
+        "Check a scoped project against its files, credits, library and optional reviewed fingerprint",
+        "project! fingerprint",
+    ),
+    (
         "reference",
         "Create a private project manifest without copying masters",
-        "ids! project!",
+        "ids! project! fingerprint",
     ),
     (
         "export",
         "Export selected, licensed assets and credits to a new project folder",
-        "ids! project!",
+        "ids! project! fingerprint",
     ),
     ("rebuild", "Rebuild local index from portable manifests", ""),
 ];
@@ -193,6 +218,14 @@ fn schema((name, desc, fields): &(&str, &str, &str)) -> Value {
             "fields" => json!({"type":"object","additionalProperties":{"type":"string"}}),
             "expected_revision" | "rating" | "limit" | "offset" => {
                 json!({"type":"integer","minimum":0})
+            }
+            "ids"
+                if matches!(
+                    *name,
+                    "project_review" | "project_credits" | "reference" | "export"
+                ) =>
+            {
+                json!({"type":"array","minItems":1,"maxItems":1024,"items":{"type":"string","pattern":"^[a-f0-9]{64}$"}})
             }
             "tags" | "ids" | "collections" | "providers" | "projects" => {
                 json!({"type":"array","items":{"type":"string"}})
@@ -225,7 +258,9 @@ fn execute_in(
     };
     let array = |k: &str| serde_json::from_value::<Vec<String>>(args[k].clone()).map_err(msg);
     let path = |a: &Asset| lib.path(a).map_err(msg);
-    let wrap = |a: Asset| -> Result<Value> { Ok(json!({"local_path":path(&a)?,"asset":a})) };
+    let wrap = |a: Asset| -> Result<Value> {
+        Ok(json!({"local_path":path(&a)?,"asset":crate::projects::for_agent(a)}))
+    };
     match op {
         "sorts" => Ok(Value::Array(ordering::FIELDS.into_iter().map(
             |f| json!({"key":f.info().0,"label":f.label(),"order":if f.desc(){"desc"}else{"asc"}})
@@ -236,7 +271,7 @@ fn execute_in(
         "manual_listing" => Ok(json!(online::manual_listing(s("url")?)?)),
         "scope" => Ok(
             json!({"downloads":scope.downloads,"edit":scope.edit,"saved":scope.saved,"convert":scope.convert,"account_status":scope.account_status,
-            "import":scope.import.is_some(),"export":scope.export.is_some(),"max_bytes":scope.max_bytes,"max_seconds":scope.max_seconds}),
+            "import":scope.import.is_some(),"export":scope.export.is_some(),"projects":scope.projects.is_some(),"collections":scope.collections,"max_bytes":scope.max_bytes,"max_seconds":scope.max_seconds}),
         ),
         "account_status"
             if scope.account_status && args.as_object().is_some_and(|args| args.is_empty()) =>
@@ -257,7 +292,7 @@ fn execute_in(
                 let value = value.trim().to_lowercase();
                 if !value.is_empty()
                     && value.len() <= 96
-                    && !value.contains("://")
+                    && crate::projects::plain(&value)
                     && !a.tags.iter().any(|t| t.eq_ignore_ascii_case(&value))
                 {
                     tags.insert(value);
@@ -275,7 +310,7 @@ fn execute_in(
             let mut rows = Vec::new();
             let mut hashes = std::collections::BTreeSet::new();
             for id in ids {
-                let a = lib.get(&id).map_err(msg)?;
+                let a = crate::projects::for_agent(lib.get(&id).map_err(msg)?);
                 hashes.insert(a.sha256.clone());
                 rows.push(json!({"id":id,"name":a.name,"sha256":a.sha256,"bytes":a.bytes,
                     "format":a.format,"source":a.source.site,"creator":a.source.creator,"variant":a.source.variant,
@@ -295,9 +330,26 @@ fn execute_in(
             wrap(tools::Workstation::load()?.convert(lib, s("id")?, s("format")?)?)
         }
         "duplicates" => Ok(json!(lib.duplicates().map_err(msg)?)),
-        "collections" => Ok(
-            json!({"collections":lib.collections().map_err(msg)?,"smart":lib.smart_collections().map_err(msg)?}),
-        ),
+        "collections" => {
+            if !args.as_object().is_some_and(|args| args.is_empty()) {
+                return Err("Expected an empty argument object".into());
+            }
+            let mut collections = lib.collections().map_err(|_| "Unavailable collections")?;
+            let mut smart = lib.smart_collections().map_err(|_| "Unavailable saved searches")?;
+            let collection_count = collections.len();
+            let smart_count = smart.len();
+            if scope.collections {
+                collections.retain(|s| crate::projects::plain(s));
+                smart.retain(|s| crate::projects::plain(&s.name) && crate::projects::plain(&s.query));
+            } else {
+                collections.clear();
+                smart.clear();
+            }
+            Ok(json!({
+                "collection_count":collection_count, "smart_count":smart_count,
+                "collections":collections, "smart":smart, "scoped":scope.collections
+            }))
+        }
         "save_search" if scope.edit => {
             lib.save_search(s("name")?, s("query")?).map_err(msg)?;
             Ok(json!({"status":"success"}))
@@ -344,7 +396,7 @@ fn execute_in(
             .map_err(msg)?;
             let rows: Vec<_> = local
                 .into_iter()
-                .map(|a| json!({"local_path":path(&a).ok(),"asset":a}))
+                .map(|a| json!({"local_path":path(&a).ok(),"asset":crate::projects::for_agent(a)}))
                 .collect();
             let mut remote = if args["online"] == true {
                 online::search_filtered_page(
@@ -404,7 +456,7 @@ fn execute_in(
                 .ok_or("Unknown variant")?;
             let existing = lib.list().map_err(msg)?;
             Ok(
-                json!({"source":a.source,"id":a.id,"variant":v,"creator":a.creator,"license":a.license,"url":a.url,"free":a.free,"destination":root,"total_bytes":v.total_bytes(),"within_budget":scope.max_bytes.map(|n|v.total_bytes().is_some_and(|b|b<=n)),"existing":matching(&existing,&a.source,&a.id,Some(variant)),"authorized":scope.downloads.contains(&a.source)&&a.free&&a.license=="CC0-1.0"}),
+                json!({"source":a.source,"id":a.id,"variant":v,"creator":a.creator,"license":a.license,"url":a.url,"free":a.free,"destination":root,"total_bytes":v.total_bytes(),"within_budget":scope.max_bytes.map(|n|v.total_bytes().is_some_and(|b|b<=n)),"existing":matching(&existing,&a.source,&a.id,Some(variant)).cloned().map(crate::projects::for_agent),"authorized":scope.downloads.contains(&a.source)&&a.free&&a.license=="CC0-1.0"}),
             )
         }
         "download"
@@ -430,7 +482,7 @@ fn execute_in(
             )?)
         }
         "preview" => Ok(json!({"preview":preview::local(root,&lib.get(s("id")?).map_err(msg)?)?})),
-        "similar" => Ok(json!(lib.similar(s("id")?).map_err(msg)?)),
+        "similar" => Ok(json!(lib.similar(s("id")?).map_err(msg)?.into_iter().map(crate::projects::for_agent).collect::<Vec<_>>())),
         "edit" if scope.edit => {
             let id = s("id")?.to_owned();
             let mut fields = args;
@@ -466,34 +518,7 @@ fn execute_in(
             let origin: provenance::Provenance = serde_json::from_value(fields).map_err(msg)?;
             wrap(lib.import(&p, origin.source()?).map_err(msg)?)
         }
-        "export" | "reference" => {
-            let dir = scope
-                .export
-                .as_ref()
-                .ok_or("Export scope required")?
-                .canonicalize()
-                .map_err(msg)?;
-            let name = s("project")?;
-            if name.is_empty()
-                || !name
-                    .chars()
-                    .all(|c| c.is_alphanumeric() || "-_".contains(c))
-            {
-                return Err("Use a simple project name".into());
-            }
-            let d = dir.join(name);
-            if d.exists() {
-                return Err("Choose a fresh project name".into());
-            }
-            let ids = array("ids")?;
-            let p = if op == "export" {
-                lib.export(&ids, &d, name)
-            } else {
-                lib.reference(&ids, &d, name)
-            }
-            .map_err(msg)?;
-            Ok(json!({"manifest":p}))
-        }
+        "export" | "reference" | "project_review" | "project_usage" | "project_credits" | "project_check" => projects::call(lib,scope,op,args),
         "rebuild" if scope.edit => Ok(json!({"indexed":lib.rebuild().map_err(msg)?})),
         _ => Err(format!("{op} unavailable or outside granted scope")),
     }

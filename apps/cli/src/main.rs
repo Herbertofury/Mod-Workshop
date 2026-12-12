@@ -10,6 +10,7 @@ mod intelligence;
 mod library;
 mod pack;
 mod preview;
+mod project;
 mod scene;
 mod tool_lab;
 #[derive(Parser)]
@@ -44,6 +45,8 @@ enum Command {
     App(app::Options),
     /// Search local and online assets, import, acquire, inspect or serve MCP.
     Library(library::Options),
+    /// Review, attribute and verify shared library references and portable asset packages.
+    Project(project::Options),
     Profiles,
     Asset {
         #[command(subcommand)]
@@ -128,6 +131,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         Command::Scene(options) => return scene::run(options),
         Command::App(options) => return app::run(options),
         Command::Library(options) => return library::run(options),
+        Command::Project(options) => return project::run(options),
         Command::Profiles => {
             println!(
                 "{}",

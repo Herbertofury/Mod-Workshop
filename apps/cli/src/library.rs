@@ -120,6 +120,9 @@ enum Action {
         ids: Vec<String>,
         #[arg(long)]
         reference: bool,
+        /// Require the exact manifest digest from a project review.
+        #[arg(long)]
+        fingerprint: Option<String>,
     },
     Details {
         source: String,
@@ -192,6 +195,9 @@ struct Rights {
     /// Read the dedicated local agent bookmarks. Writes also need --allow-edit.
     #[arg(long)]
     allow_saved: bool,
+    /// Include personal library collection names and saved queries in collections.
+    #[arg(long)]
+    allow_collections: bool,
     /// Check GitHub readiness only. Never exposes the profile or account controls.
     #[arg(long)]
     allow_account_status: bool,
@@ -201,6 +207,9 @@ struct Rights {
     import_from: Option<PathBuf>,
     #[arg(long)]
     export_to: Option<PathBuf>,
+    /// Read projects in this folder without granting permission to create them.
+    #[arg(long)]
+    projects_from: Option<PathBuf>,
 }
 impl From<Rights> for Scope {
     fn from(r: Rights) -> Self {
@@ -210,10 +219,12 @@ impl From<Rights> for Scope {
             max_seconds: r.max_seconds,
             edit: r.allow_edit,
             saved: r.allow_saved,
+            collections: r.allow_collections,
             account_status: r.allow_account_status,
             convert: r.allow_convert,
             import: r.import_from,
             export: r.export_to,
+            projects: r.projects_from,
         }
     }
 }
@@ -274,9 +285,17 @@ pub fn run(o: Options) -> Result<(), Box<dyn std::error::Error>> {
             project,
             ids,
             reference,
+            fingerprint,
         } => {
             let lib = Library::open(&root)?;
-            json!({"manifest":if reference{lib.reference(&ids,&directory,&project)?}else{lib.export(&ids,&directory,&project)?}})
+            json!(mw_sdk::projects::publish(
+                &lib,
+                &ids,
+                &directory,
+                &project,
+                reference,
+                fingerprint.as_deref()
+            )?)
         }
         Action::Sorts => read("sorts", json!({}))?,
         Action::Sources => read("sources", json!({}))?,
