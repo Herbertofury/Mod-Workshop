@@ -34,6 +34,31 @@ pub struct ProjectAsset {
     pub dependencies: Vec<Dependency>,
 }
 
+impl ProjectManifest {
+    /// Exact UTF-8 text used for CREDITS.txt, in the order of the scoped manifest.
+    pub fn credits(&self) -> String {
+        let mut credits = String::new();
+        for entry in &self.assets {
+            for line in [
+                &entry.filename,
+                &entry.creator,
+                &entry.credit,
+                &entry.source,
+                &entry.url,
+                &entry.license,
+                &entry.license_url,
+            ] {
+                if !line.is_empty() {
+                    credits.push_str(line);
+                    credits.push('\n');
+                }
+            }
+            credits.push('\n');
+        }
+        credits
+    }
+}
+
 fn entry(a: &Asset, deploy: bool) -> ProjectAsset {
     let s = &a.source;
     ProjectAsset {
@@ -99,6 +124,11 @@ impl Library {
         self.plan(ids, project, true)
     }
 
+    /// Check a private project's pinned records without writing files or recording usage.
+    pub fn plan_reference(&self, ids: &[String], project: &str) -> io::Result<ProjectManifest> {
+        self.plan(ids, project, false)
+    }
+
     fn plan(&self, ids: &[String], project: &str, deploy: bool) -> io::Result<ProjectManifest> {
         if ids.is_empty() {
             return Err(bad("select at least one asset"));
@@ -135,12 +165,28 @@ impl Library {
 
     /// Write only approved selected files and their explicit dependencies to a fresh project folder.
     pub fn export(&self, ids: &[String], dest: &Path, project: &str) -> io::Result<PathBuf> {
-        self.write_project(self.plan_export(ids, project)?, dest, None)
+        self.export_checked(ids, dest, project, false, |_| Ok(()))
     }
 
     /// Private development link. The manifest stores IDs, source evidence and hashes, never local paths.
     pub fn reference(&self, ids: &[String], dest: &Path, project: &str) -> io::Result<PathBuf> {
-        self.write_project(self.plan(ids, project, false)?, dest, None)
+        self.export_checked(ids, dest, project, true, |_| Ok(()))
+    }
+
+    /// Run an additional caller policy on the exact manifest to be published.
+    /// The ordinary pin checks and package restrictions run first. If the policy
+    /// declines, no destination, credits, or project usage records are created.
+    pub fn export_checked(
+        &self,
+        ids: &[String],
+        dest: &Path,
+        project: &str,
+        reference: bool,
+        check: impl FnOnce(&ProjectManifest) -> io::Result<()>,
+    ) -> io::Result<PathBuf> {
+        let manifest = self.plan(ids, project, !reference)?;
+        check(&manifest)?;
+        self.write_project(manifest, dest, None)
     }
 
     /// Publish a validated project document in the same transaction as its selected assets.
@@ -171,14 +217,20 @@ impl Library {
         let tmp = tempfile::Builder::new()
             .prefix(".mw-export-")
             .tempdir_in(parent(&dest)?)?;
-        let mut credits = String::new();
         for entry in &manifest.assets {
             if let Some(rel) = &entry.path {
                 let a = self.get(&entry.id)?;
                 let src = self.path(&a)?;
                 let target = guarded_join(tmp.path(), rel)?;
                 ensure_dir(parent(&target)?)?;
-                restore_file(&src, &a.object(), &target)?;
+                restore_file(
+                    &src,
+                    &Object {
+                        sha256: entry.sha256.clone(),
+                        bytes: entry.bytes,
+                    },
+                    &target,
+                )?;
                 for dep in &entry.dependencies {
                     let file = guarded_join(parent(&src)?, &dep.path)?;
                     let out = guarded_join(parent(&target)?, &dep.path)?;
@@ -193,23 +245,11 @@ impl Library {
                     )?;
                 }
             }
-            for line in [
-                &entry.filename,
-                &entry.creator,
-                &entry.credit,
-                &entry.source,
-                &entry.url,
-                &entry.license,
-                &entry.license_url,
-            ] {
-                if !line.is_empty() {
-                    credits.push_str(line);
-                    credits.push('\n');
-                }
-            }
-            credits.push('\n');
         }
-        save(&tmp.path().join("CREDITS.txt"), credits.as_bytes())?;
+        save(
+            &tmp.path().join("CREDITS.txt"),
+            manifest.credits().as_bytes(),
+        )?;
         if let Some((name, document)) = document {
             save(
                 &tmp.path().join(name),

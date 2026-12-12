@@ -333,6 +333,82 @@ fn linked_folders_rebind_by_hash_no_copy() {
 }
 
 #[test]
+fn checked_exports_publish_only_an_approved_manifest() {
+    let (dir, l, p) = setup();
+    let public = l.import(&p, source()).unwrap();
+    let local = l.import(&p, Source::default()).unwrap();
+    let target = dir.path().join("Scoped");
+    let ids = [public.id.clone(), public.id.clone()];
+    let blocked = l
+        .export_checked(&ids, &target, "Scope", false, |preview| {
+            assert_eq!(preview.mode, "package");
+            assert_eq!(preview.assets.len(), 1);
+            assert!(!target.exists());
+            Err(std::io::Error::other("Scope rejected"))
+        })
+        .unwrap_err();
+    assert_eq!(blocked.to_string(), "Scope rejected");
+    assert!(!target.exists());
+    assert!(l.get(&public.id).unwrap().projects.is_empty());
+    assert!(
+        l.export_checked(&[local.id], &target, "Scope", false, |_| panic!(
+            "policy ran before rights review"
+        ))
+        .is_err()
+    );
+    let mut verified = None;
+    let path = l
+        .export_checked(&ids, &target, "Scope", false, |manifest| {
+            verified = Some(manifest.clone());
+            Ok(())
+        })
+        .unwrap();
+    let published: ProjectManifest = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    assert_eq!(verified.as_ref().unwrap(), &published);
+    assert_eq!(
+        fs::read_to_string(target.join("CREDITS.txt")).unwrap(),
+        published.credits()
+    );
+    assert_eq!(l.get(&public.id).unwrap().projects, ["Scope"]);
+}
+
+#[test]
+fn changed_linked_bytes_during_review_leave_no_export() {
+    let (dir, l, p) = setup();
+    let linked = l.link(&p, source()).unwrap();
+    let target = dir.path().join("Pending");
+    let result = l.export_checked(
+        std::slice::from_ref(&linked.id),
+        &target,
+        "Linked",
+        false,
+        |manifest| {
+            assert_eq!(manifest.assets[0].sha256, linked.sha256);
+            fs::write(&p, b"different source")
+        },
+    );
+    assert!(result.is_err());
+    assert!(!target.exists());
+    assert!(l.get(&linked.id).unwrap().projects.is_empty());
+}
+
+#[test]
+fn independent_inspection_shares_active_content_and_parse_rules() {
+    let (dir, _, p) = setup();
+    assert_eq!(inspect_asset_file(&p).unwrap()["width"], 23);
+    let unsafe_name = dir.path().join("test.cmd");
+    fs::write(&unsafe_name, b"plain fixture").unwrap();
+    assert!(inspect_asset_file(&unsafe_name).is_err());
+    let disguised = dir.path().join("model.obj");
+    fs::write(&disguised, b"MZ not a model").unwrap();
+    assert!(inspect_asset_file(&disguised).is_err());
+    let invalid = dir.path().join("incomplete.gltf");
+    fs::write(&invalid, b"{").unwrap();
+    assert!(inspect_asset_file(&invalid).unwrap()["inspection_error"].is_string());
+    assert!(inspect_asset_file(dir.path()).is_err());
+}
+
+#[test]
 fn private_reference_export_rights_and_minimal_credits() {
     let (dir, l, p) = setup();
     let a = l.import(&p, source()).unwrap();
@@ -387,10 +463,28 @@ fn private_reference_export_rights_and_minimal_credits() {
     )
     .unwrap();
     let project = dir.path().join("references");
-    let signed = l
-        .reference(&[a.id.clone(), unknown.id.clone()], &project, "Example")
-        .unwrap();
+    let refs = [a.id.clone(), unknown.id.clone()];
+    let preview = l.plan_reference(&refs, "Example").unwrap();
+    assert_eq!(preview.mode, "reference");
+    assert!(preview.assets.iter().all(|e| e.path.is_none()));
+    assert!(!preview.credits().contains("PRIVATE-"));
+    assert!(!project.exists());
+    assert!(l.get(&a.id).unwrap().projects.is_empty());
+    assert!(l.plan_reference(&refs, "Bad/Name").is_err());
+    assert!(
+        l.plan_reference(std::slice::from_ref(&private.id), "Example")
+            .is_err()
+    );
+    let signed = l.reference(&refs, &project, "Example").unwrap();
     assert!(signed.is_file());
+    assert_eq!(
+        serde_json::from_slice::<ProjectManifest>(&fs::read(&signed).unwrap()).unwrap(),
+        preview
+    );
+    assert_eq!(
+        fs::read_to_string(project.join("CREDITS.txt")).unwrap(),
+        preview.credits()
+    );
     assert!(!project.join("assets").exists());
     assert_eq!(l.resolve(&signed).unwrap().len(), 2);
     let release = dir.path().join("runtime");
@@ -405,6 +499,10 @@ fn private_reference_export_rights_and_minimal_credits() {
     );
     let item: ProjectManifest = serde_json::from_str(&bytes).unwrap();
     assert_eq!(item.assets.len(), 1);
+    assert_eq!(
+        fs::read_to_string(release.join("CREDITS.txt")).unwrap(),
+        item.credits()
+    );
     assert_eq!(item.assets[0].license, "CC0-1.0");
     let path = release.join(item.assets[0].path.as_ref().unwrap());
     assert_eq!(fs::read(path).unwrap(), fs::read(&p).unwrap());
@@ -534,6 +632,11 @@ fn related_files_glb_and_project_relocation() {
         "skins":[{"joints":[1,2]}],"animations":[{"name":"Turn","samplers":[{"input":2}]}]});
     let main = folder.join("cube.gltf");
     fs::write(&main, serde_json::to_vec(&json).unwrap()).unwrap();
+    let standalone = inspect_asset_file(&main).unwrap();
+    assert_eq!(
+        standalone["dependencies"],
+        json!(["mesh/cube.bin", "textures/diffuse.png"])
+    );
     let tex = folder.join("textures/diffuse.png");
     let bin = folder.join("mesh/cube.bin");
     fs::copy(&p, &tex).unwrap();
@@ -696,6 +799,7 @@ fn inspect_wave_and_mesh_with_corrupt_data_safe_fallback() {
     )
     .unwrap();
     let a = l.import(&obj, Source::default()).unwrap();
+    assert_eq!(inspect_asset_file(&obj).unwrap(), a.technical);
     assert_eq!(a.technical["triangles"], 2);
     assert_eq!(a.technical["vertices"], 4);
     assert_eq!(a.technical["dependencies"][0], "panel.mtl");

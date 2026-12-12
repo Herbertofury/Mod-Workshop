@@ -32,6 +32,27 @@ fn bad(message: impl Into<String>) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message.into())
 }
 
+fn checked_format(name: &str) -> io::Result<String> {
+    let format = model::extension(name);
+    if archive::active_content(&format) {
+        return Err(bad("active content requires separate review before import"));
+    }
+    Ok(format)
+}
+
+/// Read the same bounded technical facts as ingestion without accessing a library.
+/// Caller must separately check package scope and digests. A parse failure may be
+/// represented by inspection_error. Check unresolved_references before release.
+pub fn inspect_asset_file(path: &Path) -> io::Result<serde_json::Value> {
+    let path = clean_root(path)?;
+    let name = path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .filter(|s| filename(s))
+        .ok_or_else(|| bad("unsafe asset filename"))?;
+    inspect::inspect(&path, &checked_format(name)?)
+}
+
 fn timestamp() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -253,10 +274,7 @@ impl Library {
                 "enable the private mature view explicitly before import",
             ));
         }
-        let format = model::extension(&source.filename);
-        if archive::active_content(&format) {
-            return Err(bad("active content requires separate review before import"));
-        }
+        let format = checked_format(&source.filename)?;
         let staged = if linked {
             None
         } else {
