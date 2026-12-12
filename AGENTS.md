@@ -7,6 +7,14 @@ One native Rust workspace, no competing production applications. Preserve exact 
 Build and test: cargo test --workspace; cargo clippy --workspace --all-targets; cargo run -p mw -- profiles. Current native code is an early asset-vault and profile foundation; conversion, live game embedding and the graphical studio remain open. Continue exact next tasks from the current checkpoint, not from a fresh speculative redesign.
 
 
+## Verified command and closeout route
+
+Use the workspace CLI, not desktop control, for requests it covers. For the shared browser, run `cargo run --locked -p mw --features noxviola-browser -- browser status --json`, then exercise [the private stdin round trip](docs/wiki/Noxviola-Browser.md) and its negative cases. Never infer an open browser, permission, web compatibility or successful login from a valid request. The default build must stay usable without a renderer. Keep the reviewed Noxviola commit in the manifest, lock and status response aligned. Check the actual matching release and capabilities before advancing it, with upstream disposition and fallback recorded.
+
+Before handoff, run both `cargo test --locked --workspace` and `cargo test --locked --workspace --features noxviola-browser`; repeat `cargo clippy --locked --workspace --all-targets -- -D warnings` with the feature on too. Keep real host acceptance separate. Review [CLI-Anything routing](https://github.com/Herbertofury/Athena/blob/main/guidance/CLI_FIRST_EXECUTION.md) for missing operations. Use a scoped OhMyRust doctor or native Cargo for toolchain diagnosis, never a global installer. Use Hyperfine only for equivalent complete workloads; retain ordinary correctness tests.
+
+For each release attach [Athena's exact-commit evidence](https://github.com/Herbertofury/Athena/blob/main/guidance/PRE_RELEASE_OPTIMIZATION.md): run applicable Fast Anything, Rust Anything, Shrink Anything and Google migration assessments; explain genuine non-applicability. Native Rust is not an excuse to skip shrink review. Reject incomplete or regressed outputs. Update `docs/wiki/`, exercise the changed walkthrough and compare the published Wiki commit and page with the source. Missing native or live proof stays open.
+
 ## Shared browser ownership
 
 Noxviola is the sole browser-technology upstream. Follow its [canonical contract](https://github.com/Herbertofury/Noxviola/blob/main/docs/SHARED-BROWSER-TECHNOLOGY.md) and [Workshop browser integration](docs/wiki/Noxviola-Browser.md). No new standalone browser engine, fork or duplicated profile/download stack. Use pinned tested Noxviola source, upstream general improvements and sanitized tests, preserve host-specific customization and current features. The current opt-in process-host candidate is not the docked studio; continue real renderer integration after actual tests.

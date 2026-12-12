@@ -13,15 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test --workspace
-      - run: cargo test -p mw --features noxviola-browser
-      - run: cargo run -p mw --features noxviola-browser -- browser status
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo run -p mw -- profiles
-      - run: cargo run -p mw -- catalog status
-      - run: cargo run -p mw -- catalog sources --query "Poly Haven"
-      - run: cargo run -p mw -- catalog items --query shader
-      - run: cargo run -p mw -- catalog versions --query 26.3
-      - run: cargo run -p mw -- catalog repairs --query mixin
-      - run: cargo run -p mw -- catalog packs --query Excalibur
-      - run: cargo run -p mw -- tools list --query "Historical evidence"
+      - run: cargo test --locked --workspace
+      - run: cargo test --locked -p mw --features noxviola-browser
+      - run: cargo run --locked -p mw --features noxviola-browser -- browser status --json
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo clippy --locked --workspace --all-targets --features noxviola-browser -- -D warnings
+      - run: cargo run --locked -p mw -- profiles
+      - run: cargo run --locked -p mw -- catalog status
+      - run: cargo run --locked -p mw -- catalog sources --query "Poly Haven"
+      - run: cargo run --locked -p mw -- catalog items --query shader
+      - run: cargo run --locked -p mw -- catalog versions --query 26.3
+      - run: cargo run --locked -p mw -- catalog repairs --query mixin
+      - run: cargo run --locked -p mw -- catalog packs --query Excalibur
+      - run: cargo run --locked -p mw -- tools list --query "Historical evidence"
