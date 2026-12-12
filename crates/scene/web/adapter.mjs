@@ -615,20 +615,6 @@ export async function createProjection(host, manifest, notify) {
     handle:(x,y)=>handles.find(h=>Math.hypot(h.x-x,h.y-y)<15),
     handles:()=>handles.map(({axis,x,y,tool})=>({axis,x,y,tool})),
     center:()=>[focus[0]+pan[0],0,focus[1]+pan[1]],
-    surface(x,z){
-      let floor=-Infinity
-      for(const p of parts){
-        if(!p.visible||!['terrain','box','asset'].includes(p.node.kind))continue
-        const m=p.pose
-        const det=m[12]*m[22]-m[14]*m[20]
-        if(Math.abs(det)<1e-6)continue
-        const half=Number(m[17]>=0)-.5
-        const dx=x-p.x-m[16]*half,dz=z-p.z-m[18]*half
-        const u=(dx*m[22]-dz*m[20])/det,v=(dz*m[12]-dx*m[14])/det
-        if(Math.abs(u)<=.50001&&Math.abs(v)<=.50001)floor=Math.max(floor,p.y+u*m[13]+half*m[17]+v*m[21])
-      }
-      return Number.isFinite(floor)?floor:0
-    },
     focus(id){
       const p=byId.get(id)
       if(!p)return

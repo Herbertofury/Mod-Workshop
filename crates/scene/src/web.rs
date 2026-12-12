@@ -45,6 +45,13 @@ impl SceneEditor {
     pub fn layout(&self) -> WebResult<Vec<f32>> {
         self.editor.scene().render_layout().map_err(error)
     }
+    pub fn hierarchy(&self) -> WebResult<String> {
+        serde_json::to_string(&self.editor.scene().layout().map_err(error)?).map_err(error)
+    }
+    pub fn surface_at(&self, x: f32, z: f32) -> WebResult<String> {
+        serde_json::to_string(&self.editor.scene().surface_at([x, z]).map_err(error)?)
+            .map_err(error)
+    }
     pub fn preview_frame(&self, frame: u32) -> WebResult<Vec<f32>> {
         self.editor.scene().preview_frame(frame).map_err(error)
     }

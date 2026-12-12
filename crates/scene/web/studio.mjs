@@ -34,7 +34,8 @@ export function studio({host,stage,field,engine,apply,safe,fill,active,notify,re
     '<div id="multi" hidden><strong id="multiTitle"></strong>'+
     '<div class="row"><button id="group">Group</button><button id="unmark">Clear</button>'+
     '<select id="axis" aria-label="Alignment axis"><option>X</option><option>Y</option><option>Z</option></select></div>'+
-    '<div class="row"><button id="align">Align</button><button id="spread">Distribute</button></div></div>'
+    '<div class="row"><button id="align">Align</button><button id="spread">Distribute</button>'+
+    '<button id="gaps">Equal gaps</button></div></div>'
   field('palette').nextElementSibling.textContent='Drag objects to place. Shift-click to select several. Right-drag to orbit in 3D and middle-drag to pan.'
   editor.insertAdjacentHTML('beforeend',
     '<details id="surface"><summary>Surface and effects</summary>'+
@@ -81,30 +82,17 @@ export function studio({host,stage,field,engine,apply,safe,fill,active,notify,re
   field('unmark').onclick=()=>{marked.clear();select(current?.id)}
   field('group').onclick=()=>{
     const group=documentData.next_id
-    const nodes=Array.from(marked,id=>stage.part(id))
-    const center=['x','y','z'].map(axis=>nodes.reduce((sum,p)=>sum+p[axis],0)/nodes.length)
-    const commands=[{op:'add',kind:'group',name:'Group '+group,position:center},
-      ...nodes.map(p=>({op:'reparent',id:p.node.id,parent:group,keep_world:true}))]
+    const ids=Array.from(marked)
     marked.clear()
-    apply(commands,group)
+    apply({op:'group',ids,name:'Group '+group},group)
   }
-  function align(spread){
+  function arrange(operation){
     if(!current||marked.size<2)return
-    const key=field('axis').value.toLowerCase()
-    const nodes=Array.from(marked,id=>stage.part(id)).sort((a,b)=>a[key]-b[key])
-    const min=nodes[0][key],max=nodes.at(-1)[key]
-    const index=['x','y','z'].indexOf(key)
-    const commands=nodes.map((p,i)=>{
-      const pos=[p.x,p.y,p.z]
-      pos[index]=spread?min+(max-min)*i/(nodes.length-1):stage.part(current.id)[key]
-      const layout=engine().preview_world(p.node.id,...pos)
-      const start=documentData.nodes.findIndex(n=>n.id===p.node.id)*28+2
-      return {op:'transform',id:p.node.id,transform:{...p.node.transform,position:Array.from(layout.subarray(start,start+3))}}
-    })
-    apply(commands)
+    apply({op:'arrange',axis:field('axis').value.toLowerCase(),ids:Array.from(marked),operation})
   }
-  field('align').onclick=()=>safe(()=>align(false))
-  field('spread').onclick=()=>safe(()=>align(true))
+  field('align').onclick=()=>arrange({mode:'align',anchor:current.id})
+  field('spread').onclick=()=>arrange({mode:'distribute'})
+  field('gaps').onclick=()=>arrange({mode:'equal_gaps'})
   const support=n=>['box','terrain','asset'].includes(n.kind)
   function routes(){
     const id=Number(field('routeGrid').value),grid=documentData.nodes.find(n=>n.id===id)?.components?.grid

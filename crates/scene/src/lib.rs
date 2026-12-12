@@ -2,21 +2,25 @@
 #![forbid(unsafe_code)]
 
 mod animation;
+mod arrange;
 mod edit;
 mod harbor;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod host;
 mod interaction;
 mod navigation;
+mod placement;
 mod play;
 mod terrain;
 #[cfg(target_arch = "wasm32")]
 mod web;
 
 pub use animation::*;
+pub use arrange::{Arrangement, Axis};
 pub use edit::{Command, Editor};
 pub use interaction::{Action, Interaction, When};
 pub use navigation::{NavTile, Navigation};
+pub use placement::{Layout, Placement, SurfaceHit};
 pub use play::{Input, Simulation};
 use rapier3d::glamx::{EulerRot, Mat4, Quat, Vec3 as Vector};
 use serde::{Deserialize, Serialize};
@@ -417,3 +421,6 @@ impl Scene {
         Ok(scene)
     }
 }
+
+#[cfg(not(target_arch = "wasm32"))]
+mod native_numbers;

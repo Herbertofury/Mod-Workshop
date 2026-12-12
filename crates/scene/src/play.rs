@@ -86,7 +86,7 @@ fn animated(scene: &Scene, worlds: &BTreeMap<Id, World>) -> Result<Vec<Keyed>> {
     }
     Ok(keyed)
 }
-fn shape(node: &Node, scale: Vector) -> ColliderBuilder {
+pub(super) fn shape(node: &Node, scale: Vector) -> ColliderBuilder {
     let half = scale * 0.5;
     match node.components.collider.unwrap_or(Collider::Box) {
         Collider::Box => ColliderBuilder::cuboid(half.x, half.y, half.z),

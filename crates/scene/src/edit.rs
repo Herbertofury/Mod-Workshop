@@ -15,6 +15,30 @@ pub enum Command {
         sha256: String,
         position: Vec3,
     },
+    PlaceAt {
+        name: String,
+        asset_id: String,
+        sha256: String,
+        placement: Placement,
+    },
+    Relocate {
+        id: Id,
+        xz: [f32; 2],
+        grid: f32,
+        surface: bool,
+    },
+    Group {
+        ids: Vec<Id>,
+        name: String,
+    },
+    Ungroup {
+        id: Id,
+    },
+    Arrange {
+        ids: Vec<Id>,
+        axis: Axis,
+        operation: Arrangement,
+    },
     Transform {
         id: Id,
         transform: Transform,
@@ -86,7 +110,7 @@ pub enum Command {
 }
 
 impl Command {
-    /// Parse the same operation format from the CLI, an agent or a browser.
+    #[cfg(target_arch = "wasm32")]
     pub fn batch(raw: &str) -> Result<Vec<Command>> {
         if raw.trim_start().starts_with('[') {
             serde_json::from_str(raw).map_err(|e| e.to_string())
@@ -98,7 +122,7 @@ impl Command {
     }
 }
 
-fn descendants(scene: &Scene, root: Id) -> BTreeSet<Id> {
+pub(super) fn descendants(scene: &Scene, root: Id) -> BTreeSet<Id> {
     let mut children: BTreeMap<Id, Vec<Id>> = BTreeMap::new();
     for n in &scene.nodes {
         if let Some(parent) = n.parent {
@@ -118,7 +142,7 @@ fn descendants(scene: &Scene, root: Id) -> BTreeSet<Id> {
 }
 
 /// Keep absolute transform keys in the same coordinate frame as the node.
-fn convert_keys(node: &mut Node, matrix: Mat4) -> Result<()> {
+pub(super) fn convert_keys(node: &mut Node, matrix: Mat4) -> Result<()> {
     if let Some(track) = &mut node.components.timeline {
         for key in &mut track.keys {
             key.transform = Transform::from_matrix(matrix * key.transform.matrix())?;
@@ -180,7 +204,7 @@ impl Scene {
         }
         Ok(())
     }
-    fn take_id(&mut self) -> Result<Id> {
+    pub(super) fn take_id(&mut self) -> Result<Id> {
         if self.next_id >= MAX_ID {
             return Err("Scene ID space exhausted".into());
         }
@@ -214,6 +238,28 @@ impl Scene {
                 node.sha256 = Some(sha256);
                 self.nodes.push(node);
             }
+            PlaceAt {
+                name,
+                asset_id,
+                sha256,
+                placement,
+            } => {
+                let transform = self.placement_transform(placement)?;
+                let id = self.take_id()?;
+                let mut node = Node::new(id, Kind::Asset, name, transform.position);
+                node.asset_id = Some(asset_id);
+                node.sha256 = Some(sha256);
+                node.transform = transform;
+                node.parent = placement.parent;
+                node.body = placement.body;
+                self.nodes.push(node);
+            }
+            Group { ids, name } => self.group_selection(&ids, name)?,
+            Arrange {
+                ids,
+                axis,
+                operation,
+            } => self.arrange_selection(&ids, axis, operation)?,
             Instantiate { prefab, offset } => self.instantiate(prefab, offset)?,
             Generate { grid } => self.instantiate(grid.generate()?, [0.; 3])?,
             Environment { gravity, ground } => {
@@ -223,6 +269,8 @@ impl Scene {
             action => {
                 let id = match &action {
                     Transform { id, .. }
+                    | Relocate { id, .. }
+                    | Ungroup { id }
                     | Reparent { id, .. }
                     | Remove { id }
                     | Duplicate { id, .. }
@@ -247,6 +295,10 @@ impl Scene {
                 }
                 match action {
                     Transform { transform, .. } => self.nodes[index].transform = transform,
+                    Ungroup { id } => self.ungroup_in(id, &worlds, index)?,
+                    Relocate {
+                        xz, grid, surface, ..
+                    } => self.relocate_in(&worlds, index, xz, grid, surface)?,
                     Rename { name, .. } => self.nodes[index].name = name,
                     Visibility { visible, .. } => self.nodes[index].visible = visible,
                     Lock { locked, .. } => self.nodes[index].locked = locked,

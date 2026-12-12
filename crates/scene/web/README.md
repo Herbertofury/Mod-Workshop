@@ -4,17 +4,40 @@ Open a map exported by the [scene CLI](../../../docs/scene-sdk.md) through the l
 
 ## Place and arrange
 
-Choose a primitive, a packaged asset or a local file. Drag a palette item onto the playfield to choose its position. **Place on top of nearby surfaces** uses the upper face of the bounding box of each placed terrain, box and asset. This is a placement aid. Collision follows the chosen physics shape, independent of detailed art.
+Choose a primitive, a packaged asset or a local file. Drag a palette item onto the playfield to choose its position. **Snap drops and drags to surfaces** casts down through the snapped pivot to the highest visible terrain, box or asset proxy. It uses the actual orientation and declared box, sphere, capsule or cylinder, including decorative objects. Group drags exclude the moving branch and use its lowest visible solid child. The ground plane or zero elevation is the fallback when no object is hit. The tool samples one point and uses authored bounds. Detailed mesh contact, slope alignment and full support across a wide footprint still need inspection.
 
 | Operation | Controls |
 | --- | --- |
 | Move, rotate or scale | Select the object and press W, E or R while editing. Drag a colored handle. Red is X, green is Y and blue is Z. |
 | Precision | Enter metres and degrees in the inspector. Choose **Local** for translation along the object's axes. With Rotate, hold Alt while dragging for unsnapped angles. |
 | Camera | Use the wheel or **Fit**, focus the current object, middle-drag to pan or right-drag to orbit in 3D. |
-| Several objects | Shift-click objects to group, align or distribute. The last selection supplies the alignment reference. |
+| Several objects | Shift-click objects. **Align** matches pivots to the last selection. **Distribute** spaces pivots evenly. **Equal gaps** spaces the authored bounds of differently sized objects. Select a branch or its children separately when aligning. |
 | Reuse | Ctrl+C copies the current subtree. Ctrl+V pastes a prefab with fresh IDs. Ctrl+D duplicates. Cmd also works on macOS. |
-| Hierarchy | Use **Advanced** to parent a node, change body type and velocity or lock and hide a branch. Unlock parents before editing children. |
+| Hierarchy | The selection menu shows parents first, indentation and inherited locks or visibility. Use **Advanced** to parent a node, change physics or lock and hide a branch. **Group** keeps selected subtrees together. **Ungroup and keep children** dissolves plain groups while retaining child poses and animation. Keep generated terrain and animated groups intact. |
 | History | Ctrl+Z undoes the last committed command. Ctrl+Y or Ctrl+Shift+Z redoes. A drag, grouped operation or terrain stroke commits once. |
+
+### Native and embedded controls
+
+The same commands work through `Editor::apply`, `mw scene apply` and the WASM `SceneEditor.apply` method. The scene schema stays at 1. The editor transaction commits only after validating every change. Older runtimes can read the saved scene data but need an update to understand these commands.
+
+| Rust interface | Behavior |
+| --- | --- |
+| `Scene::layout()` | Returns parent-first rows with source indices, inherited flags, world centers and axis-aligned sizes. Use each index only with its originating snapshot. The equivalent browser method is `hierarchy()`. |
+| `Scene::surface_at([x, z])` | Returns an optional surface ID, height and world normal. The implicit ground uses a null ID. |
+| `Scene::placement_transform(placement)` | Previews the local transform without allocating an object ID. |
+| `Editor::place_at(name, asset_id, sha256, placement)` | Places a pinned asset in world coordinates. The caller must obtain a verified receipt. `Placement::default()` uses a 0.25 m grid, surface support, unit scale and fixed physics. Set grid to zero for free placement. |
+| `Editor::relocate(id, [x, z], grid, surface)` | Moves a branch and its authored path. With surface disabled, the old world elevation is retained. |
+| `Editor::group(ids, name)` and `Editor::ungroup(id)` | Preserve world transforms and convert animation keys. Unrepresentable shears, locked branches and detachments from moving ancestors are rejected. |
+| `Editor::arrange(ids, axis, operation)` | Align, distribute or equalize gaps across one world axis. Each operation is a single undo step. |
+
+For example, moving an existing node before grouping it with a sibling is a single transaction when submitted as a batch.
+
+```json
+[
+  {"op":"relocate","id":4,"xz":[5,3],"grid":0.25,"surface":true},
+  {"op":"group","ids":[4,7],"name":"Courtyard"}
+]
+```
 
 ### Work with a model
 
@@ -51,11 +74,16 @@ From the workspace root, build the pinned web runtime and export a fresh Harbor 
 
 ```powershell
 cargo test --locked -p mw-scene
+cargo test --locked -p mw-scene --features serde_json/arbitrary_precision
 node crates/scene/tests/web-smoke.mjs PATH_TO_HARBOR_PACKAGE
 node crates/scene/tests/studio-smoke.mjs PATH_TO_HARBOR_PACKAGE
 $env:MW_WEBGL = '1'
 node crates/scene/tests/web-smoke.mjs PATH_TO_HARBOR_PACKAGE
 node crates/scene/tests/studio-smoke.mjs PATH_TO_HARBOR_PACKAGE
 ```
+
+The additional Rust test run covers decimal coordinates in desktop applications that enable arbitrary-precision JSON. The browser keeps its smaller WASM decoder.
+
+For a repeatable alignment comparison, run `node crates/scene/tests/arrange-bench.mjs per-object PATH_TO_RUNTIME` and repeat with `batch`. Use trusted local bundles. The first path reproduces the former object-by-object sequence. The second calls the shared Rust command. Both check five alignments of 48 selected objects in a 128-object scene and verify the exact undo preimage. In the local pre-update and candidate runtime comparison, ten Hyperfine runs per command after two warmups had median process times of 80.89 ms and 59.33 ms, including Node startup. The measurements are specific to this workstation.
 
 Both tests use a temporary headless browser profile and block external requests. The studio test constructs its own small rigged GLB with a checkerboard texture and a transform clip. It checks local source rejection, texture loading, animation sampling, material isolation, recovery, handles, group alignment, terrain, navigation, replayed interaction and stacked placement. These checks cover one desktop. Other browsers, physical touch and gamepad hardware, device loss and production rendering parity need separate qualification.

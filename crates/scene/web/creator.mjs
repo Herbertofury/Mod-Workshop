@@ -6,10 +6,11 @@ export function createTools({host,stage,manifest,notify,saveKey,active,engine,se
     '<div id="assets" hidden><label>Available assets<select id="asset"></select></label><button id="place">Place asset</button></div>'+
     '<button id="local">Open local model or image</button><input type="file" accept=".glb,.vrm,.jpg,.jpeg,.png,.webp" id="localFile" hidden>'+
     '<div id="terrainTools"></div>'+
-    '<label class="flag"><input type="checkbox" id="stack">Place on top of nearby surfaces</label>'+
+    '<label class="flag"><input type="checkbox" id="stack">Snap drops and drags to surfaces</label>'+
     '<div class="row"><label>Selection<select id="object" aria-label="Selection"></select></label>'+
       '<label style="max-width:95px">Grid<select id="snap"><option value="0">Free</option><option value=".25" selected>0.25 m</option><option value=".5">0.5 m</option><option value="1">1 m</option></select></label></div>'+
     '<section id="properties"><label>Name<input id="nodeName" autocomplete="off"></label>'+
+      '<button id="ungroup" hidden>Ungroup and keep children</button>'+
       '<div class="row" id="gizmos"><button id="position" title="Translate (W)">Move</button>'+
       '<button id="rotation" title="Rotate (E)">Rotate</button><button id="scale" title="Resize (R)">Scale</button>'+
       '<label class="flag"><input id="localAxes" type="checkbox">Local</label></div>'+
@@ -35,7 +36,7 @@ export function createTools({host,stage,manifest,notify,saveKey,active,engine,se
       '<input aria-label="'+name+' '+axis+'" id="'+name+i+'" type="number" step="'+(name==='rotation'?5:0.25)+'" title="'+axis+'">').join('')+'</div>'
     section.appendChild(row)
   }
-  let current,doc,drag
+  let current,doc,drag,locked=new Set()
   let tool='position'
   const marked=new Set()
   function choose(next){
@@ -48,7 +49,7 @@ export function createTools({host,stage,manifest,notify,saveKey,active,engine,se
   field('localAxes').onchange=()=>choose(tool)
   choose(tool)
   const snap=()=>Number(field('snap').value)
-  const snapTo=v=>snap()?Math.round(v/snap())*snap():v
+  const snapTo=v=>snap()?Math.sign(v)*Math.round(Math.abs(v)/snap())*snap():v
   function safe(action) {
     try {return action()}
     catch(e){notify(String(e));if(doc)render(doc,selected())}
@@ -64,12 +65,14 @@ export function createTools({host,stage,manifest,notify,saveKey,active,engine,se
     const id=doc.next_id
     const at=position||[0,0,0]
     const x=snapTo(at[0]),z=snapTo(at[2])
-    const floor=field('stack').checked?stage.surface(x,z):0
+    const surface=field('stack').checked
     if(kind==='asset'){
       const asset=stage.media.assets.get(field('asset').value)
       if(!asset)return
-      return apply({op:'place',asset_id:asset.id,sha256:asset.sha256,name:asset.filename,position:[x,floor+.5,z]},id)
+      return apply({op:'place_at',asset_id:asset.id,sha256:asset.sha256,name:asset.filename,
+        placement:{xz:[at[0],at[2]],grid:snap(),surface,elevation:surface?0:.5}},id)
     }
+    const floor=surface?(JSON.parse(engine().surface_at(x,z))?.height??0):0
     const height={box:.5,spawn:0,objective:.8,terrain:-.1,group:0,light:3,camera:2,npc:0,enemy:0}[kind]
     const name=({objective:'Bell',box:'Box',group:'Group',spawn:'Spawn',terrain:'Ground',light:'Light',camera:'Camera',npc:'Guide',enemy:'Guard'})[kind]
     apply({op:'add',kind,name:name+' '+id,position:[x,height+floor,z]},id)
@@ -131,7 +134,7 @@ export function createTools({host,stage,manifest,notify,saveKey,active,engine,se
     }
     marked.clear()
     select(part?.node.id)
-    if(!part||part.node.locked)return
+    if(!part||locked.has(part.node.id))return
     const at=stage.unproject(x,y,part.y)
     if(!at&&!handle)return
     drag={id:part.node.id,x,y,dx:part.x-(at?.[0]||0),dz:part.z-(at?.[2]||0),height:part.y,
@@ -166,7 +169,8 @@ export function createTools({host,stage,manifest,notify,saveKey,active,engine,se
       }else{
         const pos=h?drag.origin.map((v,i)=>v+h.unit[i]*snapTo(distance/h.pixels)):next(e)
         if(!pos)return
-        const layout=engine().preview_world(drag.id,...pos)
+        if(!h&&!field('record').checked)drag.command={op:'relocate',id:drag.id,xz:[pos[0],pos[2]],grid:0,surface:field('stack').checked}
+        const layout=drag.command?engine().preview_apply(JSON.stringify(drag.command)):engine().preview_world(drag.id,...pos)
         const offset=drag.index*28+2
         drag.update=['position',Array.from(layout.subarray(offset,offset+3))]
         stage.preview(layout)
@@ -176,8 +180,9 @@ export function createTools({host,stage,manifest,notify,saveKey,active,engine,se
   })
   canvas.addEventListener('pointerup',e=>{
     if(!active() || !drag)return
-    const {update}=drag
+    const {update,command}=drag
     end()
+    if(command){advanced.base();apply(command);return}
     if(update)safe(()=>advanced.transform(...update))
   })
   canvas.addEventListener('lostpointercapture',()=>{if(drag){end();refresh()}})
@@ -194,16 +199,24 @@ export function createTools({host,stage,manifest,notify,saveKey,active,engine,se
     field('redo').disabled=!engine().can_redo()
     field('object').replaceChildren(new Option('Choose object',''))
     field('parent').replaceChildren(new Option('Scene root',''))
-    for(const n of data.nodes){
-      const option=new Option((n.parent?'↳ ':'')+n.name+' · '+n.id,String(n.id))
+    let branch
+    locked=new Set()
+    for(const row of JSON.parse(engine().hierarchy())){
+      const n=data.nodes[row.index]
+      if(row.locked)locked.add(n.id)
+      if(branch!==undefined&&row.depth<=branch)branch=undefined
+      if(n===current)branch=row.depth
+      const label='\u00a0\u00a0'.repeat(Math.min(row.depth,12))+(row.depth?'↳ ':'')+n.name+' · '+n.id
+      const option=new Option(label+(row.locked?' · locked':'')+(row.visible?'':' · hidden'),String(n.id))
       field('object').appendChild(option)
-      if(n!==current)field('parent').appendChild(option.cloneNode(true))
+      if(branch===undefined&&(!row.locked||current?.parent===n.id))field('parent').appendChild(option.cloneNode(true))
     }
     field('properties').hidden=!current
     if(!current){advanced.render(data,null);return}
     field('object').value=String(id)
     field('parent').value=current.parent??''
     field('nodeName').value=current.name
+    field('ungroup').hidden=current.kind!=='group'||!!current.components||locked.has(id)||!data.nodes.some(n=>n.parent===id)
     field('body').value=current.body
     field('body').disabled=!['box','asset','terrain'].includes(current.kind)
     field('color').value='#'+current.color.slice(0,3).map(c=>c.toString(16).padStart(2,'0')).join('')
@@ -228,6 +241,7 @@ export function createTools({host,stage,manifest,notify,saveKey,active,engine,se
   field('locked').onchange=e=>apply({op:'lock',id:current.id,locked:e.target.checked})
   field('duplicate').onclick=()=>{if(current)apply({op:'duplicate',id:current.id,offset:[1,0,0]},doc.next_id)}
   field('remove').onclick=()=>{if(current)apply({op:'remove',id:current.id})}
+  field('ungroup').onclick=()=>{if(current)apply({op:'ungroup',id:current.id},doc.nodes.find(n=>n.parent===current.id)?.id)}
   function restore(direction){
     const prior=new Set(doc.nodes.map(n=>n.id))
     if(!engine()[direction]())return
