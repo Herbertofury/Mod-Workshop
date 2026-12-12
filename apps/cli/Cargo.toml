@@ -3,6 +3,9 @@ name = "mw"
 version.workspace = true
 edition.workspace = true
 [dependencies]
+mw-scene = { path = '../../crates/scene' }
+tempfile.workspace = true
+mw-sdk = { path = '../../crates/sdk' }
 workshop-core = { path = "../../crates/workshop-core" }
 clap.workspace = true
 serde_json.workspace = true
@@ -12,3 +15,7 @@ noxviola-core = { git = "https://github.com/Herbertofury/Noxviola.git", rev = "1
 [features]
 default = []
 noxviola-browser = ["dep:noxviola-core"]
+
+
+[dev-dependencies]
+image = { version="0.25", default-features=false, features=["png"] }

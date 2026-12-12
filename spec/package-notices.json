@@ -1,0 +1,367 @@
+{
+  "observed_on": "2026-12-12",
+  "scope": "Published package revisions with reviewed repository-root notice files. Verify which files apply to each bundled component. These references carry no grant of rights.",
+  "sources": [
+    {
+      "repository": "https://github.com/AccessKit/accesskit",
+      "revision": "6d0a5fef47a2b4a4395b8689eb6db9d35874f7f8",
+      "packages": [
+        {
+          "name": "accesskit_consumer",
+          "version": "0.39.3",
+          "package_sha256": "d3c24cf7f7bebc256ccf27aa3a1e41a3bac8c3ceb8f6a6a61ec987f9f0fca43d"
+        },
+        {
+          "name": "accesskit_windows",
+          "version": "0.35.3",
+          "package_sha256": "2cf48dbd04039df6029473f97881c7302010896ff48fa1d967422f312f44a12c"
+        }
+      ],
+      "files": [
+        {
+          "path": "AUTHORS",
+          "git_blob": "432f1b7bb779a9082fd10a4ef1e4f29c44b512c3"
+        },
+        {
+          "path": "LICENSE-APACHE",
+          "git_blob": "1b5ec8b78e237b5c3b3d812a7c0a6589d0f7161d"
+        },
+        {
+          "path": "LICENSE-MIT",
+          "git_blob": "31aa79387f27e730e33d871925e152e35e428031"
+        },
+        {
+          "path": "LICENSE.chromium",
+          "git_blob": "a32e00ce6be3620adca152e53734f7de8fda38cf"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/AccessKit/accesskit",
+      "revision": "f3026222559c7f5f46d8f25cb7404de68eb149f0",
+      "packages": [
+        {
+          "name": "accesskit",
+          "version": "0.25.2",
+          "package_sha256": "4e883d1d28c5fd5568c79ed2d2bd48d9f2fd3945c8974ed0f53690ceddb051be"
+        }
+      ],
+      "files": [
+        {
+          "path": "AUTHORS",
+          "git_blob": "432f1b7bb779a9082fd10a4ef1e4f29c44b512c3"
+        },
+        {
+          "path": "LICENSE-APACHE",
+          "git_blob": "1b5ec8b78e237b5c3b3d812a7c0a6589d0f7161d"
+        },
+        {
+          "path": "LICENSE-MIT",
+          "git_blob": "31aa79387f27e730e33d871925e152e35e428031"
+        },
+        {
+          "path": "LICENSE.chromium",
+          "git_blob": "a32e00ce6be3620adca152e53734f7de8fda38cf"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/longbridge/gpui-kit",
+      "revision": "24bbe05a8345e463355792e6d070f2269aec2e7a",
+      "packages": [
+        {
+          "name": "gpui-kit",
+          "version": "0.13.0",
+          "package_sha256": "87ca0063ec744a635833b5fa3e4b73d9cb2decc8de286e7132d02dc54ae104aa"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE-APACHE",
+          "git_blob": "1e9e81e7dc6d9c0a7490c9c5debd67697284ee25"
+        },
+        {
+          "path": "LICENSE-DOCS.md",
+          "git_blob": "645d5d4eb3e806ce68f08b2b76aba4a3b462cf9d"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/nical/lyon",
+      "revision": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "packages": [
+        {
+          "name": "lyon_geom",
+          "version": "1.0.20",
+          "package_sha256": "d82dd26aa4dc0b5b70b9115de59824842bcb43cf4a28e1b1e6d0ad148c93f93e"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE-APACHE",
+          "git_blob": "47f4fd0e8982271e9b7662380fae36a1ac007cf1"
+        },
+        {
+          "path": "LICENSE-MIT",
+          "git_blob": "e6d4b179949c58d7a4143d661ccdfecabcebcf54"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/nical/lyon",
+      "revision": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "packages": [
+        {
+          "name": "lyon_path",
+          "version": "1.0.19",
+          "package_sha256": "5c463f9c428b7fc5ec885dcd39ce4aa61e29111d0e33483f6f98c74e89d8621e"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE-APACHE",
+          "git_blob": "47f4fd0e8982271e9b7662380fae36a1ac007cf1"
+        },
+        {
+          "path": "LICENSE-MIT",
+          "git_blob": "e6d4b179949c58d7a4143d661ccdfecabcebcf54"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/dimforge/parry",
+      "revision": "3383f51cbbe9af70565427e7a66c605e1557c1fc",
+      "packages": [
+        {
+          "name": "parry3d",
+          "version": "0.31.1",
+          "package_sha256": "7b626edc0b497dba4bdf6e1e0797895294ed9f61dac2bd28cb5d34d37ad2ca7e"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE",
+          "git_blob": "97f4383a35a48ddd50566a879e836491d2fe9b75"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/aclysma/profiling",
+      "revision": "8271551172eb6fa4cba47369aedd93790c623df9",
+      "packages": [
+        {
+          "name": "profiling-procmacros",
+          "version": "1.0.18",
+          "package_sha256": "4488a4a36b9a4ba6b9334a32a39971f77c1436ec82c38707bce707699cc3bbcb"
+        },
+        {
+          "name": "profiling",
+          "version": "1.0.18",
+          "package_sha256": "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE-APACHE",
+          "git_blob": "139dce95d473c201a8561ef17536314d8b8cda65"
+        },
+        {
+          "path": "LICENSE-MIT",
+          "git_blob": "6a84e059ad8b43e03c2b06bc2af4dc1d8442808d"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/dimforge/rapier",
+      "revision": "475caa3ff4646fd9a796b67d14116256f4962bc7",
+      "packages": [
+        {
+          "name": "rapier3d",
+          "version": "0.36.1",
+          "package_sha256": "033e2edc815d61ab97bd74ed5d1cbea5ebe575218774a7cfedbd3551f0033317"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE",
+          "git_blob": "97f4383a35a48ddd50566a879e836491d2fe9b75"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/georust/rstar",
+      "revision": "72ca121d1c0f835e1a3bb975d45fd1b115da1b95",
+      "packages": [
+        {
+          "name": "rstar",
+          "version": "0.13.1",
+          "package_sha256": "90e7279515baf3838062fa9c495a408bc2f3abbf9cd2ac8c2d4108b90fa29b89"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE-APACHE",
+          "git_blob": "16fe87b06e802f094b3fbb0894b137bca2b16ef1"
+        },
+        {
+          "path": "LICENSE-MIT",
+          "git_blob": "c2ddafbb7dbb8d8d667ef6acb0c38cda8f03fbd4"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/longbridge/rust-i18n",
+      "revision": "5f3ea5ba03395f2f2908e3587e01788cfdfd3555",
+      "packages": [
+        {
+          "name": "rust-i18n-macro",
+          "version": "4.2.4",
+          "package_sha256": "d54a28dd9d46108d56b9f0c85b220908844233e561c03087890325104f90f2c6"
+        },
+        {
+          "name": "rust-i18n-support",
+          "version": "4.2.4",
+          "package_sha256": "e806c2a9701cbd6043992cd935c30cb1fdb128fa15e7b506f3b46f97045737c0"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE",
+          "git_blob": "b276fc5af9586ff23f664513917341f41960a33e"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/nical/rust_debug",
+      "revision": "93f414cd572b5c2781df93dbdc068ed13443d05a",
+      "packages": [
+        {
+          "name": "svg_fmt",
+          "version": "0.4.5",
+          "package_sha256": "0193cc4331cfd2f3d2011ef287590868599a2f33c3e69bc22c1a3d3acf9e02fb"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE",
+          "git_blob": "9ad7b40bcf7bb89a9866e5e2e8fdb370fb528e36"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/DioxusLabs/taffy",
+      "revision": "d0ab9cf7344d702d2d24774d31e5237bde989c14",
+      "packages": [
+        {
+          "name": "taffy",
+          "version": "0.16.1",
+          "package_sha256": "0540afe6467b1fe9ac55f748212d517f3ae349e77c00aaafb3e57095576c2c8b"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE",
+          "git_blob": "f6b3d8f95569d0dfca076b6b24901b2a4a89aca8"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/etemesi254/zune-image",
+      "revision": "69502ce83fdfecdd0beefd677e2abb3781b29d98",
+      "packages": [
+        {
+          "name": "zune-inflate",
+          "version": "0.2.54",
+          "package_sha256": "73ab332fe2f6680068f3582b16a24f90ad7096d5d39b974d1c0aff0125116f02"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE-ZLIB",
+          "git_blob": "582ec653390adaf4893b71f3e113a6ac4d392463"
+        },
+        {
+          "path": "LICENSE.md",
+          "git_blob": "ee9ce454f54f6dfd13d10218af4178f07497fde0"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/pdeljanov/Symphonia",
+      "revision": "6d533f26150953a882a6a111ebd13f0abf7129d5",
+      "packages": [
+        {
+          "name": "symphonia",
+          "version": "0.5.5",
+          "package_sha256": "5773a4c030a19d9bfaa090f49746ff35c75dfddfa700df7a5939d5e076a57039"
+        },
+        {
+          "name": "symphonia-bundle-flac",
+          "version": "0.5.5",
+          "package_sha256": "c91565e180aea25d9b80a910c546802526ffd0072d0b8974e3ebe59b686c9976"
+        },
+        {
+          "name": "symphonia-bundle-mp3",
+          "version": "0.5.5",
+          "package_sha256": "4872dd6bb56bf5eac799e3e957aa1981086c3e613b27e0ac23b176054f7c57ed"
+        },
+        {
+          "name": "symphonia-codec-aac",
+          "version": "0.5.5",
+          "package_sha256": "4c263845aa86881416849c1729a54c7f55164f8b96111dba59de46849e73a790"
+        },
+        {
+          "name": "symphonia-codec-alac",
+          "version": "0.5.5",
+          "package_sha256": "8413fa754942ac16a73634c9dfd1500ed5c61430956b33728567f667fdd393ab"
+        },
+        {
+          "name": "symphonia-codec-pcm",
+          "version": "0.5.5",
+          "package_sha256": "4e89d716c01541ad3ebe7c91ce4c8d38a7cf266a3f7b2f090b108fb0cb031d95"
+        },
+        {
+          "name": "symphonia-codec-vorbis",
+          "version": "0.5.5",
+          "package_sha256": "f025837c309cd69ffef572750b4a2257b59552c5399a5e49707cc5b1b85d1c73"
+        },
+        {
+          "name": "symphonia-core",
+          "version": "0.5.5",
+          "package_sha256": "ea00cc4f79b7f6bb7ff87eddc065a1066f3a43fe1875979056672c9ef948c2af"
+        },
+        {
+          "name": "symphonia-format-isomp4",
+          "version": "0.5.5",
+          "package_sha256": "243739585d11f81daf8dac8d9f3d18cc7898f6c09a259675fc364b382c30e0a5"
+        },
+        {
+          "name": "symphonia-format-ogg",
+          "version": "0.5.5",
+          "package_sha256": "2b4955c67c1ed3aa8ae8428d04ca8397fbef6a19b2b051e73b5da8b1435639cb"
+        },
+        {
+          "name": "symphonia-format-riff",
+          "version": "0.5.5",
+          "package_sha256": "c2d7c3df0e7d94efb68401d81906eae73c02b40d5ec1a141962c592d0f11a96f"
+        },
+        {
+          "name": "symphonia-metadata",
+          "version": "0.5.5",
+          "package_sha256": "36306ff42b9ffe6e5afc99d49e121e0bd62fe79b9db7b9681d48e29fa19e6b16"
+        },
+        {
+          "name": "symphonia-utils-xiph",
+          "version": "0.5.5",
+          "package_sha256": "ee27c85ab799a338446b68eec77abf42e1a6f1bb490656e121c6e27bfbab9f16"
+        }
+      ],
+      "files": [
+        {
+          "path": "LICENSE",
+          "git_blob": "f4bbcd200ad42bbb2fe2faf67e87e8619fafc17a"
+        }
+      ]
+    }
+  ]
+}

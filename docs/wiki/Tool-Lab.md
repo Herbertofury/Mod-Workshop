@@ -1,19 +1,28 @@
 # Tool Lab
 
-543 source records · 138 source-confirmed · 405 open verification · 79 P0. Source observations are not installations or benchmark victories.
-
-[Canonical registry](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/tool-registry.json) · [Block-game research](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/BLOCK-GAME-RESEARCH.md) · [Offline interactive prototype](https://github.com/Herbertofury/Mod-Workshop/blob/main/docs/tool-lab.html)
+Look up a source, inspect the pinned revision and see what a fair comparison requires. The current directory contains **638 source records**. Of these, 249 have primary source evidence, 389 still need confirmation and 103 are P0 for investigation. Several references can describe one product. No matched competitor comparison is marked proven.
 
 ```sh
 mw tools status
 mw tools list --priority P0
-mw tools list --query Hytale
-mw tools list --query Minecraft
-mw tools show TOOL-143
+mw tools list --query "Skwir"
+mw tools show TOOL-543
+mw tools compare TOOL-545 TOOL-547 TOOL-548
+mw tools compare TOOL-557 TOOL-558 TOOL-559
 ```
 
-Exact current source, rights, complete matched workflow, runtime and no-regression benchmarks remain promotion gates. Keep Enderloom, Noxviola and Athena upstream boundaries. Do not count source records as distinct products.
+| Task | Starting points |
+|---|---|
+| Compare native application foundations | TOOL-545 GPUI, TOOL-547 GPUI Kit, TOOL-548 GPUI Fast and TOOL-549 GPUI Fusion |
+| Explore asset workflows | TOOL-557 Skwir, TOOL-558 Spacedrive, TOOL-559 Curio, TOOL-539 Free Game Dev Assets and TOOL-540 CC0 Asset Index |
+| Evaluate game editing | TOOL-564 OxideEngine, TOOL-565 Renzora, TOOL-178 Bevy and the [web game cohort](Game-Development) |
+| Inspect integration boundaries | TOOL-584 Rust MCP SDK, TOOL-586 FastSH and [Noxviola](Noxviola-Browser) |
+| Reproduce earlier work | [Sculta GLB fixture](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/SCULTA-ASSET-PILOT.md), [Minecraft migration](Minecraft-Vault-Consolidation) and [block-game research](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/BLOCK-GAME-RESEARCH.md) |
 
-254 historical Minecraft Mod Vault observations were integrated, including 73 attached to matching records and 181 added historical rows. They retain dates, source IDs and proof requirements. No claim of current compatibility or new adapter qualification.
+The [Windows component comparison](https://github.com/Herbertofury/Mod-Workshop/blob/main/docs/native-comparison.md) reproduced one synthetic catalog workload with GPUI Pre, official GPUI and GPUI Fast. The Fast component constructed rows faster and updated list state more slowly in the median paired round. The current released Kit pairing remains in use. The comparison does not establish rendered frame times.
 
-Web game cohort: [Game Development](Game-Development). 116 new records and 5 existing identities cross-referenced/refreshed. Immediate PixiJS 3D pilot, three Anything tools, Rapier, asset factory and browser evidence. Use the existing tool search with `mw tools list --query "Web game"`; source-only observations and imported leads do not qualify runtime adoption.
+The current review pins 123 public source revisions. A default branch observation and a published release have separate identities. License hints require confirmation against actual files, dependencies and the intended distribution. The prior Minecraft import retained 254 historical observations, including 73 attached to matched records. The web cohort retained 116 additions and five refreshed records. The offline view now includes the procedural Sculta pilot.
+
+Use `mw app --help` for installed application control. Use `mw tools` for research. Promotion requires the actual application, matched inputs, equivalent output checks, measured resource use and rollback.
+
+[Canonical registry](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/tool-registry.json) · [Offline comparison page](https://github.com/Herbertofury/Mod-Workshop/blob/main/docs/tool-lab.html) · [Project Compass](Project-Compass)

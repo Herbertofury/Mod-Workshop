@@ -1,0 +1,32 @@
+[package]
+name = "mw-sdk"
+edition.workspace = true
+version.workspace = true
+[features]
+site-check = []
+[dependencies]
+mw-library = { path = "../library" }
+mw-discovery = { path = "../discovery" }
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+sha2.workspace = true
+directories = "6"
+image = { version="0.25", default-features=false, features=["png","jpeg","webp","gif","bmp","tga","hdr","exr"] }
+base64 = "0.22"
+symphonia = { version = "=0.5.5", default-features = false, features = ["aac","aiff","alac","flac","isomp4","mp3","ogg","pcm","vorbis","wav"] }
+
+wgpu = { version="31",default-features=false,features=["std","dx12","wgsl"] }
+glam = "0.33"
+bytemuck = "1"
+pollster = "0.4"
+gltf = { version="1.4", default-features=false, features=["utils","names"] }
+url = "2.5"
+reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "rustls-tls", "gzip"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version = "0.61.2", features = ["Win32_System_JobObjects","Win32_Foundation","Win32_Security","Win32_Storage_FileSystem"]}
+
+[dependencies.time]
+version = "0.3"
+features = ["formatting","parsing"]

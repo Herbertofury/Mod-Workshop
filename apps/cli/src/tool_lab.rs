@@ -45,7 +45,8 @@ fn output(action: ToolAction) -> Result<Value> {
     let confirmed = rows.iter().filter(|r| r["source_status"] == "Source confirmed").count();
     let p0 = rows.iter().filter(|r| r["comparison"]["priority"] == "P0").count();
     let latest = rows.iter().filter_map(|r| r["observed_on"].as_str()).max();
-    let summary = json!({"mode":"offline_tool_research","as_of":latest,"source_records":rows.len(),"source_confirmed":confirmed,"unresolved":rows.len()-confirmed,"p0":p0,"runtime_comparisons_proven":0});
+    let measured = rows.iter().filter(|r| r["component_evidence"].is_object()).count();
+    let summary = json!({"mode":"offline_tool_research","as_of":latest,"source_records":rows.len(),"source_confirmed":confirmed,"unresolved":rows.len()-confirmed,"p0":p0,"measured_component_records":measured,"runtime_comparisons_proven":0});
     let lookup = |id: &str| -> Result<&Value> {
         rows.iter().find(|r| r["id"].as_str().is_some_and(|s| s.eq_ignore_ascii_case(id))).ok_or_else(|| format!("unknown tool ID: {id}").into())
     };
@@ -64,7 +65,12 @@ fn output(action: ToolAction) -> Result<Value> {
         ToolAction::Show { id } => Ok(json!({"directory":summary,"record":lookup(&id)?})),
         ToolAction::Compare { ids } => {
             let records: Vec<&Value> = ids.iter().map(|id| lookup(id)).collect::<Result<_>>()?;
-            Ok(json!({"directory":summary,"records":records,"comparison_status":"planned_not_benchmarked"}))
+            let status = if records.iter().any(|record| record["component_evidence"].is_object()) {
+                "component_evidence_available_full_workflow_pending"
+            } else {
+                "planned_not_benchmarked"
+            };
+            Ok(json!({"directory":summary,"records":records,"comparison_status":status}))
         }
     }
 }
@@ -103,6 +109,24 @@ mod tests {
         assert_eq!(a["records"], serde_json::json!(expected));
         let c = output(ToolAction::Compare { ids:vec!["TOOL-143".into(),"TOOL-144".into()] }).unwrap();
         assert_eq!(c["records"].as_array().unwrap().len(), 2);
+        assert_eq!(c["comparison_status"], "planned_not_benchmarked");
         assert!(output(ToolAction::Show { id:"unknown".into() }).is_err());
+    }
+
+    #[test]
+    fn measured_crates_do_not_qualify_an_application() {
+        let data = output(ToolAction::Compare {
+            ids: vec!["TOOL-545".into(), "TOOL-547".into(), "TOOL-548".into()],
+        }).unwrap();
+        assert_eq!(data["directory"]["runtime_comparisons_proven"], 0);
+        assert!(data["directory"]["measured_component_records"].as_u64().unwrap() >= 3);
+        assert_eq!(data["comparison_status"], "component_evidence_available_full_workflow_pending");
+        for (index, name) in ["gpui", "gpui-pre", "gpui-fast"].into_iter().enumerate() {
+            let proof = &data["records"][index]["component_evidence"];
+            assert_eq!(proof["crate"], name);
+            assert_eq!(proof["report"], "docs/native-comparison.md");
+            assert_eq!(proof["process_runs"], 30);
+            assert_eq!(proof["paired_rounds"], 90);
+        }
     }
 }

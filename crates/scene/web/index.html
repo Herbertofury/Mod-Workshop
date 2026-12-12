@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+  <title>Harbor bells</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 25Q22 19 9 15Q24 14 16 1Q35 15 26 22Q20 28 3 25' fill='%231d8789'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"pixi.js":"./pixi.min.mjs","@pixi/3d":"./pixijs-3d.min.mjs"}}</script>
+  <script type="module" src="./game.mjs"></script>
+</head>
+<body>
+  <main id="game">
+    <div id="stage" role="application" aria-label="Interactive game map"></div>
+    <header>
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 30q5 3 9 0t10 0q5 3 9 0M7 24h26l-4 4H11zM19 5L8 20h11zM22 8l10 12H22z"/>
+        </svg>
+        <h1 id="name">Harbor bells</h1>
+      </div>
+      <nav id="views" aria-label="View">
+        <button data-projection="map" title="Top-down map">2D</button>
+        <button data-projection="iso" title="Orthographic isometric">Iso</button>
+        <button data-projection="world" title="Perspective">3D</button>
+      </nav>
+      <div class="tools">
+        <button id="sound" aria-label="Sound" title="Sound" aria-pressed="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/><path class="wave" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
+            <path class="mute" d="M16 9l6 6m0-6l-6 6"/>
+          </svg>
+        </button>
+        <button id="pause" title="Pause or resume (Esc)" aria-label="Pause">Ⅱ</button>
+        <button id="create" class="accent">Edit map</button>
+      </div>
+    </header>
+    <div id="hud">
+      <div class="tally" aria-live="polite">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#b95624" d="M13 26a3 3 0 0 0 6 0Z"/>
+          <path d="M14 7a3 3 0 1 1 4 0M6 22q3-3 3-8a7 7 0 0 1 14 0q0 5 3 8v2H6z" fill="#ffbd52" stroke="#a45128" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12 15q0-4 3-5" fill="none" stroke="#fff1af" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <strong id="score">0 / 3</strong>
+        <span id="clock">0.0 s</span>
+      </div>
+      <p id="mission"></p>
+    </div>
+    <div id="notice" role="status">Loading the map…</div>
+    <button id="interact" class="accent" data-code="KeyE" hidden>Interact</button>
+    <aside id="creator" hidden aria-label="Map editor"></aside>
+    <div id="dialog" hidden>
+      <p id="result"></p>
+      <h2 id="dialogTitle"></h2>
+      <button id="continue" class="accent">Resume</button>
+      <button id="restart">Restart</button>
+    </div>
+    <footer id="help">
+      <span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Jump</span>
+      <span><kbd>R</kbd> Restart</span><span><kbd>F</kbd> Full screen</span>
+    </footer>
+    <div id="touch">
+      <div class="pad"><button data-code="ArrowUp">↑</button><button data-code="ArrowLeft">←</button>
+        <button data-code="ArrowRight">→</button><button data-code="ArrowDown">↓</button></div>
+      <button data-code="Space">Jump</button>
+    </div>
+    <div id="viewTools">
+      <button id="zoomOut" aria-label="Zoom out">−</button>
+      <button id="zoomIn" aria-label="Zoom in">+</button>
+      <button id="center" aria-label="Fit map">Fit</button>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "mirror": "brave/adblock-lists-mirror",
+  "commit": "f97509f6d910fa2b9aa9b4fcde9899e1e049db31",
+  "filters": [
+    {
+      "file": "ublock-filters.txt",
+      "artifact": "ae9ffb3dd1624d8fa7e3fc3381ff11a4.txt",
+      "bytes": 455159,
+      "digest": "0bf1f37f2104ce480ac7559097a06da6a0925154cf305596900013bc04a4600e",
+      "bundled": "59774b7433695ba1d437d4cc2d91b9cb3fc70e51a68e8a0ff3f4d2739c457c3c"
+    },
+    {
+      "file": "easylist.txt",
+      "artifact": "17ba74de8f13543dbff29e37b3ce125d.txt",
+      "bytes": 2181500,
+      "digest": "586950fe1b45711a506f4ea0343bc95acfe61053b6b73a55fadbba3748337946",
+      "bundled": "5df869314c32eba1b96ba479bab8110664de8247fdcc568507a2e2312c13bd0b"
+    },
+    {
+      "file": "easyprivacy.txt",
+      "artifact": "3017d28ef6b8789fc7064dbd848b8a7d.txt",
+      "bytes": 1529418,
+      "digest": "40786b51387ae34db5f04d86670ac60b0b38257d171d1ada48cc6dfe2f8210e5",
+      "bundled": "b5ed7cb4c908fd6d30f5091a706a7e70c4c211b7785cc01ee72f4f95fa8888e2"
+    },
+    {
+      "file": "brave-firstparty.txt",
+      "artifact": "b85138f942539c8e8909d0c42779d662.txt",
+      "bytes": 221444,
+      "digest": "3c921ef9feffc085e81475f54047085fefe15b2e4e00dd880f28912512029f5f",
+      "bundled": "7a134c2d9487fa9c8299f6267074a857bed588569edd570da5aa1d145714ebc6"
+    },
+    {
+      "file": "brave-specific.txt",
+      "artifact": "e8b588fd6284a3127c4b195d102b75bb.txt",
+      "bytes": 10937,
+      "digest": "23319535d351cfa85493cbd9a14b92864f12b593dc41bebfc092f072f169d661",
+      "bundled": "ee24881b897217474f70eb6879c5b3df11d8bdf0ed6009945f361393481f3d8a"
+    },
+    {
+      "file": "brave-unbreak.txt",
+      "artifact": "a1e25973d7f1fa978e3db67c3114dd5b.txt",
+      "bytes": 24,
+      "digest": "63a1fdc6aeebbb93b8c15602b6180c85f9aadfddfab200b7c8f4e0cc8ee76159",
+      "bundled": "63a1fdc6aeebbb93b8c15602b6180c85f9aadfddfab200b7c8f4e0cc8ee76159"
+    }
+  ],
+  "engine": {
+    "name": "adblock",
+    "version": "0.13.2",
+    "checksum": "77420e48225975c472eaea1b7c767af6caebea02d910043b0af7a1271d47ec9c"
+  },
+  "bundled": "06c4b9dd43a7132c7a563d6a6b02db6c9ec8f0b3"
+}

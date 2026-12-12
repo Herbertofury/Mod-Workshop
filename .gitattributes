@@ -1,0 +1,8 @@
+# Content digests use identical bytes on Windows and Unix.
+Cargo.lock text eol=lf
+spec/MASTER-SPEC.md text eol=lf
+spec/EXECUTION-INDEX.json text eol=lf
+spec/EXECUTION-PLAN.json text eol=lf
+crates/scene/web/** text eol=lf
+crates/scene/embed/** text eol=lf
+scripts/nox-*.rs text eol=lf

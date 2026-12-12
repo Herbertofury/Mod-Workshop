@@ -1,0 +1,20 @@
+body {background:#102b32}
+#world {position:absolute;inset:0;width:100%;height:100%;border:0;background:#102b32}
+#stage {pointer-events:none}
+#stage.off {visibility:hidden}
+#game[data-editing] #stage {pointer-events:auto}
+#game header {top: max(12px,env(safe-area-inset-top));left:4px;right:4px}
+#game nav {position:relative;left:0;transform:none;margin:auto;gap:3px;max-width:100%;overflow-x:auto;scrollbar-width:thin}
+#game nav button {min-width:40px;white-space:nowrap;padding:5px 12px}
+#game nav #create {margin-left:4px}
+#game #creator {top:78px;bottom:20px;max-height:calc(100% - 98px)}
+#readout {position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;
+  max-width:95%;color:#f5fff8;background:#0f3543ef;padding:8px 18px;font-variant-numeric:tabular-nums;
+  border-radius:22px;font-size:13px;box-shadow:var(--shadow);pointer-events:none;white-space:nowrap}
+#projection {color:#a9edd9}
+#game #notice {max-width:min(92vw,530px);bottom:72px;pointer-events:none}
+@media (max-width:570px) {
+  #game nav button {font-size:13px;padding:4px 8px;min-width:31px}
+  #game #creator {top:auto;bottom:6px;max-height:46vh}
+  #readout {bottom:8px;gap:7px;font-size:11px;padding:7px 12px}
+}

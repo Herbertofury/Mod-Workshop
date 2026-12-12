@@ -1,7 +1,8 @@
-//! Shared asset identity and storage. No game-specific transformations occur in this crate.
+//! Shared asset identity, profiles and authoring services. Keep original inputs immutable.
 pub mod vault;
 pub mod profile;
 pub mod primitives;
 pub mod artifact;
 pub mod knowledge;
 pub mod testgrid;
+pub mod pack;
