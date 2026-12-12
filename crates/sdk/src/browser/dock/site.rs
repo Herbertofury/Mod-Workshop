@@ -53,8 +53,7 @@ fn entry(route: &directory::Route, page: Page<'_>) -> Result<Url> {
     let parse = |s: &str| Url::parse(s).map_err(|_| no.to_owned());
     let login = parse(route.login.as_deref().ok_or(no)?)?;
     let home = parse(&route.home)?;
-    let origin = home.origin();
-    if route.kind != "browser" || login.origin() != origin || home.scheme() != "https" {
+    if route.kind != "browser" || login.scheme() != "https" || home.scheme() != "https" {
         return Err(no.into());
     }
     let url = match page {
@@ -69,7 +68,7 @@ fn entry(route: &directory::Route, page: Page<'_>) -> Result<Url> {
             parse(&url)?
         }
     };
-    if url.origin() != origin
+    if url.scheme() != "https"
         || url.port().is_some()
         || url.password().is_some()
         || !url.username().is_empty()
@@ -82,6 +81,13 @@ fn entry(route: &directory::Route, page: Page<'_>) -> Result<Url> {
 }
 pub fn eligible(route: &directory::Route, page: Page<'_>) -> bool {
     cfg!(windows) && entry(route, page).is_ok()
+}
+// Share a profile only for the exact same reviewed login destination. The
+// existing on-origin key format preserves already established site sessions.
+fn profile_for(route: &directory::Route, alias: &str) -> Result<String> {
+    let login = entry(route, Page::SignIn)?;
+    let key = login.origin().ascii_serialization();
+    profile(&key, alias)
 }
 fn profile(origin: &str, alias: &str) -> Result<String> {
     validate_profile(alias)?;
@@ -110,7 +116,7 @@ impl Window {
             return Err("Enable this private site first".into());
         }
         let url = entry(r, page)?;
-        let profile = profile(&url.origin().ascii_serialization(), alias)?;
+        let profile = profile_for(r, alias)?;
         Ok(Self::launch(
             move || {
                 let exe = tools::Workstation::load()
@@ -323,6 +329,30 @@ mod tests {
         assert_ne!(a, profile("https://sfmlab.com", "alt").unwrap());
         assert!(a.len() <= 64 && !a.contains("main") && !a.contains("sfmlab"));
         assert!(profile("https://sfmlab.com", "../path").is_err());
+    }
+    #[test]
+    fn shared_sign_in_reuses_the_parent_profile_when_browsing_a_creator() {
+        for (parent, child) in [
+            ("itch", "limezu"),
+            ("github", "github-icons"),
+            ("gumroad", "blackspire-nature"),
+            ("mixamo", "adobe-fonts"),
+        ] {
+            let first = directory::route(parent).unwrap();
+            let second = directory::route(child).unwrap();
+            assert_ne!(
+                entry(first, Page::Home).unwrap(),
+                entry(second, Page::Home).unwrap()
+            );
+            assert_eq!(
+                profile_for(first, "main").unwrap(),
+                profile_for(second, "main").unwrap()
+            );
+            assert_ne!(
+                profile_for(first, "work").unwrap(),
+                profile_for(second, "main").unwrap()
+            );
+        }
     }
     #[test]
     fn only_allow_fixed_signals() {

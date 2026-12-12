@@ -1,5 +1,9 @@
 # Find a provider account
 
+In **Accounts → Websites**, each sign-in appears once. Expand **GitHub** to see its repositories or **itch.io** for its creator pages. Search for a creator, project or username to reveal the matching links. **Visit** opens a listed child in the provider’s Workshop profile. **Sign-ins only** hides sites without a verified login link.
+
+Run `mw account sites --grouped` for the same 237 provider groups, `mw account sites --sign-ins-only` for 101 distinct sign-in destinations, or `mw account sites --grouped --query LimeZu` for a nested match. The original route identifiers remain valid.
+
 Use `mw account sites` for the public directory. Add `--query github`, `--query fab` or another source name to narrow it. This command reads the bundled directory offline. It does not open a session, inspect browser state or start a transfer.
 
 The 12 December 2026 review found 281 public rows after collapsing exact home and login aliases. Of these, 145 have account entry links. Projects on the same host often share a login. This leaves **101 distinct public account destinations** and **9 distinct library or purchase destinations**. These rows represent 283 public IDs. The pairs `polyhaven` and `poly-haven`, and `huggingface` and `hugging-face`, each share one row. The count measures links. A provider’s sign-in page may ask for a new account, consent, a supported browser or another verification step.

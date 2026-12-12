@@ -110,10 +110,10 @@ pub fn init(test: bool) -> Result<HostLaunch, Box<dyn Error>> {
                 let Some(home) = r["home"].as_str() else {
                     return false;
                 };
-                if r["kind"] != "browser"
-                    || !Url::parse(login).is_ok_and(|u| u.origin() == url.origin())
-                    || !Url::parse(home).is_ok_and(|u| u.origin() == url.origin())
-                {
+                // Home pages can belong to a provider's creator subdomain
+                // or use a different host for sign-in. Only exact directory
+                // destinations are accepted through the launch channel.
+                if r["kind"] != "browser" {
                     return false;
                 }
                 if [Some(home), Some(login), r["library"].as_str()].contains(&Some(url.as_str())) {
@@ -125,6 +125,7 @@ pub fn init(test: bool) -> Result<HostLaunch, Box<dyn Error>> {
                     .strip_prefix("project/")
                     .unwrap_or_default();
                 r["private"] == true
+                    && Url::parse(home).is_ok_and(|u| u.origin() == url.origin())
                     && !key.is_empty()
                     && key.len() <= 36
                     && key.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-')

@@ -382,7 +382,7 @@ impl Studio {
             p = p.child(button(
                 cx,
                 format!("recent-{q}"),
-                "history",
+                "clock",
                 q.clone(),
                 false,
                 move |s, w, cx| {
@@ -484,7 +484,7 @@ impl Studio {
             b = b.child(button(
                 cx,
                 "filter",
-                "filter",
+                "funnel",
                 known(&self.l.kind, "All types"),
                 !self.l.kind.is_empty(),
                 |s, _, cx| {
@@ -1235,7 +1235,7 @@ impl Studio {
                     let mut found = 0;
                     for &format in targets {
                         if let Some(tool) = mw_sdk::recipes::provider(format)
-                            && self.desk.tools.tools.contains_key(tool)
+                            && mw_sdk::recipes::installed(&self.desk.tools, format)
                         {
                             let id = a.id.clone();
                             found += 1;

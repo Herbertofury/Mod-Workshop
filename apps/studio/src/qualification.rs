@@ -85,6 +85,19 @@ impl Studio {
  #[cfg(feature="render-check")]
  if matches!(name.as_str(),"Discover"|"Accounts"|"Browser"|"Map"){
     let _=this.update_in(cx,|_,w,_|record_scene(w,&name));
+    if name=="Accounts"{
+        // Local catalog only. Never open or record a sign-in window.
+        for (query,scene) in [("LimeZu","Creator"),("mapbox/maki","Repository"),("","")] {
+            let _=this.update_in(cx,|s,w,cx|{
+                s.saves.filter.update(cx,|field,cx|field.set_value(query,w,cx));
+                s.saves.search=query.to_lowercase();
+                s.saves.reindex();
+                cx.notify();
+            });
+            cx.background_executor().timer(Duration::from_millis(220)).await;
+            if !scene.is_empty(){let _=this.update_in(cx,|s,w,_|if s.site.is_none(){record_scene(w,scene)});}
+        }
+    }
  }
  if let Ok(row)=this.update(cx,|s,_|json!({"tab":name,"visible_records":s.rows.len(),"preview_count":s.thumbs.values().filter(|x|x.is_some()).count(),"play_ticks":s.desk.play.as_ref().map(|sim|sim.tick()),"renders":s.frames,"icons":online::sources().iter().filter(|key|s.icons.contains_key(*key)).count(),"tools":s.desk.tools.tools.len(),"local":s.local.len()})){checks.push(row)}
  }

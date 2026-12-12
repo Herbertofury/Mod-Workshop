@@ -384,6 +384,11 @@ impl Studio {
             Self::check_site(w, cx);
             return this;
         }
+        if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--sites")) {
+            this.l.tab = Tab::Accounts;
+            this.saves.section = Section::Websites;
+            this.directory_art(String::new(), false);
+        }
         if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--accounts")) {
             this.l.tab = Tab::Accounts;
             this.saves.section = Section::Private;
@@ -555,10 +560,7 @@ impl Studio {
         self.desk.stop_play();
         if self.l.tab == Tab::Accounts {
             self.accounts = Accounts::new(w, cx);
-            self.saves.generation += 1;
-            self.saves.entries.clear();
-            self.saves.reindex();
-            self.saves.section = Section::Websites;
+            self.section(Section::Websites, w, cx);
         }
         let was = self.l.tab == Tab::Browser;
         self.l.tab = t;

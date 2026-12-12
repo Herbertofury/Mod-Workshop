@@ -4,6 +4,13 @@
 //! follow a runtime favicon link, resolve a third-party favicon service or
 //! transmit an account name, browsing context or marketplace listing.
 
+// The publisher publicly identifies the same organization for these sites at
+// https://discord.com/servers/93774835750014976. No server access is required.
+pub(super) const RESOURCE: &str =
+    "https://cdn.discordapp.com/icons/93774835750014976/b242d8d638e268717eb0ab9ef514ebbe.png";
+
+pub(super) const ARTISTECH: &str = "https://images.squarespace-cdn.com/content/v1/5ac3c99f8ab7224b0beaa8be/1550618662923-MFUMP9KBLETTRMFVUXGV/favicon.ico";
+
 /// Publisher-owned artwork identified by the organization's official profile.
 /// The source ID, direct asset path and reviewed artwork digest must agree.
 /// This also distinguishes legacy Freepik and Iconfinder on a shared host.
@@ -18,6 +25,10 @@ pub(super) fn publisher(id: &str) -> Option<(&'static str, &'static str)> {
         "cocos" => (
             "https://avatars.githubusercontent.com/u/6937061",
             "e9a9cb0f56983ab369b86f34c3d093e9f7198f222522e1517dab8cd60ad1de30",
+        ),
+        "ccmixter--publisher" => (
+            ARTISTECH,
+            "af1b7c8aadcd60169d36f0286c0cdd6584c9dd2d2964a22c509d192c2918bbc1",
         ),
         "cults3d" => (
             "https://avatars.githubusercontent.com/u/13114817",
@@ -46,6 +57,10 @@ pub(super) fn publisher(id: &str) -> Option<(&'static str, &'static str)> {
         "minecraft-marketplace" => (
             "https://avatars.githubusercontent.com/u/1162641",
             "fc4a1e7c6329a9c3774dcb6e445df8b1770cf3f32e311365c66c50476e2f02f1",
+        ),
+        "models-resource" | "sounds-resource" | "textures-resource" => (
+            RESOURCE,
+            "83bf154c5f6cf020e891bbfcaf6901f33fbe4b24584589255a6853d194a785fd",
         ),
         // Public discovery icon on the official PlanetMinecraft community page.
         "planet-minecraft" => (

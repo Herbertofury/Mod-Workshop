@@ -361,8 +361,21 @@ fn key(kind: Kind, id: &str, provider: &str) -> Key {
     )
 }
 fn merge_labels(target: &mut Entry, other: &Entry) -> io::Result<()> {
+    merge_observed_labels(target, other, None)
+}
+/// A prior provider label missing locally was explicitly removed here. A refresh of unrelated
+/// fields must preserve that choice. Keep the incoming row intact for source review.
+fn merge_observed_labels(
+    target: &mut Entry,
+    other: &Entry,
+    previous: Option<&Entry>,
+) -> io::Result<()> {
     for label in &other.collections {
-        if !target
+        if !previous.is_some_and(|e| {
+            e.collections
+                .iter()
+                .any(|old| old.eq_ignore_ascii_case(label))
+        }) && !target
             .collections
             .iter()
             .any(|t| t.eq_ignore_ascii_case(label))
@@ -603,18 +616,82 @@ impl Store {
             .map(|r| r.preserved)
             .ok_or_else(|| bad("unknown saved item"))
     }
-    pub fn save(&self, mut entry: Entry) -> io::Result<Record> {
+    pub fn save(&self, entry: Entry) -> io::Result<Record> {
+        self.save_with(entry, false)
+    }
+    /// Save or restore an item without replacing existing collection labels or a custom title.
+    /// Read, merge and commit while holding one partition lock across all application instances.
+    pub fn save_merged(&self, entry: Entry) -> io::Result<Record> {
+        self.save_with(entry, true)
+    }
+    fn save_with(&self, mut entry: Entry, merge: bool) -> io::Result<Record> {
         let k = entry.normalize(&self.provider)?;
         self.change(|rows| {
             let row = rows
                 .entry(k)
                 .or_insert_with(|| Row::new(entry.clone(), false, self.provider != "local"));
+            if merge {
+                let mut saved = row.record.entry.clone();
+                merge_labels(&mut saved, &entry)?;
+                if saved.url.is_empty() {
+                    saved.url = entry.url
+                }
+                if saved.title == saved.id && entry.title != entry.id {
+                    saved.title = entry.title
+                }
+                entry = saved;
+            }
             if row.record.entry != entry || !row.record.saved {
                 row.record.entry = entry;
                 row.record.saved = true;
                 row.record.pending = self.provider != "local" && row.record.remote != Some(true);
                 row.bump()?;
             }
+            Ok(row.record.clone())
+        })
+    }
+    /// Compare and update one membership. Editing labels is a local annotation only, including
+    /// on a source-managed entry. A stale UI, a tombstone or invalid input leaves the file intact.
+    pub fn set_collection(
+        &self,
+        kind: Kind,
+        id: &str,
+        revision: u64,
+        label: &str,
+        member: bool,
+    ) -> io::Result<Record> {
+        let k = key(kind, &identity(id, &self.provider)?, &self.provider);
+        let label = label.trim();
+        if !text(label, 256) {
+            return Err(bad("invalid collection label"));
+        }
+        self.change(|rows| {
+            let row = rows.get_mut(&k).ok_or_else(|| bad("unknown saved item"))?;
+            if row.record.revision != revision {
+                return Err(bad(
+                    "saved item changed, refresh before editing collections",
+                ));
+            }
+            if !row.record.saved {
+                return Err(bad("restore the saved item before editing collections"));
+            }
+            let labels = &mut row.record.entry.collections;
+            let old = labels
+                .iter()
+                .position(|name| name.eq_ignore_ascii_case(label));
+            match (member, old) {
+                (true, None) => {
+                    if labels.len() >= MAX_COLLECTIONS {
+                        return Err(bad("too many saved collections on one entry"));
+                    }
+                    labels.push(label.to_owned());
+                }
+                (false, Some(i)) => {
+                    labels.remove(i);
+                }
+                _ => return Ok(row.record.clone()),
+            }
+            row.bump()?;
             Ok(row.record.clone())
         })
     }
@@ -727,7 +804,7 @@ impl Store {
                     {
                         row.record.entry.title = entry.title.clone();
                     }
-                    merge_labels(&mut row.record.entry, &entry)?;
+                    merge_observed_labels(&mut row.record.entry, &entry, old.as_ref())?;
                     row.observed = Some(entry);
                 } else {
                     row.observed = old;

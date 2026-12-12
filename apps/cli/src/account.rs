@@ -21,6 +21,12 @@ enum Account {
     Sites {
         #[arg(long)]
         query: Option<String>,
+        /// Show shared logins once with each creator and repository nested underneath.
+        #[arg(long)]
+        grouped: bool,
+        /// Show only unique account destinations. Implies --grouped.
+        #[arg(long)]
+        sign_ins_only: bool,
     },
     /// Inspect cached artwork. Add --fetch to retrieve official icons for selected sites.
     Artwork {
@@ -72,7 +78,17 @@ pub fn run(opt: Options) -> Result<(), Box<dyn std::error::Error>> {
             return Ok(());
         }
         Account::Sync(options) => return sync::run(options),
-        Account::Sites { query } => {
+        Account::Sites {
+            query,
+            grouped,
+            sign_ins_only,
+        } => {
+            if grouped || sign_ins_only {
+                let rows =
+                    mw_sdk::directory::groups(query.as_deref().unwrap_or_default(), sign_ins_only)?;
+                println!("{}", serde_json::to_string_pretty(&rows)?);
+                return Ok(());
+            }
             let routes = mw_sdk::directory::search(query.as_deref().unwrap_or_default())?;
             println!("{}", serde_json::to_string_pretty(&routes)?);
             return Ok(());

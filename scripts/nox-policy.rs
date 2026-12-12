@@ -5,12 +5,33 @@ pub fn workshop_public_url(url: &url::Url, fixture: bool) -> bool {
         || !url.username().is_empty()
         || url.password().is_some()
         || url.fragment().is_some()
+        || url.query_pairs().count() > 12
         || url.query_pairs().any(|(key, v)| {
-            key != "id"
-                || v.len() > 128
+            // Only public catalog filters travel through Studio, saved tabs
+            // and history. Signed addresses and account links stay in the
+            // separate native window, including all authentication input.
+            !matches!(
+                key.to_ascii_lowercase().as_str(),
+                "id" | "q"
+                    | "query"
+                    | "search"
+                    | "keys"
+                    | "type"
+                    | "facets"
+                    | "page"
+                    | "sort"
+                    | "order"
+                    | "category"
+                    | "tag"
+                    | "license"
+                    | "format"
+                    | "lang"
+                    | "filter"
+                    | "size"
+            ) || v.chars().count() > 128
                 || !v
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+                    .chars()
+                    .all(|c| c.is_alphanumeric() || " -_.,'()&+".contains(c))
         })
     {
         return false;

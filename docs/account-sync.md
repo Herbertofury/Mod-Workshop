@@ -2,6 +2,12 @@
 
 GitHub CLI owns the sign-in. Workshop binds one trusted installation and checks its identity before each operation. Use a private interactive terminal on the computer where you want to work. Keep sign-in codes, email, account output and local library records out of chats, recordings and shared logs.
 
+## In the desktop app
+
+**Accounts → Saved** shows bookmarks and creators saved in Workshop. Open **Collections** beside a saved item to add a name or remove a membership. The **Collections** filter opens the matching saved entries. Filing a record from **Agent picks**, **GitHub** or **Hugging Face** creates an independent Workshop bookmark.
+
+**Accounts → GitHub** uses the active GitHub CLI account. Use **Sync from GitHub** to pull public stars and follows. Enter a username or owner/repository to request a read-only review, or choose the review button on an existing row. Check the proposed action, public page, account name, expiry and review identifier. Only the separate confirmation submits a requested change. A review expires in five minutes. If a result is uncertain, inspect the provider before starting a new review.
+
 ## Check the connection
 
 In PowerShell, check that the path belongs to the [official GitHub CLI](https://cli.github.com/). If the executable changes after an update, review the new installation and bind it again.

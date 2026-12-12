@@ -286,6 +286,238 @@ fn concurrent_writers_and_corruption_preserve_originals() {
 }
 
 #[test]
+fn collection_edits_require_current_revision_and_leave_other_fields_intact() {
+    let dir = sandbox();
+    let store = Store::open(dir.path(), "local", "default").unwrap();
+    let mut original = item("Studio/Fern");
+    original.collections.clear();
+    let saved = store.save_merged(original.clone()).unwrap();
+    let added = store
+        .set_collection(
+            original.kind,
+            &original.id,
+            saved.revision,
+            "  Forest props  ",
+            true,
+        )
+        .unwrap();
+    assert_eq!(added.revision, saved.revision + 1);
+    assert_eq!(added.entry.collections, ["Forest props"]);
+    assert!(added.saved && !added.pending && !added.conflict && added.remote.is_none());
+    assert_eq!(
+        store
+            .set_collection(
+                original.kind,
+                &original.id,
+                added.revision,
+                "FOREST PROPS",
+                true
+            )
+            .unwrap(),
+        added
+    );
+    assert_eq!(
+        store
+            .set_collection(original.kind, &original.id, added.revision, "absent", false)
+            .unwrap(),
+        added
+    );
+    assert!(
+        store
+            .set_collection(
+                original.kind,
+                &original.id,
+                saved.revision,
+                "Forest props",
+                false
+            )
+            .is_err()
+    );
+    assert!(
+        store
+            .set_collection(Kind::Creator, &original.id, added.revision, "Other", true)
+            .is_err()
+    );
+    for label in [
+        "",
+        " \t ",
+        "invalid\nlabel",
+        "sessionid=private",
+        "x".repeat(257).as_str(),
+    ] {
+        assert!(
+            store
+                .set_collection(original.kind, &original.id, added.revision, label, true)
+                .is_err()
+        );
+    }
+    assert_eq!(store.list().unwrap(), std::slice::from_ref(&added));
+    let gone = store
+        .set_collection(
+            original.kind,
+            &original.id,
+            added.revision,
+            "forest props",
+            false,
+        )
+        .unwrap();
+    assert_eq!(gone.entry, original);
+    assert_eq!(gone.revision, added.revision + 1);
+    assert!(gone.saved);
+    let tombstone = store.unsave(original.kind, &original.id).unwrap();
+    assert!(
+        store
+            .set_collection(
+                original.kind,
+                &original.id,
+                tombstone.revision,
+                "Other",
+                true
+            )
+            .is_err()
+    );
+    assert_eq!(store.list().unwrap(), [tombstone]);
+    assert!(store.save_merged(original).unwrap().saved)
+}
+
+#[test]
+fn independent_writers_preserve_collections_and_only_one_revision_can_win() {
+    let dir = sandbox();
+    let store = Store::open(dir.path(), "github", "studio").unwrap();
+    let mut favorite = item("Studio/Leaf");
+    favorite.title = "My own label".into();
+    let first = store.save_merged(favorite.clone()).unwrap();
+    let gate = Arc::new(Barrier::new(8));
+    let workers = (0..8)
+        .map(|n| {
+            let gate = Arc::clone(&gate);
+            let s = Store::open(dir.path(), "github.com", "studio").unwrap();
+            std::thread::spawn(move || {
+                let mut e = item("studio/LEAF");
+                e.collections = vec!["Warm TONES".into(), format!("Collection {n}")];
+                gate.wait();
+                s.save_merged(e).unwrap()
+            })
+        })
+        .collect::<Vec<_>>();
+    for worker in workers {
+        worker.join().unwrap();
+    }
+    let current = store.list().unwrap().pop().unwrap();
+    assert_eq!(current.revision, first.revision + 8);
+    assert_eq!(current.entry.collections.len(), 9);
+    assert_eq!(current.entry.collections[0], "Warm tones");
+    assert_eq!(current.entry.title, favorite.title);
+    assert_eq!(current.entry.url, favorite.url);
+    assert_eq!(current.entry.id, favorite.id);
+    assert!(current.pending && current.saved);
+    for n in 0..8 {
+        assert!(
+            current
+                .entry
+                .collections
+                .contains(&format!("Collection {n}"))
+        )
+    }
+    assert_eq!(store.save_merged(favorite).unwrap(), current);
+    let gate = Arc::new(Barrier::new(4));
+    let workers = (0..4)
+        .map(|n| {
+            let gate = Arc::clone(&gate);
+            let s = store.clone();
+            std::thread::spawn(move || {
+                gate.wait();
+                s.set_collection(
+                    Kind::Favorite,
+                    "STUDIO/leaf",
+                    current.revision,
+                    &format!("Collection {n}"),
+                    false,
+                )
+            })
+        })
+        .collect::<Vec<_>>();
+    let result = workers
+        .into_iter()
+        .map(|t| t.join().unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(result.iter().filter(|r| r.is_ok()).count(), 1);
+    let row = store.list().unwrap().pop().unwrap();
+    assert_eq!(row.entry.collections.len(), 8);
+    assert_eq!(row.revision, current.revision + 1);
+    let unrelated = Store::open(dir.path(), "github", "separate account").unwrap();
+    assert!(unrelated.list().unwrap().is_empty());
+}
+
+#[test]
+fn local_label_removal_survives_metadata_refresh_and_does_not_resolve_reviews() {
+    let dir = sandbox();
+    let store = Store::open(dir.path(), "github", "studio").unwrap();
+    let mut src = creator();
+    src.collections = vec!["Provider list".into(), "Art".into()];
+    store.snapshot(vec![src.clone()]).unwrap();
+    let original = store.list().unwrap().pop().unwrap();
+    let edited = store
+        .set_collection(src.kind, &src.id, original.revision, "provider list", false)
+        .unwrap();
+    assert_eq!(edited.entry.collections, ["Art"]);
+    assert!(!edited.pending && edited.remote == Some(true));
+    let repeat = store.snapshot(vec![src.clone()]).unwrap();
+    assert_eq!(repeat.unchanged, 1);
+    src.title = "A new display name".into();
+    src.collections.push("New grouping".into());
+    store.snapshot(vec![src.clone()]).unwrap();
+    let row = store.list().unwrap().pop().unwrap();
+    assert_eq!(row.entry.title, src.title);
+    assert_eq!(row.entry.collections, ["Art", "New grouping"]);
+    store.snapshot(vec![]).unwrap();
+    let before = store.review().unwrap().pop().unwrap();
+    let after = store
+        .set_collection(src.kind, &src.id, before.local.revision, "Personal", true)
+        .unwrap();
+    assert!(after.saved && after.conflict && after.remote == Some(false));
+    let after_review = store.review().unwrap().pop().unwrap();
+    assert_eq!(before.incoming, after_review.incoming);
+    assert_eq!(after_review.incoming, src);
+    assert!(
+        store
+            .resolve_if(
+                src.kind,
+                &src.id,
+                Decision::AcceptRemote,
+                Some(before.local.revision)
+            )
+            .is_err()
+    );
+    let kept = store
+        .resolve_if(src.kind, &src.id, Decision::KeepLocal, Some(after.revision))
+        .unwrap();
+    assert_eq!(kept.entry.collections, ["Art", "New grouping", "Personal"]);
+    let out = dir.path().join("portable.json");
+    store.export(&out).unwrap();
+    let reopened = Store::open(&dir.path().join("portable"), "github", "studio").unwrap();
+    reopened.import(&out).unwrap();
+    assert_eq!(reopened.list().unwrap(), [kept]);
+}
+#[test]
+fn collection_limit_rejects_a_whole_merge_without_dropping_any_labels() {
+    let dir = sandbox();
+    let store = Store::open(dir.path(), "local", "default").unwrap();
+    let mut e = item("Example/Pine");
+    e.kind = Kind::Collection;
+    e.collections = (0..256).map(|n| format!("Set {n}")).collect();
+    let previous = store.save_merged(e.clone()).unwrap();
+    assert!(
+        store
+            .set_collection(e.kind, &e.id, previous.revision, "Excess", true)
+            .is_err()
+    );
+    e.collections = vec!["Excess".into()];
+    assert!(store.save_merged(e).is_err());
+    assert_eq!(store.list().unwrap(), [previous]);
+}
+
+#[test]
 fn every_general_directory_site_has_a_public_canonical_link() {
     let dir = sandbox();
     let registry: serde_json::Value =

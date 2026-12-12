@@ -66,11 +66,13 @@ pub(super) fn clean_url(raw: &str) -> Result<Url> {
     Ok(url)
 }
 
+pub(super) const REQUEST_TIMEOUT: &str = "Source request timed out";
+
 pub(super) fn request_error(e: reqwest::Error) -> String {
     // reqwest errors ordinarily include the full URL. Signed locations must
     // stay within the local HTTP operation, even on failures.
     if e.is_timeout() {
-        "Source request timed out"
+        REQUEST_TIMEOUT
     } else if e.is_connect() {
         "Cannot connect to source using HTTPS"
     } else {

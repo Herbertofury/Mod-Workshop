@@ -75,7 +75,7 @@ use std::path::Path;
 
 fn remember(root: &Path) -> std::io::Result<()> {
     let store = Store::open(root, "local", "default")?;
-    let record = store.save(Entry {
+    let record = store.save_merged(Entry {
         kind: Kind::Creator,
         id: "kenney".into(),
         title: "Kenney".into(),
@@ -83,9 +83,15 @@ fn remember(root: &Path) -> std::io::Result<()> {
         collections: vec!["Game art".into()],
     })?;
     assert!(record.saved);
+    let edited = store.set_collection(
+        Kind::Creator, "kenney", record.revision, "Reference", true,
+    )?;
+    assert!(edited.entry.collections.iter().any(|name| name == "Reference"));
     Ok(())
 }
 ```
+
+Use `save_merged` when a new save may race another editor. It keeps existing labels, title and URL and fills missing metadata. Use `save` to replace the entry. To remove a single label, pass `false` to `set_collection` with the latest revision. The record remains saved. The operation preserves unrelated labels, provider state and any pending review. A stale revision fails without committing. Reload the item and show the updated list before retrying. Repeating a membership choice leaves the revision unchanged. Each item supports up to 256 labels.
 
 Pass complete remote results to `snapshot` or a single complete category to `snapshot_kind`. Use `delta` for partial pages. Missing entries in a full refresh create a review when they were previously present remotely. They stay saved until the user accepts their removal. `list` includes retained unsaved entries. Filter on `saved` for the normal view and `pending` for outstanding local choices. `review` returns conflicting versions. Use `resolve_if` with the displayed revision and one of `KeepLocal`, `AcceptRemote` or `PreserveBoth`. `alternatives` exposes retained metadata variants. These operations do not change website accounts.
 

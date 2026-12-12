@@ -41,7 +41,7 @@ impl Icon {
     }
 }
 
-static PUBLIC: [Icon; 23] = [
+static PUBLIC: [Icon; 21] = [
     Icon::new("godot-library", "https://godotengine.org/favicon.ico"),
     Icon::new("kitpile", "https://kitpile.com/static/favicon.svg"),
     Icon::new("polyhaven", "https://polyhaven.com/favicon.ico"),
@@ -77,18 +77,7 @@ static PUBLIC: [Icon; 23] = [
     ),
     Icon::new("itch", "https://itch.io/favicon.ico"),
     Icon::new("mixamo", "https://www.mixamo.com/favicon.ico"),
-    Icon::new(
-        "models-resource",
-        "https://models.spriters-resource.com/favicon.ico",
-    ),
-    Icon::new(
-        "sounds-resource",
-        "https://sounds.spriters-resource.com/favicon.ico",
-    ),
-    Icon::new(
-        "textures-resource",
-        "https://textures.spriters-resource.com/favicon.ico",
-    ),
+    Icon::new("models-resource", directory::RESOURCE),
     Icon::new("freesound", "https://freesound.org/favicon.ico"),
     Icon::new("unity", "https://assetstore.unity.com/favicon.ico"),
     // The official help.nexusmods.com head points to this static CDN asset.
@@ -104,6 +93,10 @@ static PRIVATE: [Icon; 3] = [
     Icon::new("sfmlab", "https://sfmlab.com/favicon.ico"),
 ];
 
+// The publisher lists ccMixter and dig.ccMixter together at
+// https://www.artistechmedia.com/. Use its verified mark on timeout only.
+static ARTISTECH: Icon = Icon::new("ccmixter--publisher", directory::ARTISTECH);
+
 fn public(id: &str) -> Result<&'static Icon> {
     let key = match crate::source_id(id).unwrap_or(id) {
         // Free Sound Effects provides no favicon. Identify its actual GitHub Pages host.
@@ -111,6 +104,7 @@ fn public(id: &str) -> Result<&'static Icon> {
         "oga" => "oga-kenney",
         "oga-quaternius" => "quaternius",
         "freesound-loops" => "freesound",
+        "sounds-resource" | "textures-resource" => "models-resource",
         key => key,
     };
     PUBLIC
@@ -119,8 +113,8 @@ fn public(id: &str) -> Result<&'static Icon> {
         .ok_or_else(|| "Unsupported public site icon".into())
 }
 
-fn directory_url(raw: &str) -> Option<String> {
-    let mut url = http::clean_url(raw).ok()?;
+fn directory_origin(raw: &str) -> Option<reqwest::Url> {
+    let url = http::clean_url(raw).ok()?;
     let host = url.domain()?;
     if !host.contains('.')
         || host.ends_with('.')
@@ -145,7 +139,12 @@ fn directory_url(raw: &str) -> Option<String> {
     {
         return None;
     }
-    if let Some(official) = directory::artwork(host) {
+    Some(url)
+}
+
+fn directory_url(raw: &str) -> Option<String> {
+    let mut url = directory_origin(raw)?;
+    if let Some(official) = directory::artwork(url.domain()?) {
         return Some(official.to_owned());
     }
     url.set_path("/favicon.ico");
@@ -215,7 +214,7 @@ fn account(id: &str) -> Result<&'static Icon> {
         .ok_or_else(|| "Unknown account icon".into())
 }
 
-/// Exact official icon endpoint for a public provider or directory ID.
+/// Exact primary icon endpoint for a public provider or directory ID.
 /// No directory write, DNS lookup or HTTP request.
 pub fn site_icon_url(id: &str) -> Result<&'static str> {
     Ok(account(id)?.url.as_ref())
@@ -236,9 +235,24 @@ fn cached(icon: &Icon, cache: &Path) -> Result<Option<PathBuf>> {
     icon.read(&dir)
 }
 
-/// Prior versions requested /favicon.ico on the account's own HTTPS origin.
-/// A newly approved publisher URL must not hide an older valid image during
-/// an outage. Reconstruct only that former key, and never contact it.
+/// A prior release requested /favicon.ico on the account's own HTTPS
+/// origin. Reconstruct only that former key, including for rows that now
+/// share an icon with another account. Never contact this retired endpoint.
+fn previous_origin(id: &str, current: &Icon) -> Option<Icon> {
+    let (key, raw) = crate::manual::public_origins().find(|(key, _)| *key == id)?;
+    let mut origin = directory_origin(raw)?;
+    origin.set_path("/favicon.ico");
+    if origin.as_str() == current.url.as_ref() && key == current.id {
+        return None;
+    }
+    Some(Icon {
+        id: key,
+        url: Cow::Owned(origin.into()),
+        gate: Mutex::new(None),
+    })
+}
+
+/// Prefer the site's own verified artwork to a cached publisher fallback.
 fn with_previous_icon(
     id: &str,
     current: &Icon,
@@ -248,49 +262,40 @@ fn with_previous_icon(
     if matches!(result, Ok(Some(_))) {
         return result;
     }
-    let Some((key, raw)) = crate::manual::public_origins().find(|(key, _)| *key == id) else {
-        return result;
-    };
-    let Ok(mut origin) = http::clean_url(raw) else {
-        return result;
-    };
-    let Some(host) = origin.domain() else {
-        return result;
-    };
-    if origin.query().is_some()
-        || !(directory::artwork(host).is_some()
-            || directory::publisher(key).is_some()
-            || key == "100style")
+    if let Some(previous) = previous_origin(id, current)
+        && let Ok(Some(path)) = cached(&previous, cache)
     {
-        return result;
+        return Ok(Some(path));
     }
-    origin.set_path("/favicon.ico");
-    if origin.as_str() == current.url.as_ref() {
-        return result;
+    if id == "ccmixter"
+        && let Ok(Some(path)) = cached(&ARTISTECH, cache)
+    {
+        return Ok(Some(path));
     }
-    let previous = Icon {
-        id: key,
-        url: Cow::Owned(origin.into()),
-        gate: Mutex::new(None),
-    };
-    match cached(&previous, cache) {
-        Ok(Some(path)) => Ok(Some(path)),
-        _ => result,
-    }
+    result
 }
 
 /// Explicit, single-account operation. Never call this while populating
 /// or scrolling the account list. Use cached_site_icon for passive reads.
 pub fn fetch_account_icon(id: &str, cache: &Path) -> Result<PathBuf> {
-    let icon = account(id)?;
-    with_previous_icon(id, icon, cache, icon.get(cache, false).map(Some))?
-        .ok_or_else(|| "Site artwork unavailable".into())
+    get_public(id, account(id)?, cache)
+}
+
+fn get_public(id: &str, icon: &Icon, cache: &Path) -> Result<PathBuf> {
+    match with_previous_icon(id, icon, cache, icon.get(cache, false).map(Some)) {
+        Ok(Some(path)) => Ok(path),
+        Ok(None) => Err("Site artwork unavailable".into()),
+        Err(error) if id == "ccmixter" && error == http::REQUEST_TIMEOUT => {
+            ARTISTECH.get(cache, false)
+        }
+        Err(error) => Err(error),
+    }
 }
 
 /// A bounded, decoded local PNG for source labels. Run on a worker thread.
 /// The cache root must be caller-owned, with no symlinks or reparse points.
 pub fn site_icon(id: &str, cache: &Path) -> Result<PathBuf> {
-    public(id)?.get(cache, false)
+    get_public(id, public(id)?, cache)
 }
 
 /// Private source icons are never addressed through the public API. A false
@@ -602,6 +607,12 @@ mod tests {
             ids += 1;
         }
         assert!(ids > 250);
+        assert!(site_icon_url(ARTISTECH.id).is_err());
+        assert!(fetch_account_icon(ARTISTECH.id, &cache).is_err());
+        for site in ["models-resource", "sounds-resource", "textures-resource"] {
+            assert_eq!(site_icon_url(site).unwrap(), directory::RESOURCE);
+            assert_eq!(public(site).unwrap().id, "models-resource");
+        }
         for private in &PRIVATE {
             assert!(cached_site_icon(private.id, &cache).is_err());
             assert!(fetch_account_icon(private.id, &cache).is_err());
@@ -672,8 +683,14 @@ mod tests {
                             s.spawn(move || {
                                 let path = fetch_account_icon(key, temp.path())?;
                                 let dims = image::image_dimensions(&path).unwrap();
+                                let address =
+                                    if path.starts_with(ARTISTECH.cache_dir(temp.path(), false)?) {
+                                        ARTISTECH.url.as_ref()
+                                    } else {
+                                        site_icon_url(key)?
+                                    };
                                 assert_eq!(cached_site_icon(key, temp.path()).unwrap(), Some(path));
-                                eprintln!("{key} {dims:?} {}", site_icon_url(key)?);
+                                eprintln!("{key} {dims:?} {address}");
                                 Ok::<(), String>(())
                             }),
                         )
@@ -746,30 +763,70 @@ mod tests {
         assert_eq!(fs::read(&path).unwrap(), b"bad");
     }
 
+    fn sample_cache(icon: &Icon, cache: &Path) -> (PathBuf, Vec<u8>) {
+        let directory_path = icon.cache_dir(cache, false).unwrap();
+        directory(&directory_path).unwrap();
+        let mut bytes = Cursor::new(Vec::new());
+        let mut png = image::RgbaImage::new(32, 32);
+        png.put_pixel(16, 16, image::Rgba([255; 4]));
+        png.write_to(&mut bytes, ImageFormat::Png).unwrap();
+        let path = directory_path.join(icon.file_name(bytes.get_ref()));
+        write_new(&path, bytes.get_ref()).unwrap();
+        (path, bytes.into_inner())
+    }
+
+    #[test]
+    fn reviewed_publisher_cache_only_fills_the_matching_missing_site() {
+        let temp = temp();
+        let cache = temp.path();
+        let (secondary, _) = sample_cache(&ARTISTECH, cache);
+        assert_eq!(
+            cached_site_icon("ccmixter", cache).unwrap(),
+            Some(secondary)
+        );
+        assert_eq!(cached_site_icon("openpixel", cache).unwrap(), None);
+        assert!(cached_site_icon(ARTISTECH.id, cache).is_err());
+        let prior = Icon::new("ccmixter", "https://ccmixter.org/favicon.ico");
+        let (previous, _) = sample_cache(&prior, cache);
+        assert_eq!(cached_site_icon("ccmixter", cache).unwrap(), Some(previous));
+        let refreshed = cache.join("refreshed");
+        sample_cache(&ARTISTECH, &refreshed);
+        let (primary, _) = sample_cache(account("ccmixter").unwrap(), &refreshed);
+        assert_eq!(
+            cached_site_icon("ccmixter", &refreshed).unwrap(),
+            Some(primary)
+        );
+    }
+
+    #[test]
+    fn shared_endpoint_preserves_the_previous_site_without_cross_account_reads() {
+        let temp = temp();
+        let cache = temp.path();
+        let key = "blender-materials";
+        let prior = Icon::new(key, "https://www.blender.org/favicon.ico");
+        assert_eq!(account(key).unwrap().id, "blender");
+        let (previous, _) = sample_cache(&prior, cache);
+        assert_eq!(cached_site_icon(key, cache).unwrap(), Some(previous));
+        assert_eq!(cached_site_icon("blender", cache).unwrap(), None);
+    }
+
     #[test]
     fn verified_previous_origin_survives_endpoint_change_without_network() {
         let temp = temp();
         let cache = temp.path();
         let key = "buymeacoffee";
         let previous = Icon::new(key, "https://www.buymeacoffee.com/favicon.ico");
-        let directory_path = previous.cache_dir(cache, false).unwrap();
-        directory(&directory_path).unwrap();
-        let mut bytes = Cursor::new(Vec::new());
-        let mut icon = image::RgbaImage::new(32, 32);
-        icon.put_pixel(16, 16, image::Rgba([255; 4]));
-        icon.write_to(&mut bytes, ImageFormat::Png).unwrap();
-        let path = directory_path.join(previous.file_name(bytes.get_ref()));
-        write_new(&path, bytes.get_ref()).unwrap();
+        let (path, bytes) = sample_cache(&previous, cache);
         assert_ne!(site_icon_url(key).unwrap(), previous.url.as_ref());
         assert_eq!(cached_site_icon(key, cache).unwrap(), Some(path.clone()));
         assert_eq!(fetch_account_icon(key, cache).unwrap(), path);
         assert_eq!(cached_site_icon("openpixel", cache).unwrap(), None);
-        let other = directory_path
-            .join(Icon::new(key, "https://example.org/favicon.ico").file_name(bytes.get_ref()));
+        let other = path
+            .with_file_name(Icon::new(key, "https://example.org/favicon.ico").file_name(&bytes));
         fs::rename(path, &other).unwrap();
         assert!(cached_site_icon(key, cache).is_err());
         assert!(fetch_account_icon(key, cache).is_err());
-        assert_eq!(fs::read(other).unwrap(), bytes.into_inner());
+        assert_eq!(fs::read(other).unwrap(), bytes);
     }
 
     #[test]
@@ -861,13 +918,6 @@ mod tests {
                 .collect::<Vec<_>>();
             for (icon, t) in workers {
                 if let Err(err) = t.join().unwrap() {
-                    if icon.id.ends_with("-resource") && err == "Site icon unavailable (HTTP 403)" {
-                        eprintln!(
-                            "{} {} unavailable (HTTP 403). No fallback request.",
-                            icon.id, icon.url
-                        );
-                        continue;
-                    }
                     failures.push(format!("{} {err}", icon.id));
                 }
             }

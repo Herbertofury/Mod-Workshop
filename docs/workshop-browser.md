@@ -2,7 +2,7 @@
 
 ## Return to a site
 
-Open **Accounts → Websites**. Choose a profile on the right, select **Sign in**, and finish the site's own form in the native window. Use **Visit** on the same row and profile to return. Check the site's account menu to confirm the active account or sign out. Only the site can set a remembered session and decide when it expires. Closing the window preserves eligible sessions. Switching profiles leaves the original profile intact.
+Open **Accounts → Websites**. The list groups sites by login destination. For example, **itch.io** has one sign-in and one purchases link for 17 creator and pack pages, and **GitHub** has one sign-in for 21 repositories. Expand the count to show related links or search for the page directly. Choose a profile on the right, select **Sign in**, and finish the site's own form in the native window. Use **Visit** on the same row and profile to return. Check the site's account menu to confirm the active account or sign out. Only the site can set a remembered session and decide when it expires. Closing the window preserves eligible sessions. Switching profiles leaves the original profile intact.
 
 An external-link icon opens the normal system browser. That browser has its own sessions. Use it for identity checks, passkeys, popups, downloads or other behavior the preview cannot complete. The two browsers do not exchange account data. The source directory includes reviewed entry points. It does not certify compatibility with each website.
 
@@ -22,7 +22,7 @@ The 12 December 2026 test rendered the empty official sign-in pages for all thre
 
 ## Windows preview limits
 
-The account pane uses the Noxviola host as a native child of the GPUI workspace. It opens an encrypted Workshop-owned profile per HTTPS origin and selected profile. Browser input goes straight to the child. The parent receives window and navigation states only. The pane has no agent input, screenshot or document interface. It starts from the chosen official site every time. It discards page titles and private navigation history on close. There is no session transfer from another browser.
+The account pane uses the Noxviola host as a native child of the GPUI workspace. It opens an encrypted Workshop-owned profile per HTTPS sign-in origin and selected profile. Browser input goes straight to the child. The parent receives window and navigation states only. The pane has no agent input, screenshot or document interface. It starts from the chosen official site every time. It discards page titles and private navigation history on close. There is no session transfer from another browser.
 
 This native preview uses the pinned Hermes multiprocess Servo build. Its OS-level content sandbox is disabled upstream. Treat the embedded browser as experimental. **External** remains available for use with your regular browser. An unsupported challenge, insecure redirect or absence of Windows file encryption requires that route. Workshop will not infer successful authentication from a page loading. It never overrides server expiry or automatically changes your account settings.
 

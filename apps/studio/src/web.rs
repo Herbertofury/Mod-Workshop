@@ -214,11 +214,8 @@ impl Studio {
         if self.l.tab != Tab::Browser {
             self.desk.stop_play();
             if self.l.tab == Tab::Accounts {
-                self.saves.generation += 1;
-                self.saves.entries.clear();
                 self.accounts = Accounts::new(w, cx);
-                self.saves.section = Section::Websites;
-                self.saves.reindex();
+                self.section(Section::Websites, w, cx);
             }
             self.l.tab = Tab::Browser;
             self.zoom = false;
