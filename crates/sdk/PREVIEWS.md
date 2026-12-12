@@ -52,10 +52,19 @@ Use explicit actions for the following two paths. Gallery reads never launch a w
 
 The ordinary tests cover generated inputs and rejection cases. The ignored tests require the named local equipment or generated fixtures. All fixture files belong under the workspace target directory. No personal library is needed.
 
+To reproduce the complete format and preview suite, register Blender, TextureCraft, PhotoCraft, FFmpeg and FFprobe in the workstation. Use a DX12-capable machine with Rust, Node and `mw` on PATH and the locked dependencies cached.
+
+```powershell
+$env:MW_PREVIEW_CLI = (Get-Command mw -CommandType Application).Source
+cargo test --locked --offline -p mw-library --test preview_fixtures -- --ignored --nocapture
+```
+
+The runner generates original media and geometry in a temporary directory under this workspace’s `target`, runs the suites below and the library format tests, then removes the temporary files. Blender starts with factory settings and automatic script execution disabled.
+
 | Test | Evidence |
 | --- | --- |
 | `mesh_preview` | Two-color texture, packed maps, UV transforms, sparse morphs, LOD, joint overlay, lighting reversal, camera and pose changes. The two-joint Blender export test compares five frames of a GLB against a separate glTF, buffer and PNG, then tests a changed companion in a disposable library. |
-| `preview_media` | HDR and EXR, an 8192 × 4096 RGBE environment, wavetable envelope, 2 × 2 atlas and real codec timing. |
+| `preview_media` | HDR and EXR, an 8192 × 4096 RGBE environment, PCM waveform, 2 × 2 atlas and real codec timing. |
 | `preview_video` | Five video containers, seeks against an eight-second generated 30 fps clip, end-of-file and binary identity checks. |
 | `preview_documents` | Embedded and reconstructed PhotoCraft images, TextureCraft cube, painted cube and embedded OBJ at two angles plus UV. |
 | `preview_replay` | Fixed 36-frame and dense 96-frame DX12 orbits, including synthetic OBJ import and sampled image hashing. |

@@ -3,6 +3,8 @@ use mw_library::{Library, Source};
 use mw_sdk::mesh::Model;
 use sha2::{Digest, Sha256};
 use std::fmt::Write;
+#[path = "preview/workdir.rs"]
+mod workdir;
 
 #[test]
 #[ignore = "Requires DX12 and an approved temporary test area"]
@@ -15,9 +17,7 @@ fn dense_model_replay() {
     replay::<220, 96>()
 }
 fn replay<const N: i32, const FRAMES: i32>() {
-    let base =
-        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/preview-evidence");
-    std::fs::create_dir_all(&base).unwrap();
+    let base = workdir::root();
     let dir = tempfile::tempdir_in(&base).unwrap();
     let path = dir.path().join("test.obj");
     let lib = Library::open(dir.path().join("vault")).unwrap();

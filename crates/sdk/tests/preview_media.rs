@@ -2,11 +2,9 @@ use image::{DynamicImage, ImageFormat, Rgb, Rgb32FImage, Rgba, RgbaImage};
 use mw_library::{Library, Source};
 use mw_sdk::preview::{Media, Settings, local};
 use std::{fs, io::Cursor, path::PathBuf};
-fn base() -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/preview-evidence");
-    fs::create_dir_all(&dir).unwrap();
-    dir
-}
+#[path = "preview/workdir.rs"]
+mod workdir;
+use workdir::root as base;
 fn encode(image: DynamicImage, format: ImageFormat) -> Vec<u8> {
     let mut f = Cursor::new(Vec::new());
     image.write_to(&mut f, format).unwrap();

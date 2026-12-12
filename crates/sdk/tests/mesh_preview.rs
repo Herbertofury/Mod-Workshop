@@ -6,9 +6,9 @@ use mw_sdk::mesh::{Model, View};
 use serde_json::{Value, json};
 use std::{fs, io::Cursor, path::PathBuf};
 
-fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/preview-evidence")
-}
+#[path = "preview/workdir.rs"]
+mod workdir;
+use workdir::root;
 fn sample() -> Value {
     let mut views = vec![];
     let mut accessors = vec![];
