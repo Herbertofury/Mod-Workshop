@@ -1,14 +1,16 @@
-//! Explicit, local-only video inspection. The checked program receives an already verified,
-//! seekable descriptor. It never sees an input pathname, manifest URL or output directory.
+//! Explicit local video inspection and audio playback. Checked programs receive
+//! verified seekable descriptors, never asset paths, URLs or output directories.
+mod playback;
+
 use super::*;
 use crate::{
     tools::{Workstation, app_command},
-    worker::supervise,
+    worker::{Worker, supervise},
 };
 use image::RgbaImage;
 use std::{
     io::{Read, Seek},
-    process::Stdio,
+    process::{ChildStdout, Command, Stdio},
     time::{Duration, Instant},
 };
 
@@ -26,23 +28,19 @@ pub(super) fn demuxer(ext: &str) -> Option<&'static str> {
         _ => None,
     }
 }
-pub(super) fn frames(
-    lib: &Library,
-    a: &Asset,
-    tools: &Workstation,
-    start: f32,
-) -> Result<Vec<RgbaImage>> {
-    if !start.is_finite()
-        || !(0.0..=86400.).contains(&start)
-        || a.bytes > MAX_FILE
-        || demuxer(&a.format).is_none()
-    {
-        return Err("Unsupported video, offset or file larger than 512 MiB".into());
+fn verified_input(lib: &Library, selected: &Asset, start: f32, limit: u64) -> Result<fs::File> {
+    if !start.is_finite() || !(0.0..=86400.).contains(&start) {
+        return Err("Media preview requires an offset from 0 to 86400 seconds".into());
     }
-    let a = lib.verify(&a.id).map_err(msg)?;
-    let demuxer = demuxer(&a.format).ok_or("Not a local video")?;
-    if a.bytes > MAX_FILE {
-        return Err("Video exceeds the preview budget".into());
+    if !(1..=limit).contains(&selected.bytes) {
+        return Err(format!(
+            "Expected a nonempty media file up to {} MiB",
+            limit >> 20
+        ));
+    }
+    let a = lib.verify(&selected.id).map_err(msg)?;
+    if a.format != selected.format || a.sha256 != selected.sha256 || a.bytes != selected.bytes {
+        return Err("Media changed since selection".into());
     }
     let path = lib.path(&a).map_err(msg)?;
     let mut options = fs::File::options();
@@ -60,24 +58,26 @@ pub(super) fn frames(
     )
     .map_err(msg)?;
     if n != a.bytes || format!("{:x}", sha.finalize()) != a.sha256 {
-        return Err("Video changed before preview".into());
+        return Err("Media changed before preview".into());
     }
     input.rewind().map_err(msg)?;
-    let tool = tools.tool("ffmpeg")?;
-    let mut command = app_command(&tool.checked(false)?);
+    Ok(input)
+}
+
+fn decoder(tools: &Workstation, tool: &str, demuxer: &str) -> Result<Command> {
+    let mut command = app_command(&tools.tool(tool)?.checked(false)?);
     command.env_remove("FFREPORT").args([
-        "-nostdin",
+        "-hide_banner",
         "-loglevel",
         "error",
-        "-xerror",
         "-max_alloc",
         "134217728",
         "-max_pixels",
         "33554432",
-        "-filter_threads",
-        "1",
         "-threads",
         "2",
+        "-max_streams",
+        "32",
         "-protocol_whitelist",
         "fd",
         "-f",
@@ -86,19 +86,57 @@ pub(super) fn frames(
     if demuxer == "mov" {
         command.args(["-enable_drefs", "0", "-use_absolute_path", "0"]);
     }
+    command.stderr(Stdio::null());
+    Ok(command)
+}
+
+// Drain a bounded response while polling for a stalled decoder. Dropping the
+// supervisor closes the pipe and stops the process on timeout or error.
+fn collect<T: Send + 'static>(
+    mut child: Worker,
+    budget: Duration,
+    read: impl FnOnce(ChildStdout) -> Result<T> + Send + 'static,
+) -> Result<T> {
+    let output = child.stdout.take().ok_or("No media preview stream")?;
+    let reader = std::thread::spawn(move || read(output));
+    let deadline = Instant::now() + budget;
+    let status = loop {
+        if let Some(code) = child.try_wait().map_err(msg)? {
+            break code;
+        }
+        if Instant::now() >= deadline {
+            return Err("Media preview timed out".into());
+        }
+        std::thread::sleep(Duration::from_millis(15));
+    };
+    let result = reader.join().map_err(|_| "Media preview worker stopped")?;
+    if !status.success() {
+        return Err("The local decoder could not read this media".into());
+    }
+    result
+}
+
+pub(super) fn frames(
+    lib: &Library,
+    a: &Asset,
+    tools: &Workstation,
+    start: f32,
+) -> Result<Vec<RgbaImage>> {
+    let format = demuxer(&a.format).ok_or("Not a local video")?;
+    let input = verified_input(lib, a, start, MAX_FILE)?;
+    let mut command = decoder(tools, "ffmpeg", format)?;
+    command.args(["-nostdin", "-xerror", "-filter_threads", "1"]);
     if start > 0. {
         command.arg("-ss").arg(format!("{start:.6}"));
     }
-    let mut child=command.args([
+    let child=command.args([
         "-i","fd:","-map","0:V:0","-an","-sn","-dn",
         "-vf","fps=15,scale=512:288:force_original_aspect_ratio=decrease:force_divisible_by=2:reset_sar=1,pad=512:288:(ow-iw)/2:(oh-ih)/2:color=black",
         "-frames:v","90","-pix_fmt","rgba","-threads","1",
         "-f","rawvideo","-protocol_whitelist","pipe","pipe:1"
-    ]).stdin(Stdio::from(input)).stdout(Stdio::piped()).stderr(Stdio::null())
+    ]).stdin(Stdio::from(input)).stdout(Stdio::piped())
       .spawn().and_then(supervise).map_err(msg)?;
-    let mut output = child.stdout.take().ok_or("No video preview stream")?;
-    // One bounded reader avoids deadlocking the child while the supervisor checks the deadline.
-    let reader = std::thread::spawn(move || -> Result<Vec<RgbaImage>> {
+    collect(child, Duration::from_secs(20), |mut output| {
         let mut frames = Vec::new();
         for _ in 0..MAX_FRAMES {
             let mut data = vec![0; FRAME_BYTES];
@@ -114,20 +152,5 @@ pub(super) fn frames(
             return Err("No frames at the requested video offset".into());
         }
         Ok(frames)
-    });
-    let deadline = Instant::now() + Duration::from_secs(20);
-    let status = loop {
-        if let Some(code) = child.try_wait().map_err(msg)? {
-            break code;
-        }
-        if Instant::now() >= deadline {
-            return Err("Video preview timed out".into());
-        }
-        std::thread::sleep(Duration::from_millis(15));
-    };
-    let result = reader.join().map_err(|_| "Video preview worker stopped")?;
-    if !status.success() {
-        return Err("The local decoder could not read this video".into());
-    }
-    result
+    })
 }
