@@ -1,0 +1,98 @@
+# Portable library SDK
+
+`mw-library` is the synchronous local service shared by Workshop clients. Run reads, inspection and transfers on a worker thread. Opening a handle starts no worker or network service. Use a separate handle for each configured library.
+
+```rust
+use mw_library::{Edit, Library, Source};
+use std::path::Path;
+
+fn catalog(root: &Path, original: &Path) -> std::io::Result<()> {
+    let library = Library::open(root)?;
+    let asset = library.import(original, Source::default())?;
+    let edit = Edit {
+        expected_revision: Some(asset.revision),
+        collections: Some(vec!["Harbor".into()]),
+        favorite: Some(true),
+        ..Edit::default()
+    };
+    library.update(&asset.id, edit)?;
+    let matches = library.search("collection:harbor favorite:true")?;
+    assert!(matches.iter().any(|a| a.id == asset.id));
+    library.verify(&asset.id)?;
+    Ok(())
+}
+```
+
+## What to keep
+
+A managed item uses one ordinary file under `Category/Stem [hash]/Original.ext`. For a compound asset, pass an explicit list of authorized sibling paths to `import_bundle`. The files retain their paths relative to the main file's parent. For a model with external buffers or images, a lone model file may be incomplete. The library does not open arbitrary paths mentioned by an untrusted model. Reimport with the required files or use a self-contained original. Catalog references, versions, rights and editable annotations are independent of payload identity. Two receipts for the same complete managed object share the same file. Different dependency sets require distinct folders.
+
+Keep **the entire library including `.modworkshop`** when relocating. Managed files need no drive-letter changes. The `records/*.json` files preserve versioned, checksummed records including source identity, application annotations, edit history and technical observations. The checksums detect accidental corruption. They do not attest the author of an untrusted library. The `index.jsonl` and `index.head` files are disposable. `Library::rebuild` reconstructs search and deduplication from the records. It fails explicitly on corrupt manifests. Keep any pending transaction with the library so it can recover on the next open. A portable catalog is not a backup of lost payloads.
+
+`link` and `index` read existing files in place. Local bindings live in `.modworkshop/links`, separate from project manifests. Linked sources remain externally editable. After moving them, `relink(id, replacement)` requires the previous hash. Use `repair(id, source)` for missing managed files. It never overwrites a different file. `restore(id, path)` writes the exact main file to a fresh path. `link_vault` verifies and links an existing `workshop-core` vault original in place. `Asset::original_receipt` returns the core record projection. `attach_derivative` records a finished output against a checked original and explicit target, version, recipe and quality notes. It does not itself perform a conversion.
+
+## Search and annotations
+
+Combine terms with spaces. Use double quotes for phrases and a minus sign for exclusions. Examples include `"rough stone" -format:jpg`, `tag:"warm light" width:>=1024`, and `site:ambientcg license:cc0 favorite:true`. Other fields include `name`, `author`, `game`, `franchise`, `category`, `rating`, `project`, `collection`, `commercial`, `redistributable`, `free`, `linked`, `id`, `sha256`, `size` in bytes, `height`, `channels`, `meshes`, `triangles`, `vertices`, `bones` and `animations`. Unknown permissions do not match affirmative filters. Use `save_search` and `smart_collections` for reusable queries. `similar` ranks byte identity, shared listings and common tags. No embedding model runs. `undo` and `redo` cover personal annotations. Project usage history remains independent. Use `expected_revision` to detect stale edits.
+
+## Acquisition and containment
+
+Provide public listing fields in `Source`. Leave unavailable values empty, keep `Rights` fields unknown until verified, and label evidence explicitly. Never pass secret data to this API. It strips recognized signed query fields and sensitive extra-field keys as an additional precaution. Use `with_mature(true)` only in an explicitly authorized private view. New handles hide such records, and packaging excludes them.
+
+A checked ZIP is scanned and streamed through CRC and SHA-256 checks. The inventory preserves member names and digests. `preview_path` can supply a bounded image derivative. Use `extract` only for an explicit request into a new folder. Multi-disk, ZIP64, encrypted, nested, active, ambiguous or over-budget archives require separate review. Limits are 16,384 entries, 32 MiB central directory, 2 GiB per file, 8 GiB expanded, and 500-fold expansion for members over 1 MiB. These are intake budgets. They do not limit catalog search. No downloaded program or script is invoked. No file-type checks constitute a sandbox. Use trusted library roots and do not let an unrelated writer modify them during operations.
+
+Technical inspection includes common image headers, DDS, WAV, TrueType/OpenType, OBJ and glTF 2.0 JSON or binary metadata. glTF counts and bounds are accessor observations, not scene-space measurements or runtime proof. Unreadable local metadata is labeled rather than guessed. Unsupported formats have identity only.
+
+## Technical observations and previews
+
+Read `Asset.technical` for file-derived observations. A missing value means unknown. Incomplete scans are marked explicitly. An inspection error on a local original keeps the bytes restorable and prevents project packaging. Embedded author, license and usage declarations never grant distribution permissions automatically.
+
+| Source | Observations and limits |
+| --- | --- |
+| OBJ, STL, PLY, FBX | Local bounds, counts, face topology and available vertex attributes. `preview_vertices` returns triangle positions, flat normals and RGB in source coordinates for inputs up to 96 MiB and 3 million output vertices. Fan triangulation can approximate concave polygons. Rig deformation, material shading and FBX node transforms are outside this preview. |
+| glTF, GLB, VRM, BVH | Declared mesh, skin, joint, expression, clip and timing data. A clip's sampled key count sums sampler inputs. BVH times reflect the header. VRM 0.x and 1.0 declarations remain separate from source rights. |
+| Blender | Plain, gzip and Zstandard block counts, available frame range and embedded thumbnail. `preview_path` returns a vertically corrected PNG when present. Scans stop at 256 MiB decoded or one million blocks. No Blender executable, linked file or text block is executed. |
+| USD | Text declarations and simple asset references, or a range-checked USDC section table. Binary counts describe crate records. The reader does not resolve binary references or compose layers. |
+| TextureCraft and PhotoCraft | Checked native ZIP inventory and recognized document manifests. Use `embedded_mesh` for a verified self-contained TextureCraft mesh and `preview_path` for an embedded PhotoCraft preview. No arbitrary extraction is required. |
+| Audio and video | Declared tracks and available timing, dimensions, channels, rates and codec tags across WAV, FLAC, AIFF, Vorbis, Opus, MP3, AAC, MP4, MOV, AVI and Matroska. An Opus duration excludes pre-skip. ISO media track declarations can differ from the decoded audio layout. |
+| Sprites and layered images | GIF, animated WebP, APNG and Aseprite timing. Up to 512 individual delays are retained alongside totals. PSD and PSB inspection covers header dimensions and channel depth. |
+
+Format references include the [Blender block layout](https://github.com/blender/blender/blob/main/source/blender/blenloader_core/BLO_core_bhead.hh), [OpenUSD crate reader](https://github.com/PixarAnimationStudios/OpenUSD/blob/dev/pxr/usd/sdf/crateFile.cpp), [VRM specification](https://github.com/vrm-c/vrm-specification), [Opus encapsulation](https://www.rfc-editor.org/rfc/rfc7845), [Matroska elements](https://www.matroska.org/technical/elements.html), [Aseprite specification](https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md) and [PNG animation controls](https://www.w3.org/TR/png-3/).
+
+## Project use
+
+`reference(ids, destination, project)` writes a private `assets.json` and credits without copying bytes. `resolve` checks it against the local library, including dependencies. Use `plan_export` to review selected records before `export` writes a new project folder. Both paths record project usage. Distribution requires recorded CC0 or explicit redistribution with supporting evidence and no outstanding restrictions. Unknown rights, missing declared dependencies and malformed inspected files block packaging. The application cannot certify legal rights, runtime behavior or terms of every package member. Review source licenses and archive contents before distributing. Only explicit selection and listed dependencies ship. No private notes, filesystem bindings, browser data, download requests or personal collections enter project records.
+
+## Saved items, collections and creators
+
+`mw_library::follows::Store` is a local account partition. Choose a public provider ID and a stable opaque label. Use `local` and `default` for general offline bookmarks. Each saved item has a stable provider ID, its original display title, a cleaned public page URL when available and optional collection labels. Links do not download assets or grant reuse rights.
+
+```rust
+use mw_library::follows::{Entry, Kind, Store};
+use std::path::Path;
+
+fn remember(root: &Path) -> std::io::Result<()> {
+    let store = Store::open(root, "local", "default")?;
+    let record = store.save(Entry {
+        kind: Kind::Creator,
+        id: "kenney".into(),
+        title: "Kenney".into(),
+        url: "https://kenney.nl/".into(),
+        collections: vec!["Game art".into()],
+    })?;
+    assert!(record.saved);
+    Ok(())
+}
+```
+
+Pass complete remote results to `snapshot` or a single complete category to `snapshot_kind`. Use `delta` for partial pages. Missing entries in a full refresh create a review when they were previously present remotely. They stay saved until the user accepts their removal. `list` includes retained unsaved entries. Filter on `saved` for the normal view and `pending` for outstanding local choices. `review` returns conflicting versions. Use `resolve_if` with the displayed revision and one of `KeepLocal`, `AcceptRemote` or `PreserveBoth`. `alternatives` exposes retained metadata variants. These operations do not change website accounts.
+
+The service uses file locks, checksummed JSON and atomic replacement in `.modworkshop/follows`. A hash of the provider and label selects the partition. File contents remain readable to anyone with filesystem access. Keep these private files and any `export` private. Import requires the same provider and label. A damaged partition fails closed and retains the existing bytes. Recover a verified export into a fresh library to inspect it before replacing anything. The account budget is 100,000 records and 32 MiB of serialized metadata.
+
+`mw_sdk::hf::status` asks the installed official Hugging Face client for its current sign-in state. `mw_sdk::hf::sync` can also read a specified public name without a login. It uses anonymous read-only endpoints for [public likes](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_liked_repos), [owned public collections](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_collections) and [followed users](https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.HfApi.list_user_following). A collection membership is attached to a liked repository only when both appear in the public response. Partial results use additions only. Check `complete` and `notes` before treating a pull as comprehensive.
+
+## Verification
+
+Run `cargo test -p mw-library` for concurrent handles, deduplication, relocation, journal recovery, corruption handling, archive refusal and extraction, linked repair, technical observations, edits, project rights and reference/packaging tests. `cargo test -p mw-library --test throughput -- --ignored --nocapture` runs a repeatable synthetic timing diagnostic. It compares all result IDs and the rebuilt catalog. It does not establish large-library or competitor parity.
+
+[Library and vault requirements](../spec/MASTER-SPEC.md#r-0084-universal-non-destructive-asset-vault-first-class-product) · [Asset Library](wiki/Asset-Library.md) · [Asset Discovery](wiki/Asset-Discovery.md)

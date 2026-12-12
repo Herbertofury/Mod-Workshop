@@ -1,22 +1,16 @@
 # Project Compass
 
-**One project, one registry, one evidence-backed execution ledger.** Start here.
+**The independent asset library comes first.** Use the [implementation plan](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/EXECUTION-PLAN.json) to look up release, phase, dependencies, source paths, current evidence and verification by requirement. The [master](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/MASTER-SPEC.md) supplies the binding behavior. The [index](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/EXECUTION-INDEX.json) resolves the exact 417 checks under 167 stable requirements.
 
-| Work area | Direct entry |
+| Task | Go to |
 |---|---|
-| Current goals and acceptance | [Complete master](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/MASTER-SPEC.md), [execution index](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/EXECUTION-INDEX.json) |
-| Competitive intelligence | [Tool Lab](Tool-Lab), [canonical tool directory](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/tool-registry.json) |
-| Block-game development | [Minecraft & Hytale](Block-Game-Studio) |
-| Release workflows | [Release Doctor](Release-Doctor) |
-| Asset sourcing and preservation | [Asset Discovery](Asset-Discovery), [Asset Library](Asset-Library) |
-| Game creation and live editing | [Studio & Runtime](Studio-and-Runtime), [Game Development](Game-Development) |
-| Shared browser | [Noxviola Browser](Noxviola-Browser) |
-| Source migration | [Migration](Migration), [Development Status](Development-Status) |
+| Verify what runs today | [Development Status](Development-Status) and [qualification evidence](https://github.com/Herbertofury/Mod-Workshop/blob/main/docs/qualification.md) |
+| Find, inspect and preserve assets | [Asset Discovery](Asset-Discovery) and [Asset Library](Asset-Library) |
+| Evaluate a tool or editor | [Tool Lab](Tool-Lab) and [Release Doctor](Release-Doctor) |
+| Review app, game and live authoring | [Studio and Runtime](Studio-and-Runtime), [Game Development](Game-Development) and [Minecraft and Hytale](Block-Game-Studio) |
+| Understand browser and migration ownership | [Noxviola](Noxviola-Browser), [Migration](Migration) and [Vault consolidation](Minecraft-Vault-Consolidation) |
+| Recover an older decision | [Source history and branch dispositions](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/PROJECT-COMPASS.md) and [decision log](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/DECISIONS.md) |
 
-[Full organization and evidence contract](https://github.com/Herbertofury/Mod-Workshop/blob/main/spec/PROJECT-COMPASS.md) · [r008 complete package](https://drive.google.com/file/d/1RpORog81kSIJ4IPv5pUhMhy9hLg-Pv32/view).
+Release 2 adds advanced processing. Release 3 completes all remaining historical and new studio requirements. [INTA vehicle authoring](https://github.com/Herbertofury/INTA/issues/132) maps to R-0162 and [pinball authoring](https://github.com/Herbertofury/INTA/issues/133) maps to R-0163. Preserve the running Free Roam fallback until the PixiJS comparison is qualified.
 
-The r006 Windows/Ubuntu CI [passed](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552299010); [Wiki sync passed](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552298990). The r007 native profile/catalog CI and Wiki both passed. Real game authoring remains open.
-
-[Vault consolidation and retirement](Minecraft-Vault-Consolidation): R-0125–R-0132. Shared vault, catalog, Release Doctor, TestGrid and Enderloom owners; no duplicate product. Retirement blocked pending complete parity, source/project disposition, data and runtime evidence.
-
-[Universal Web Game Studio and Performance Lab](Game-Development): R-0133–R-0144. First pilot INTA Free Roam; integrated editor, PixiJS 2D/3D, shared assets and continuous proof-gated Rust/Fast/Shrink Anything. All new checks open; no second backlog.
+The previous [r006 CI](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552299010) and [Wiki synchronization](https://github.com/Herbertofury/Mod-Workshop/actions/runs/46552298990) are historical evidence. Confirm each release against its actual build and published content. Use `cargo test -p mw --test spec_coverage` for local scope and directory checks.

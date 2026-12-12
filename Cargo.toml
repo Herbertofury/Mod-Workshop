@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/workshop-core", "apps/cli"]
+members = ["crates/workshop-core", "apps/cli", "apps/studio", "crates/library", "crates/discovery", "crates/sdk", "crates/scene"]
 exclude = ["migration/oracles/sims4foundry/crates/studio-core"]
 [workspace.package]
 edition = "2024"
@@ -14,3 +14,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tempfile = "3"
 clap = { version = "4", features = ["derive"] }
+
+[profile.dev]
+debug = 0
+incremental = false

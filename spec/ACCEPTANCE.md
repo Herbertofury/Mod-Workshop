@@ -578,3 +578,177 @@ Generated from MASTER-SPEC.md. This is not a test result.
 ## R-0132 — Retirement gate and professional GitHub organization
 - [ ] All R-0125–R-0131 leaf and runtime gates evidenced; no outstanding useful branch/PR/project/release/issue/consumer dependency and no lost original data.
 - [ ] Publish working code, exact CI and actual Wiki, complete current IIS and private data receipt to authorized storage; report any blockers truthfully and keep old repo intact until owner explicitly deletes it.
+
+## R-0133 — Universal web game product contract and first vertical slice
+- [ ] Record INTA source and baseline commit, same-map screenshots, input replays, resource use and FPS/frame-time distribution before changes; prototype actual PixiJS 3D in the existing game rather than a fake showcase.
+- [ ] Prove one real in-game edit → play → save → reload → share/export workflow in both 3D and 2D, with no installation of the native Workshop required by players.
+- [ ] Provide an integration template and documented capability contract for subsequent games; preserve the previous working rendering backend until validated.
+
+## R-0134 — Shared simulation, renderer adapters and seamless dimension switching
+- [ ] Switch during actual gameplay without losing entity identity, position, player progress, edits or save compatibility; test camera, controller/touch/keyboard, aiming, occlusion, vertical paths and collisions in each supported mode.
+- [ ] Benchmark pinned PixiJS 3D on actual devices and browsers; compare WebGPU and fallback paths, verify beta feature availability and device loss recovery, and expose capability gaps honestly.
+- [ ] Prove simultaneous 2D HUD/3D view and mixed 2D/3D per-object representations, including a synchronized overhead and 3D editor viewport.
+
+## R-0135 — Delightful embedded Creative Mode and precise Advanced Mode
+- [ ] Exercise drag/drop from local GLB and sprite files, selection, transforms, surface snapping, physics placement, brush, prefab copy, hierarchy, undo/redo and playtest with actual game assets.
+- [ ] Demonstrate the same edits from first-person, free-fly, 2D/isometric and split views; verify mouse, touch, controller and keyboard-only navigation, focus and accessible shortcuts.
+- [ ] Measure editor-open and editor-closed overhead, selection/placement latency on dense maps, incremental updates and responsive galleries; lazy-load editor and dispose unused resources.
+
+## R-0136 — World building, terrain, prefabs and gameplay authoring
+- [ ] Build and play a driving/free-roam map, a 2D tile/platform map and a gameplay-objective map from templates; prove terrain, spline, prefab, trigger and save/export round trips.
+- [ ] Show incremental chunk, collision and navigation rebuilds after edits without blocking the main thread; undo every destructive operation; preserve procedural seeds and editable source.
+- [ ] Validate graph actions, routes, objectives and NPC navigation in real playtests, including invalid/cyclic graph and inaccessible spawn cases.
+
+## R-0137 — Immutable Asset Factory and multi-representation exports
+- [ ] Round-trip a model, animated character, vehicle, terrain, modular building and sprite pack across both modes; verify material, rig, texture, animation, scale and collision semantics with visual evidence.
+- [ ] Verify source hashes unchanged, deterministic derived hashes and deduplication; download only required variants and validate optimized assets against originals, including documented lossy operations.
+- [ ] Prove searchable source-linked asset browser, license/provenance filters, preview, drag-and-drop import and authorized export, with blocked unsupported or restricted assets.
+
+## R-0138 — Mandatory Rust Anything / Fast Anything / Shrink Anything optimization loop
+- [ ] Pin and exercise each of the three owner-selected upstream workflows against a representative source fixture; record exact commands, before/after tests, held-out data, benchmark, runtime compatibility and safe rollback.
+- [ ] Prove a Rust/WASM hotspot improvement in the real game with end-to-end browser evidence, and reject a slower candidate; measure startup, transfer overhead, CPU/GPU/memory and compressed bytes.
+- [ ] Prove shrink review protects lazy-loaded assets, dynamically referenced modules, mods, modes and save compatibility; compare full feature/asset coverage and refuse unsafe deletion.
+
+## R-0139 — High-performance web runtime, physics and worker architecture
+- [ ] Compare same seeded simulation with Rapier and challenger engines, including collisions, stacking, characters, projectiles, vehicles, dense worlds and navigation; measure p95/p99 and memory with identical outputs.
+- [ ] Qualify single-worker and multithreaded/SIMD paths on Chrome, Firefox, Safari, mobile and constrained hardware; test unsupported capabilities, worker failures, cancellation and device recovery.
+- [ ] Measure frame pacing and worker transfer costs; use bounded queues and incremental rebuilds and prove a real improvement without dropped simulation fidelity.
+
+## R-0140 — Rendering, loading, build and runtime quality optimization
+- [ ] Run exact-camera/render comparison, audio and simulation replay for each optimization; archive raw/perceptual metrics, original assets, build IDs, tolerances and rollback; reject material regressions.
+- [ ] Record cold/warm startup, downloaded/decoded bytes, peak/steady memory, p50/p95/p99 frame times, long frames, CPU/GPU and input latency across representative maps and real devices.
+- [ ] Prove normal gameplay does not load the editor or unrelated mode assets, optional WebGPU features degrade safely, and WebGL/host fallback preserves a working game.
+
+## R-0141 — Performance Center and quality-preserving adaptive modes
+- [ ] Test calibration and settings on low, mid and high hardware; record exact hardware/browser, frame pacing and user-facing reason for each recommendation.
+- [ ] Prove settings preserve save/world/progression, controller/input, artistic intent and clean device recovery; compare 2D and 3D against each intended reference.
+- [ ] Measure actual editor/gameplay responsiveness and disclose any unmet target; maintain full-quality baseline and reversible settings.
+
+## R-0142 — Local-first projects, secure Workshop community and collaboration
+- [ ] Prove local save, crash recovery, version migration, map round trip and standalone export on real browsers; invalid packages fail safely with original project intact.
+- [ ] Demonstrate user import/remix/credits and actual publish/download when service exists; test moderation, authorization, untrusted data and multiuser conflict resolution before release.
+- [ ] Test collaboration undo/redo, concurrent edits, disconnected changes, network jitter and authoritative playtest separation; document unsupported cross-game capabilities.
+
+## R-0143 — Agent skills, browser testing and AI-assisted creation
+- [ ] Demonstrate approved agent-driven edit/inspect/playtest through the same command API, reversible changes, real browser trace, valid asset import and safe failure handling.
+- [ ] Run automated input replays, bot traversal, accessibility, map/asset validation, cold/warm perf and visual comparisons with fixed fixtures; use TestGrid as one evidence owner.
+- [ ] Verify skills and tool source/version/license; run representative tasks against baseline and only promote reproducible quality and speed improvements.
+
+## R-0144 — Continuous Tool Lab, Engineering Atlas and release evidence
+- [ ] Track every candidate with unique stable TOOL ID or explicit alias, exact source and honest evidence state; reconcile prior asset sources rather than create a second catalog; retain stale observations.
+- [ ] Compare fixed workloads with equal quality and complete feature coverage; record raw data, reproducible procedure, source/build IDs, hardware, dates and rejection/rollback; protect source/asset fidelity.
+- [ ] Exercise build, PR and release gates through existing TestGrid; demonstrate a validated improvement shared across at least two compatible web games and feed findings to Engineering Atlas when authorized.
+
+## R-0145 — Historical coverage and release order
+- [ ] Recover the original requirements, prose and acceptance IDs without loss and validate coverage, paths, phases, source links, dependencies and supersessions against every revision.
+- [ ] Demonstrate a trace from an issue and a historical prototype to current behavior, tests and unresolved work. Confirm actual source, publication and board states independently.
+- [ ] Prove the library can ship independently of the full editor. Preserve advanced processing and all outstanding studio requirements through their own release gates.
+
+## R-0146 — Independent libraries, ownership and physical organization
+- [ ] Configure and reopen more than one root including linked and managed content. Move a library, reconnect unavailable media and verify all records, references, originals and dependencies.
+- [ ] Apply and reverse custom organization across related files. Compare filesystem identity, physical bytes and virtual views, with no unsolicited edits to linked content.
+- [ ] Show real storage and cache usage, missing and duplicate reports and a reviewed recovery route. Test interrupted storage changes and uncertain matches without destructive action.
+
+## R-0147 — Native GPUI host and implementation selection
+- [ ] Produce a repeatable native Windows build with a complete dependency inventory and show the same typed services across the desktop and automation surfaces.
+- [ ] Build eligible candidates at recorded revisions and compare the same files, queries, scroll, window changes, playback and rendering tasks for quality, latency, startup, memory and GPU use.
+- [ ] Record eligibility and decisions for every named candidate and current alternative. Demonstrate fallback, compatibility and rollback before promoting any change.
+
+## R-0148 — Cohesive black native interface
+- [ ] Inspect the actual native release across representative window sizes, DPI, monitors and themes. Exercise keyboard and pointer interactions and confirm text, selection and focus visibility.
+- [ ] Compare the changed tasks to the existing capability inventory and retained references. Repair inaccessible actions, clipping, lag and visual regressions before qualification.
+
+## R-0149 — Search local and online holdings together
+- [ ] Search multiple live providers alongside local assets, demonstrate a recovered local match and distinguish empty, partial, offline, blocked and cancelled results.
+- [ ] Exercise every filter, saved group and ranking mode on a known corpus with identical files from different sources, ambiguous prices and missing metadata.
+- [ ] Traverse the complete result set with bounded memory, no arbitrary result loss and no bulk acquisition of listings or files.
+
+## R-0150 — Provider coverage and acquisition boundaries
+- [ ] Match every historical upstream path to the pinned publisher release, validate schema and digest, expose item-level metadata and retain independent dates and provenance.
+- [ ] Resolve all seed identities and per-operation evidence. Exercise live public retrieval, permitted authenticated paths, owned and paid gates and truthful unavailable states separately.
+- [ ] Verify independent content filters, initial safe settings, explicit opt-in, fresh-profile behavior and absence of private or restricted content from public exports.
+
+## R-0151 — Browser workspaces connected to assets
+- [ ] Use an actual embedded renderer on multiple permitted sites and verify all browser actions, tabs, layout restoration, site-specific handling and cleanup.
+- [ ] Identify a supported item on a real page and exercise each applicable contextual operation with exact source and file identity. Explain unavailable actions visibly.
+- [ ] Simulate an unavailable renderer and prove native provider operations still work with truthful capability reporting.
+
+## R-0152 — Private accounts and interrupted authorization
+- [ ] With consent, connect two accounts through supported official interfaces, restart and verify identity separation and persistence, then test expired, switched and signed-out states.
+- [ ] Demonstrate a user-required step, notification, concurrent work, cancellation and resumed permitted action without passing account secrets to agents or artifacts.
+
+## R-0153 — Resumable acquisition and import
+- [ ] Trace a real selected package from listing and duplicate check through integrity validation, extraction, organization, thumbnail generation, immediate search and reuse.
+- [ ] Exercise each supported intake path, archive failure, interrupted transfer, changed upstream content, destination failure and retry while preserving valid files and avoiding unnecessary variants.
+- [ ] Operate concurrent transfers in the native manager, observe speed, status and notifications, change priority and resume across restart.
+
+## R-0154 — Inspectable, attributed and editable metadata
+- [ ] Inspect a representative mixed-media corpus with independently known values. Compare each reported technical property and distinguish unsupported measurements from zeros.
+- [ ] Correct a personal field, regenerate inferred data, export and restore. Verify immutable source observations, authorship, license evidence, project links and confidence labels.
+- [ ] Query, sort and inspect the same identities through GUI, CLI and agent interfaces with equivalent permitted results.
+
+## R-0155 — Portable metadata and disaster recovery
+- [ ] Copy an authorized test collection to a different root, rebuild all disposable state on a clean installation and compare assets, source links, credits, collections and project usage.
+- [ ] Detect missing, changed, duplicate and incompatible records. Demonstrate relinking, version migration, failed repair recovery and byte-identical original preservation.
+
+## R-0156 — Browser modes and interactive media previews
+- [ ] Exercise every view and media control on real permitted files and compare decoded dimensions, geometry, timing and appearance with independent references.
+- [ ] Browse a large mixed collection during background work, measure frame time, memory and cache behavior, change roots and test recovery from invalid media.
+
+## R-0157 — Persistent multi-pane creative workspaces
+- [ ] Operate two independent web sources, local files and an interactive preview concurrently. Reorder, split, detach, synchronize, transfer and redock without losing work.
+- [ ] Restore the actual layout, selected items, active sources and shortcuts after restart and monitor changes. Confirm keyboard access and recover interrupted layout changes.
+
+## R-0158 — One agent and developer interface for creative assets
+- [ ] Discover the tools using the documented schemas, then run an end-to-end acquisition from an independent agent and inspect the same identity through all supported interfaces.
+- [ ] Exercise progress, cancellation, failure, stale state, duplicate suppression, scope refusal, recovery and clean disconnect. Inspect all returned and exported data for privacy.
+- [ ] Reuse an existing catalog item from two independent project consumers and verify attribution and usage tracking without redundant physical storage.
+
+## R-0159 — Control existing creative applications and their updater
+- [ ] Inventory real installed applications, select a version, verify each declared operation and launch the appropriate editor on an isolated working copy. Verify missing and changed executables are reported.
+- [ ] Exercise supported command controls on real creative applications, monitor the job, recover failures and import changed results as descendants of unchanged originals.
+- [ ] Demonstrate supported managed update checks and authorized application of an update with re-probe and recovery. Confirm no unrelated installation, duplicate download or abandoned process.
+
+## R-0160 — Advanced conversion and authoring interoperability
+- [ ] Convert real authorized assets in each declared lane and independently compare geometry, animation, sound, materials and dependencies against the original.
+- [ ] Test batch cancellation, retry, recipe changes, external tool and generator return paths and rollback. Verify source hashes, reproducibility and target-specific use.
+
+## R-0161 — Native game and map authoring
+- [ ] Discover and acquire an authorized asset, drag it into a real scene and play immediately. Test undo, redo, crash recovery, reload and runtime-only packaging.
+- [ ] Demonstrate the full editing matrix in both original 2D and 3D projects and independently verify play behavior, fidelity and exported dependencies.
+
+## R-0162 — INTA Free Roam vehicle and world creation
+- [ ] Import an authorized vehicle fixture, configure functional parts and audio, test drive in both perspectives, export and edit the same package in a second compatible project.
+- [ ] Edit an interior and world interaction, switch perspectives during play and compare collisions, camera, controls, saved state and measured performance with the pinned baseline.
+
+## R-0163 — INTA pinball and reusable gameplay components
+- [ ] Build and play an original table using functional components and a connected campaign. Compare scoring, collisions, events, accessible controls and performance on representative targets.
+- [ ] Round-trip the map offline, reject invalid content without executing submitted code and verify sharing includes only approved files, source references and credits.
+
+## R-0164 — Reusable integration SDK and project exports
+- [ ] Integrate the same asset in an external project and at least two compatible web game contexts. Exercise embedded editing, loading, independent export and clean reopening without the personal library.
+- [ ] Compare exported file hashes and credits to the expected dependency closure. Reject missing dependencies, unapproved distribution and leakage of unrelated or sensitive data.
+
+## R-0165 — Responsiveness, failure recovery and process ownership
+- [ ] Compare representative repeated workloads with equal output quality. Test source loss, storage disconnection, interrupted work, restored settings and idle resource behavior.
+- [ ] Record processes before launch, during real work and after normal close, cancellation and failure. Verify owned children exit and explicitly retained services and unrelated processes remain controllable.
+
+## R-0166 — Format Lab and retained Tool Lab issue scope
+- [ ] Traverse an owned format sample from original bytes to annotated fields and back, compare with an independent documented reader and recover the unchanged original.
+- [ ] Record separate issue dispositions, source and rights reviews and independently tested outcomes for permitted workflows before reporting either item complete.
+
+## R-0167 — Release one qualification on the delivered build
+- [ ] Start a concurrent query against multiple real asset providers and observe each source result or failure.
+- [ ] Identify a genuinely free matching item using current rights and price evidence.
+- [ ] Complete a supported first-party login with the user handling required interaction.
+- [ ] Restart the application and verify the same legitimate identity remains connected.
+- [ ] Fetch the selected original variant into the configured independent library.
+- [ ] Verify its source name, creator, provider, listing, licensing and technical properties against independent evidence.
+- [ ] Inspect its organized location, generated preview and searchable record.
+- [ ] Retrieve the same stable identity through both CLI and MCP.
+- [ ] Have an independently connected agent select and acquire a second approved matching item.
+- [ ] Reference both assets from another project without unnecessary copies and inspect its credits and dependency manifest.
+- [ ] Restore open panes, settings, browser tabs and identities across restart.
+- [ ] Relocate a test library and reconstruct its metadata and collections independently.
+- [ ] Close the delivered product and verify process cleanup against the initial inventory.
+- [ ] Install and launch the package on a clean supported system, exercise the managed update path and recover safely from an interrupted update.

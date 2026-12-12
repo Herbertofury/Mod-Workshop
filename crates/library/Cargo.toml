@@ -1,0 +1,17 @@
+[package]
+name = "mw-library"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+workshop-core = { path = "../workshop-core" }
+sha2.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+tempfile.workspace = true
+zip.workspace = true
+url = "2.5"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "bmp", "tga", "hdr"] }
+ttf-parser = "0.25"
+flate2 = "1"
+zstd = { version = "0.13.3", default-features = false }

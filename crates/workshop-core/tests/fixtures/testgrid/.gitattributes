@@ -1,0 +1,2 @@
+# Retain exact v1 manifest bytes for source comparisons.
+*.json -text

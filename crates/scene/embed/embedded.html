@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Free Roam · Workshop</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/_mw/embedded.css">
+  <script type="importmap">{"imports":{"pixi.js":"/pixi.min.mjs","@pixi/3d":"/pixijs-3d.min.mjs"}}</script>
+  <script type="module" src="/_mw/embedded.mjs"></script>
+</head>
+<body>
+  <main id="game">
+    <iframe id="world" title="Free Roam" allow="fullscreen; gamepad; autoplay"></iframe>
+    <div id="stage" class="off" role="application" aria-label="Live Workshop projection"></div>
+    <header hidden>
+      <nav aria-label="World view">
+        <button data-view="native" aria-pressed="true">Original</button>
+        <button data-view="map">2D</button>
+        <button data-view="iso">Iso</button>
+        <button data-view="world">3D</button>
+        <button id="create" class="accent">Build</button>
+        <button id="clear" hidden>End test</button>
+      </nav>
+    </header>
+    <aside id="creator" hidden aria-label="Local map editor"></aside>
+    <div id="readout" hidden>
+      <strong id="projection"></strong><span id="speed"></span><span id="placed"></span>
+    </div>
+    <div id="notice" role="status" hidden></div>
+  </main>
+</body>
+</html>

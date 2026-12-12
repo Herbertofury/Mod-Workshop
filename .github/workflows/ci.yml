@@ -13,10 +13,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test --workspace
+      - if: runner.os == 'Linux'
+        name: Provision GPUI desktop libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libxkbcommon-x11-dev libwayland-dev libfontconfig1-dev libvulkan-dev libxcb-xkb-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+      - run: cargo test --workspace --locked
       - run: cargo test -p mw --features noxviola-browser
       - run: cargo run -p mw --features noxviola-browser -- browser status
-      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo run --locked -p mw -- library sorts
+      - run: cargo run --locked -p mw -- account sites --query "Poly Haven"
       - run: cargo run -p mw -- profiles
       - run: cargo run -p mw -- catalog status
       - run: cargo run -p mw -- catalog sources --query "Poly Haven"

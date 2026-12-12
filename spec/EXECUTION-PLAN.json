@@ -1,0 +1,4489 @@
+{
+  "version": 1,
+  "revision": 10,
+  "baseline_commit": "0d8e5bb7ba56c309c31542cfd3e3393798575e06",
+  "master": "spec/MASTER-SPEC.md",
+  "master_sha256": "4561779627b0ad872fbcd2cbb2fa86b5ba5fee20aef147ae48f8b380ce23aa2d",
+  "acceptance_index": "spec/EXECUTION-INDEX.json",
+  "evidence_guide": "spec/PROJECT-COMPASS.md",
+  "as_of": "2026-12-12",
+  "status_guide": {
+    "pending": "No qualifying implementation evidence recorded for this work. The implementation plan describes the open deliverable.",
+    "in_progress": "Partial source, tested subset, or research exists. See current and the full acceptance criteria.",
+    "blocked": "The stated external gate must be resolved before acceptance.",
+    "verified": "All binding prose and check IDs require recorded evidence for the same build."
+  },
+  "path_guide": "Source paths identify reusable code, evidence and proposed locations. Planned paths do not yet exist. Dependencies order implementation. Earlier cross-referenced acceptance conditions continue to apply at qualification.",
+  "release_order": {
+    "1": "Independent Unified Asset Library",
+    "2": "Advanced asset processing",
+    "3": "Full game, application, modding and migration scope"
+  },
+  "phases": {
+    "1": "Scope, lineage and ownership",
+    "2": "Typed core, profiles and safety",
+    "3": "Native shell, data, source contracts",
+    "4": "Interactive library, agents, browser and tools",
+    "5": "Library release qualification",
+    "6": "Processing graph",
+    "7": "Media and derivative workflows",
+    "8": "Formats, sandbox and domain foundations",
+    "9": "Runtime connections and test baselines",
+    "10": "Authoring, gameplay, optimization and integration",
+    "11": "Matched workflows and portable delivery",
+    "12": "Complete parity, evidence and release"
+  },
+  "requirements": {
+    "R-0001": {
+      "title": "1. Mission",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0020",
+        "R-0041",
+        "R-0067"
+      ],
+      "source_paths": [
+        "crates/sdk/src/lib.rs",
+        "apps/studio/src/ui.rs"
+      ],
+      "implementation_plan": "Connect the empty-workspace flow through authoring, validation, packaging and independent installation.",
+      "verification_plan": "Reproduce a release on a fresh machine and follow its provenance back to the project.",
+      "covered_checks": [
+        "R-0001-C-4d62bd969b559419-1"
+      ]
+    },
+    "R-0002": {
+      "title": "2. Mandatory execution contract",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 1,
+      "phase": 1,
+      "status": "in_progress",
+      "dependencies": [],
+      "source_paths": [
+        "spec/EXECUTION-INDEX.json",
+        "spec/DECISIONS.md",
+        "apps/cli/tests/spec_coverage.rs",
+        "docs/qualification.md",
+        "docs/native-comparison.md"
+      ],
+      "current": "All historical clauses and IDs are present. The private r008 intake and dependency structure passed. Published projections and unavailable records still need confirmation.",
+      "implementation_plan": "Bind every paragraph and check to the same dependency graph, preserve the intake record and reopen outcomes on drift.",
+      "verification_plan": "Compare all original IDs and text, validate acyclic prerequisites and inspect each evidence reference.",
+      "covered_checks": [
+        "R-0002-C-b989026dbaf45bcf-1",
+        "R-0002-C-c27f7c98f9c29cf9-1"
+      ]
+    },
+    "R-0003": {
+      "title": "3. Supported games",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 1,
+      "phase": 2,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0002"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/profile.rs"
+      ],
+      "current": "The shared profile enum distinguishes twelve targets. Capability-by-version checks, installation discovery and playable coverage remain open.",
+      "implementation_plan": "Version Bethesda profiles independently, including game edition, ABI, editor and feature support.",
+      "verification_plan": "Enumerate installed and absent versions and compare discovered capability records against inventory.",
+      "covered_checks": [
+        "R-0003-C-f076f880399e7269-1"
+      ]
+    },
+    "R-0004": {
+      "title": "4. Engineering pillars",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 1,
+      "phase": 2,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0002"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/lib.rs",
+        "crates/sdk/src/lib.rs",
+        "docs/third-party.md",
+        "scripts/dependency-inventory.ps1"
+      ],
+      "current": "The offline license inventory resolved five configurations and matched 25 external notice files to 13 exact revisions. Verify the actual distributed components, transitive native code, final license decisions, backend isolation and costs.",
+      "implementation_plan": "Enforce native-only policies, fallback disclosures, isolation and performance measurements at operation boundaries.",
+      "verification_plan": "Disable adapters and replay identical workloads with output comparison and resource traces.",
+      "covered_checks": [
+        "R-0004-C-c2940f7cfee4f929-1",
+        "R-0004-C-6e39023a740e9c48-1"
+      ]
+    },
+    "R-0005": {
+      "title": "5. Unified CLI and agent SDK",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0043"
+      ],
+      "source_paths": [
+        "apps/cli/src/main.rs",
+        "crates/sdk/src/lib.rs",
+        "crates/sdk/src/broker.rs",
+        "crates/sdk/tests/acceptance.rs",
+        "docs/qualification.md"
+      ],
+      "current": "A native CLI and scoped MCP broker searched, acquired and opened asset records through common SDK functions. Prove operation parity, complete events, explicit authority, failure recovery and independent client installation.",
+      "implementation_plan": "Expose versioned typed queries, dry-run, mutation, progress, cancellation and diagnostic envelopes through shared operations.",
+      "verification_plan": "Compare human, JSON, native and MCP results, including errors and interrupted jobs.",
+      "covered_checks": [
+        "R-0005-C-7c86935dd7b6c234-1",
+        "R-0005-C-d068bb92a278ac94-1"
+      ]
+    },
+    "R-0006": {
+      "title": "6. Core plugin development engine — xEdit parity",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0045",
+        "R-0061"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/records.rs",
+        "crates/workshop-core/src/profile.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/records.rs"
+      ],
+      "implementation_plan": "Implement layered plugin records, overrides, conflict navigation, cleaning, patching, editing and save validation.",
+      "verification_plan": "Diff semantic results against authorized reference editors and independently open the resulting plugin.",
+      "covered_checks": [
+        "R-0006-C-5399b9f7721b70cc-1",
+        "R-0006-C-682a38298a27d3bd-1"
+      ]
+    },
+    "R-0007": {
+      "title": "7. Creation Kit integration and eventual parity",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0045",
+        "R-0058",
+        "R-0061"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/creation_kit.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/creation_kit.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Manage supported Creation Kit sessions and catalog each workflow for replacement by native tools.",
+      "verification_plan": "Test dialogs and recovery in actual editor sessions, then replay the same tasks on native code.",
+      "covered_checks": [
+        "R-0007-C-10ef7ce38ec00bf5-1",
+        "R-0007-C-aaeaf233385214cf-1"
+      ]
+    },
+    "R-0008": {
+      "title": "8. Modding tool research and integration registry",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 1,
+      "phase": 2,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0002"
+      ],
+      "source_paths": [
+        "spec/tool-registry.json",
+        "apps/cli/src/tool_lab.rs",
+        "docs/native-comparison.md"
+      ],
+      "current": "The source registry and CLI can search, inspect and compare records. Execute the missing workflows and qualify exact distributions and results.",
+      "implementation_plan": "Catalog named tools by stable identity, source, versions, license, integrations and limitations.",
+      "verification_plan": "Resolve every seed and alias to a dated record and inspect unresolved entries separately.",
+      "covered_checks": [
+        "R-0008-C-ddf8f50878629948-1"
+      ]
+    },
+    "R-0009": {
+      "title": "8.1 Native Rust foundations",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 1,
+      "phase": 3,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0004",
+        "R-0008"
+      ],
+      "source_paths": [
+        "spec/tool-registry.json",
+        "crates/workshop-core/src/lib.rs",
+        "docs/native-comparison.md",
+        "docs/third-party.md",
+        "scripts/dependency-inventory.ps1"
+      ],
+      "current": "Three released GPUI cores completed the same Windows CPU workload and timed process runs. Fast improved row construction and regressed list updates. Retain the current Kit pairing while full rendering, application, storage and search comparisons remain open.",
+      "implementation_plan": "Evaluate Rust parsing, rendering, archive, image, mesh and automation dependencies with transitive provenance.",
+      "verification_plan": "Rebuild pinned candidates and compare reference outputs, duration and memory on the same input.",
+      "covered_checks": [
+        "R-0009-C-6ebaa76b339c43ad-1"
+      ]
+    },
+    "R-0010": {
+      "title": "8.2 Plugin editing, automation and load orders",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0006",
+        "R-0008"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/records.rs",
+        "spec/tool-registry.json"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/records.rs"
+      ],
+      "implementation_plan": "Integrate audited plugin inspection, automation and load-order workflows through shared adapters.",
+      "verification_plan": "Compare conflict resolution, patch results and launch order on isolated real profiles.",
+      "covered_checks": [
+        "R-0010-C-cbf7d2c4943284a8-1"
+      ]
+    },
+    "R-0011": {
+      "title": "8.3 Models, armor, meshes and collision",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 2,
+      "phase": 7,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0048"
+      ],
+      "source_paths": [
+        "crates/library/src/pipeline.rs",
+        "spec/tool-registry.json",
+        "crates/library/src/geometry.rs",
+        "crates/sdk/src/recipes.rs",
+        "crates/sdk/tests/workstation.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs"
+      ],
+      "current": "File inspection, a bounded archive path, selected conversion tools and derivative links are present. The Windows tests produced two Blender mesh derivatives and a WebP image. The full target format and fidelity matrix is open.",
+      "implementation_plan": "Add mesh, collision, skeleton, morph and partition inspection and reversible conversion stages.",
+      "verification_plan": "Round-trip representative assets and compare shape, weights, material slots and contact behavior.",
+      "covered_checks": [
+        "R-0011-C-8d76330ce61e7548-1"
+      ]
+    },
+    "R-0012": {
+      "title": "8.4 Textures, materials and asset optimization",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 2,
+      "phase": 7,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0048"
+      ],
+      "source_paths": [
+        "crates/library/src/pipeline.rs",
+        "spec/tool-registry.json",
+        "crates/sdk/src/recipes.rs",
+        "crates/sdk/tests/workstation.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs"
+      ],
+      "current": "File inspection, a bounded archive path, selected conversion tools and derivative links are present. The Windows tests produced two Blender mesh derivatives and a WebP image. The full target format and fidelity matrix is open.",
+      "implementation_plan": "Implement texture codecs, material mappings, color-space rules and target-specific optimizations.",
+      "verification_plan": "Compare dimensions, channels, mipmaps and rendered materials before and after approved loss.",
+      "covered_checks": [
+        "R-0012-C-8a30353089c1bdce-1"
+      ]
+    },
+    "R-0013": {
+      "title": "8.5 Archives and packaging",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 2,
+      "phase": 7,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0044",
+        "R-0048"
+      ],
+      "source_paths": [
+        "crates/library/src/archive.rs",
+        "crates/library/src/pipeline.rs",
+        "crates/library/tests/formats.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs"
+      ],
+      "current": "File inspection, a bounded archive path, selected conversion tools and derivative links are present. The Windows tests produced two Blender mesh derivatives and a WebP image. The full target format and fidelity matrix is open.",
+      "implementation_plan": "Index and produce supported game archive revisions with deterministic layouts and compression policies.",
+      "verification_plan": "Compare member hash, path and metadata lists, then open each version using an independent tool.",
+      "covered_checks": [
+        "R-0013-C-1196c018d2c7da73-1"
+      ]
+    },
+    "R-0014": {
+      "title": "8.6 Papyrus and scripting",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0044",
+        "R-0008"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/papyrus.rs",
+        "spec/tool-registry.json"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/papyrus.rs"
+      ],
+      "implementation_plan": "Integrate dialect-specific Papyrus authoring, compiler parity and navigable diagnostics.",
+      "verification_plan": "Compile real projects and compare output semantics and error locations with official compilers.",
+      "covered_checks": [
+        "R-0014-C-0399eefdb3e15862-1"
+      ]
+    },
+    "R-0015": {
+      "title": "8.7 Native script extender development",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0047"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/runtime.rs",
+        "crates/workshop-core/src/profile.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Supply build, load and diagnostic workflows for supported native extender targets.",
+      "verification_plan": "Load one authorized development sample for each declared ABI and verify portable packaging.",
+      "covered_checks": [
+        "R-0015-C-7fa89a29a541cd70-1"
+      ]
+    },
+    "R-0016": {
+      "title": "8.8 Animations and behavior systems",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0011",
+        "R-0065"
+      ],
+      "source_paths": [
+        "crates/library/src/pipeline.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Author typed animation graphs, generated behavior patches and conditional transitions.",
+      "verification_plan": "Play representative actions in target engines and isolate every generated output.",
+      "covered_checks": [
+        "R-0016-C-b297ae80eb804656-1"
+      ]
+    },
+    "R-0017": {
+      "title": "8.9 World building, landscape, lighting and LOD",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0011",
+        "R-0012",
+        "R-0065"
+      ],
+      "source_paths": [
+        "crates/scene/src/lib.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Connect landscape, lighting, navigation, LOD and visibility rebuilds to scene editing and lineage.",
+      "verification_plan": "Walk edited boundaries on real profiles and check seams, reachability, lighting, precombines and culling.",
+      "covered_checks": [
+        "R-0017-C-2caf2120de7ea36a-1"
+      ]
+    },
+    "R-0018": {
+      "title": "8.10 Localization, dialogue and audio",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0045",
+        "R-0065"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/dialogue.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/dialogue.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Track localization keys, voice assets, dialogue edits, lip timing and audio exports together.",
+      "verification_plan": "Round-trip identifiers, subtitle timing and audio channels across languages in each target.",
+      "covered_checks": [
+        "R-0018-C-70d29e8b9cd9be46-1"
+      ]
+    },
+    "R-0019": {
+      "title": "8.11 Debugging, validation and maintenance",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 9,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0044",
+        "R-0046"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/doctor.rs",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/doctor.rs"
+      ],
+      "current": "Historical repair information can be queried offline. Applying and qualifying actual repairs on supported projects remains open.",
+      "implementation_plan": "Join validation, diagnostics and repair proposals to source locations and reversible transactions.",
+      "verification_plan": "Reproduce known faults on isolated copies and verify precise diagnoses and controlled repair.",
+      "covered_checks": [
+        "R-0019-C-ed0699f35b87c7c0-1"
+      ]
+    },
+    "R-0020": {
+      "title": "9. Universal Mod Creation Wizard",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0006",
+        "R-0048",
+        "R-0050"
+      ],
+      "source_paths": [
+        "crates/sdk/src/workflow.rs",
+        "apps/studio/src/ui.rs"
+      ],
+      "planned_paths": [
+        "crates/sdk/src/workflow.rs"
+      ],
+      "implementation_plan": "Build each creation template from project intent, profile capabilities and required art or dependencies.",
+      "verification_plan": "Install each wizard output on a clean profile and compare the manifest with generated files.",
+      "covered_checks": [
+        "R-0020-C-05793906c0293192-1"
+      ]
+    },
+    "R-0021": {
+      "title": "10. Bethesda Workshop Academy",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 9,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0049"
+      ],
+      "source_paths": [
+        "spec/tutorials.json",
+        "crates/workshop-core/src/knowledge.rs"
+      ],
+      "current": "Historical tutorial records and researcher notes survive. Confirm current URLs and replay the guides in the appropriate applications.",
+      "implementation_plan": "Turn indexed guides into version-aware searchable courses and executable recipes.",
+      "verification_plan": "Trace a recipe to its author, exact source and tested prerequisites, then reproduce its outcome.",
+      "covered_checks": [
+        "R-0021-C-76ebc28b9b6f1b99-1"
+      ]
+    },
+    "R-0022": {
+      "title": "10.1 Priority recent tutorials and channels",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 8,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0008"
+      ],
+      "source_paths": [
+        "spec/tutorials.json"
+      ],
+      "current": "Historical tutorial records and researcher notes survive. Confirm current URLs and replay the guides in the appropriate applications.",
+      "implementation_plan": "Audit recent channel and tutorial metadata at the original URLs.",
+      "verification_plan": "Replay each observed workflow on its declared version and mark stale or unavailable evidence.",
+      "covered_checks": [
+        "R-0022-C-1a5d1c86a0a51ef0-1"
+      ]
+    },
+    "R-0023": {
+      "title": "10.2 Established creators and additional research targets",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 8,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0008"
+      ],
+      "source_paths": [
+        "spec/tutorials.json"
+      ],
+      "current": "Historical tutorial records and researcher notes survive. Confirm current URLs and replay the guides in the appropriate applications.",
+      "implementation_plan": "Expand specialist creator coverage with deduplicated identities and topic gaps.",
+      "verification_plan": "Resolve original channel identities and inspect representative dated examples per field.",
+      "covered_checks": [
+        "R-0023-C-958045705f9069e1-1"
+      ]
+    },
+    "R-0024": {
+      "title": "10.3 Documentation libraries",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 8,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0008"
+      ],
+      "source_paths": [
+        "spec/tutorials.json",
+        "crates/workshop-core/src/knowledge.rs"
+      ],
+      "current": "Historical tutorial records and researcher notes survive. Confirm current URLs and replay the guides in the appropriate applications.",
+      "implementation_plan": "Connect official documentation versions and section anchors to relevant operations and examples.",
+      "verification_plan": "Check each cited section against current behavior and retain superseded version links.",
+      "covered_checks": [
+        "R-0024-C-2d4155cf9176194b-1"
+      ]
+    },
+    "R-0025": {
+      "title": "10.4 Continuous knowledge discovery",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 8,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0008"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/knowledge.rs",
+        "spec/tutorials.json"
+      ],
+      "current": "Historical tutorial records and researcher notes survive. Confirm current URLs and replay the guides in the appropriate applications.",
+      "implementation_plan": "Support explicit discovery and review with freshness, rate control and duplicates grouped.",
+      "verification_plan": "Run a manual refresh twice with changed and duplicate inputs, checking attribution and visible diffs.",
+      "covered_checks": [
+        "R-0025-C-7b60cbb2ccd7e5db-1"
+      ]
+    },
+    "R-0026": {
+      "title": "11. Best mod development practices",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0044",
+        "R-0049"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/doctor.rs",
+        "crates/sdk/src/workflow.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/doctor.rs",
+        "crates/sdk/src/workflow.rs"
+      ],
+      "implementation_plan": "Encode domain practices as validations, explicit review decisions and recoverable demonstrations.",
+      "verification_plan": "Replay examples that pass, fail and require human judgment, including rollback.",
+      "covered_checks": [
+        "R-0026-C-81fb7e8a26a31417-1"
+      ]
+    },
+    "R-0027": {
+      "title": "12. Integrated development environment",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0051",
+        "R-0056",
+        "R-0057"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "crates/sdk/src/lib.rs",
+        "docs/qualification.md"
+      ],
+      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "implementation_plan": "Compose project, code, data, scene, task and testing surfaces with contextual commands.",
+      "verification_plan": "Exercise keyboard and pointer paths plus direct CLI equivalents at representative display scales.",
+      "covered_checks": [
+        "R-0027-C-7ffb0b2ef5777199-1"
+      ]
+    },
+    "R-0028": {
+      "title": "13. Integration with existing projects",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 8,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0043",
+        "R-0055"
+      ],
+      "source_paths": [
+        "crates/sdk/src/lib.rs",
+        "crates/workshop-core/src/profile.rs",
+        "crates/sdk/tests/workstation.rs"
+      ],
+      "current": "Application discovery, registration, launch and working-copy controls are present. The development pass exercised 32 CLI probes and selected Blender, PhotoCraft and managed update paths. Verify every supported command and return path, authorized update and external docking separately.",
+      "implementation_plan": "Version optional manager, deployment, game, tool and companion interfaces with safe degraded modes.",
+      "verification_plan": "Connect actual supported versions and test absent, stale and incompatible peers.",
+      "covered_checks": [
+        "R-0028-C-3f01a9e385701504-1"
+      ]
+    },
+    "R-0029": {
+      "title": "14. Suggested repository architecture",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 1,
+      "phase": 2,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0002"
+      ],
+      "source_paths": [
+        "Cargo.toml",
+        "crates/workshop-core/src/lib.rs",
+        "scripts/dependency-inventory.ps1",
+        "docs/third-party.md"
+      ],
+      "current": "The offline license inventory resolved five configurations and matched 25 external notice files to 13 exact revisions. Verify the actual distributed components, transitive native code, final license decisions, backend isolation and costs.",
+      "implementation_plan": "Keep one Rust workspace and domain model with explicit host boundaries and dependency direction.",
+      "verification_plan": "Inspect Cargo metadata and process inventory for duplicate authorities or undeclared runtime requirements.",
+      "covered_checks": [
+        "R-0029-C-5e6724852ae9920a-1"
+      ]
+    },
+    "R-0030": {
+      "title": "15. Real-game testing and acceptance",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0046",
+        "R-0061"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/testgrid.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Encode all listed playable examples as versioned run manifests with captures, logs and cleanup.",
+      "verification_plan": "Launch exact installed runtime identities, verify behavior and retain reproducible failure evidence.",
+      "covered_checks": [
+        "R-0030-C-5acb33e124f54238-1"
+      ]
+    },
+    "R-0031": {
+      "title": "16. Performance and reliability",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 1,
+      "phase": 5,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0004",
+        "R-0044"
+      ],
+      "source_paths": [
+        "crates/sdk/src/lib.rs",
+        "crates/library/src/lib.rs",
+        "crates/workshop-core/src/testgrid.rs",
+        "crates/sdk/src/worker.rs",
+        "crates/library/tests/throughput.rs",
+        "docs/native-comparison.md",
+        "docs/qualification.md"
+      ],
+      "current": "The installed desktop, browser host and stdio sessions completed finite runs and exited. Verify cancellation and cleanup under interrupted transfers, failures and resource pressure.",
+      "implementation_plan": "Measure cold and warm operations, incremental work, pressure, cancellation and crash recovery.",
+      "verification_plan": "Publish equivalent input traces with timing, memory, disk, throughput and content comparisons.",
+      "covered_checks": [
+        "R-0031-C-884b4f7968b1f4ff-1"
+      ]
+    },
+    "R-0032": {
+      "title": "17. Milestones",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0033",
+        "R-0034",
+        "R-0035",
+        "R-0036",
+        "R-0037",
+        "R-0038",
+        "R-0039",
+        "R-0040"
+      ],
+      "source_paths": [
+        "spec/PROJECT-COMPASS.md",
+        "spec/EXECUTION-INDEX.json"
+      ],
+      "implementation_plan": "Reconcile the historical M0 through M7 milestones with staged releases and downstream dependencies.",
+      "verification_plan": "Require a working demonstration for every milestone and an explicit disposition for each prior acceptance.",
+      "covered_checks": [
+        "R-0032-C-fff36ac6f7202912-1"
+      ]
+    },
+    "R-0033": {
+      "title": "M0 — Research and architecture",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 1,
+      "phase": 2,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0008",
+        "R-0029"
+      ],
+      "source_paths": [
+        "spec/PROJECT-COMPASS.md",
+        "spec/tool-registry.json"
+      ],
+      "current": "Source inventories and historical migration decisions survive. Compare exact retained fixtures and unresolved branches, pull requests and independently maintained projects.",
+      "implementation_plan": "Complete source, architecture, ownership and fixture decisions for the original baseline.",
+      "verification_plan": "Audit the dependency graph, source coverage and reproducible initial build together.",
+      "covered_checks": [
+        "R-0033-C-b062ee630a94ebdb-1"
+      ]
+    },
+    "R-0034": {
+      "title": "M1 — Functional unified workshop",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0005",
+        "R-0007",
+        "R-0020"
+      ],
+      "source_paths": [
+        "apps/cli/src/main.rs",
+        "crates/sdk/src/workflow.rs"
+      ],
+      "planned_paths": [
+        "crates/sdk/src/workflow.rs"
+      ],
+      "implementation_plan": "Deliver the initial integrated Bethesda workshop workflows using shared tool and command services.",
+      "verification_plan": "Run an actual project from profile selection through assisted authoring and validation.",
+      "covered_checks": [
+        "R-0034-C-160e195fba0262d4-1"
+      ]
+    },
+    "R-0035": {
+      "title": "M2 — Native data engine",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0006",
+        "R-0045"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/records.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/records.rs"
+      ],
+      "implementation_plan": "Complete native plugin edit, compare, merge and validation workflows.",
+      "verification_plan": "Run the reference corpus and prove intentional semantic differences only.",
+      "covered_checks": [
+        "R-0035-C-0572cab8fadf4ecb-1"
+      ]
+    },
+    "R-0036": {
+      "title": "M3 — Mod creation automation",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0020",
+        "R-0050"
+      ],
+      "source_paths": [
+        "crates/sdk/src/workflow.rs"
+      ],
+      "planned_paths": [
+        "crates/sdk/src/workflow.rs"
+      ],
+      "implementation_plan": "Connect full recipe automation and repeatable creation templates to the native engine.",
+      "verification_plan": "Resume interrupted generation and compare independently installed results for each template.",
+      "covered_checks": [
+        "R-0036-C-a92bf71662800d8f-1"
+      ]
+    },
+    "R-0037": {
+      "title": "M4 — Native asset development",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0011",
+        "R-0012",
+        "R-0013",
+        "R-0016",
+        "R-0048"
+      ],
+      "source_paths": [
+        "crates/library/src/pipeline.rs",
+        "crates/sdk/src/recipes.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs"
+      ],
+      "implementation_plan": "Deliver native art creation and optimization with provenance and explicit target validation.",
+      "verification_plan": "Rebuild the same assets from masters and compare renders, gameplay and package integrity.",
+      "covered_checks": [
+        "R-0037-C-a4b60412c475d9cc-1"
+      ]
+    },
+    "R-0038": {
+      "title": "M5 — Visual development studio",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0027",
+        "R-0056"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs"
+      ],
+      "implementation_plan": "Deliver interactive visual authoring with direct task access and meaningful live feedback.",
+      "verification_plan": "Create and validate content on native screens at multiple display scales without hidden actions.",
+      "covered_checks": [
+        "R-0038-C-1db606b4af9b4cff-1"
+      ]
+    },
+    "R-0039": {
+      "title": "M6 — Advanced parity",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0006",
+        "R-0069",
+        "R-0070"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/records.rs",
+        "crates/workshop-core/src/creation_kit.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/records.rs",
+        "crates/workshop-core/src/creation_kit.rs"
+      ],
+      "implementation_plan": "Close the versioned advanced editor and asset compatibility matrices.",
+      "verification_plan": "Replay matched native and reference workflows, checking independent output and behavior.",
+      "covered_checks": [
+        "R-0039-C-c52f8a4308d2036c-1"
+      ]
+    },
+    "R-0040": {
+      "title": "M7 — Full ecosystem maturity",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0030",
+        "R-0039",
+        "R-0079"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/testgrid.rs",
+        "spec/tool-registry.json"
+      ],
+      "implementation_plan": "Complete ecosystem support, documentation, migration and real-runtime parity.",
+      "verification_plan": "Reproduce supported game and tool combinations on clean installations and review unresolved exclusions.",
+      "covered_checks": [
+        "R-0040-C-f69939d4fb066b9a-1"
+      ]
+    },
+    "R-0041": {
+      "title": "18. Release and closeout requirements",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0032",
+        "R-0082"
+      ],
+      "source_paths": [
+        "crates/sdk/src/release.rs",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "planned_paths": [
+        "crates/sdk/src/release.rs"
+      ],
+      "implementation_plan": "Produce pinned, reproducible release artifacts, rights disclosures, installation guides and provenance.",
+      "verification_plan": "Rebuild independently, compare hashes, run smoke and rollback tests, inspect all release contents.",
+      "covered_checks": [
+        "R-0041-C-807807a2146b04af-1"
+      ]
+    },
+    "R-0042": {
+      "title": "19. Final vision",
+      "origin": "IIS r008 references/original-spec.txt sections 1–19 via references/requirement-map.json",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0001",
+        "R-0040"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "spec/PROJECT-COMPASS.md"
+      ],
+      "implementation_plan": "Unify creator, developer and automated workflows in one independently usable studio.",
+      "verification_plan": "Complete multi-game project journeys with reusable assets and clean distributable outcomes.",
+      "covered_checks": [
+        "R-0042-C-6e3be48a43f51b14-1"
+      ]
+    },
+    "R-0043": {
+      "title": "Canonical Rust architecture and typed operation contract",
+      "origin": "IIS r008 implementation extensions and original coverage map",
+      "release": 1,
+      "phase": 2,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0004",
+        "R-0029"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/lib.rs",
+        "crates/sdk/src/lib.rs",
+        "docs/third-party.md",
+        "scripts/dependency-inventory.ps1",
+        "spec/package-notices.json",
+        "docs/native-comparison.md"
+      ],
+      "current": "The offline license inventory resolved five configurations and matched 25 external notice files to 13 exact revisions. Verify the actual distributed components, transitive native code, final license decisions, backend isolation and costs.",
+      "implementation_plan": "Define backend selection, typed results, stable errors, service requests and production dependency inventory.",
+      "verification_plan": "Validate the schema and native-only behavior with missing adapters and audit transitive language or license obligations.",
+      "covered_checks": [
+        "R-0043-C-7a57ab5518b2d3a8-1",
+        "R-0043-C-1139d3be567d375e-1",
+        "R-0043-C-dafc7be003b24da7-1"
+      ]
+    },
+    "R-0044": {
+      "title": "Transactional workspace, output isolation and tool adapter safety",
+      "origin": "IIS r008 implementation extensions and original coverage map",
+      "release": 1,
+      "phase": 2,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0004"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/vault.rs",
+        "crates/library/src/fs.rs",
+        "crates/library/src/archive.rs",
+        "crates/library/tests/library.rs"
+      ],
+      "current": "Managed, linked and immutable assets share staged storage operations. Verify cross-tool locking, recovery from interrupted workflows and untouched game installations.",
+      "implementation_plan": "Use staged writes, conflict checks, output boundaries, lock ownership and durable recovery journals.",
+      "verification_plan": "Interrupt writes, replay stale input, verify original bytes and inspect isolated mod output and restore.",
+      "covered_checks": [
+        "R-0044-C-78b9056a28a5b4b6-1",
+        "R-0044-C-4ba51a551f698b19-1",
+        "R-0044-C-2feb1da28a1194ff-1",
+        "R-0044-C-422b130c88a51b00-1"
+      ]
+    },
+    "R-0045": {
+      "title": "Record schema, format intelligence and deterministic editing",
+      "origin": "IIS r008 implementation extensions and original coverage map",
+      "release": 3,
+      "phase": 8,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0043",
+        "R-0044"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/records.rs",
+        "crates/workshop-core/src/formats.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/records.rs",
+        "crates/workshop-core/src/formats.rs"
+      ],
+      "current": "The two issue records remain open. Read-only archive and artifact inspection provides a foundation for documented format work on owned data.",
+      "implementation_plan": "Build versioned record schemas, opaque field retention, deterministic serialization and merge-aware diffs.",
+      "verification_plan": "Run round trips, independent parsing and competing change scenarios including unknown fields.",
+      "covered_checks": [
+        "R-0045-C-f3932827d45b5dd9-1",
+        "R-0045-C-bf3751faa8b73967-1",
+        "R-0045-C-67b78d79724e0c9c-1"
+      ]
+    },
+    "R-0046": {
+      "title": "Game-specific capability and runtime test matrix",
+      "origin": "IIS r008 implementation extensions and original coverage map",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0003",
+        "R-0061"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/profile.rs",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "implementation_plan": "Bind test claims to game identity, capabilities, environment and independent evidence.",
+      "verification_plan": "Run a minimal mod for each runtime, then test drift, unsupported combinations and clean recovery.",
+      "covered_checks": [
+        "R-0046-C-db975bf4201383c1-1",
+        "R-0046-C-d286d8defb2f58f9-1",
+        "R-0046-C-9b89c87a35cc1341-1"
+      ]
+    },
+    "R-0047": {
+      "title": "Runtime-native mod SDK and data-driven authoring alternatives",
+      "origin": "IIS r008 implementation extensions and original coverage map",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0043",
+        "R-0061"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/runtime.rs",
+        "crates/workshop-core/src/profile.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Offer native and data-only authoring paths with declared SDK dependencies, setup and fallback behavior.",
+      "verification_plan": "Load exact supported builds and compare generated configuration, controls and packaging.",
+      "covered_checks": [
+        "R-0047-C-a1857dfad0347f1e-1",
+        "R-0047-C-71f35bb82a12785c-1",
+        "R-0047-C-62261719c7171c7b-1"
+      ]
+    },
+    "R-0048": {
+      "title": "Asset pipeline: author, preview, optimize, convert, validate",
+      "origin": "IIS r008 implementation extensions and original coverage map",
+      "release": 2,
+      "phase": 6,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0044",
+        "R-0084"
+      ],
+      "source_paths": [
+        "crates/library/src/pipeline.rs",
+        "crates/library/src/inspect.rs",
+        "crates/sdk/src/preview.rs",
+        "crates/sdk/src/recipes.rs",
+        "crates/library/src/geometry.rs",
+        "crates/library/src/documents.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs"
+      ],
+      "current": "File inspection, a bounded archive path, selected conversion tools and derivative links are present. The Windows tests produced two Blender mesh derivatives and a WebP image. The full target format and fidelity matrix is open.",
+      "implementation_plan": "Add a dry-run build graph for source inspection, preview, conversion, validation and selective application.",
+      "verification_plan": "Reproduce the specified asset examples and compare real geometry, materials, collision and undo.",
+      "covered_checks": [
+        "R-0048-C-538b94ed703e2b69-1",
+        "R-0048-C-ab5f64390244894d-1",
+        "R-0048-C-23bc796ebbc8a0de-1"
+      ]
+    },
+    "R-0049": {
+      "title": "Research registry, Academy and research-to-code loop",
+      "origin": "IIS r008 implementation extensions and original coverage map",
+      "release": 3,
+      "phase": 8,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0008",
+        "R-0022",
+        "R-0023",
+        "R-0024",
+        "R-0025"
+      ],
+      "source_paths": [
+        "spec/tool-registry.json",
+        "spec/tutorials.json",
+        "crates/workshop-core/src/knowledge.rs"
+      ],
+      "current": "The source registry and CLI can search, inspect and compare records. Execute the missing workflows and qualify exact distributions and results.",
+      "implementation_plan": "Link registry records to tested collision, quest and Starfield gameplay recipes with provenance.",
+      "verification_plan": "Audit every source row, show searchable matched comparisons and replay guide-derived projects.",
+      "covered_checks": [
+        "R-0049-C-14822108c31de967-1",
+        "R-0049-C-4ee9ec29238b6485-1",
+        "R-0049-C-70a1fe45ae8e2a3e-1"
+      ]
+    },
+    "R-0050": {
+      "title": "Workflow graph, agent tool safety and release pipeline",
+      "origin": "IIS r008 implementation extensions and original coverage map",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0005",
+        "R-0044",
+        "R-0049"
+      ],
+      "source_paths": [
+        "crates/sdk/src/workflow.rs",
+        "crates/sdk/src/broker.rs",
+        "crates/sdk/src/release.rs"
+      ],
+      "planned_paths": [
+        "crates/sdk/src/workflow.rs",
+        "crates/sdk/src/release.rs"
+      ],
+      "implementation_plan": "Persist dependency-aware work, approvals and release manifests across restarts and stale inputs.",
+      "verification_plan": "Interrupt a recipe, resume after conflict, validate agent authority and install the clean package.",
+      "covered_checks": [
+        "R-0050-C-5b582c3a703e1e6a-1",
+        "R-0050-C-6f58bddfbe05aa8d-1",
+        "R-0050-C-726dc86e23331611-1"
+      ]
+    },
+    "R-0051": {
+      "title": "Native workbench and illustrative interaction reference",
+      "origin": "IIS r008 implementation extensions and original coverage map",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0043",
+        "R-0054"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "crates/sdk/src/lib.rs",
+        "docs/qualification.md"
+      ],
+      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "implementation_plan": "Port interaction contracts from the supplied visual references into native persistent task controls.",
+      "verification_plan": "Inspect actual screens and test each action, shortcut, validation path, restart and keyboard traversal.",
+      "covered_checks": [
+        "R-0051-C-50f0747d8990574f-1",
+        "R-0051-C-62f17397eeeac507-1",
+        "R-0051-C-b060d4af7a236a1d-1"
+      ]
+    },
+    "R-0052": {
+      "title": "First vertical slice and complete execution convergence",
+      "origin": "IIS r008 implementation extensions and original coverage map",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0001",
+        "R-0030",
+        "R-0041"
+      ],
+      "source_paths": [
+        "spec/PROJECT-COMPASS.md",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "implementation_plan": "Preserve the original authoring slice and complete convergence after the earlier asset-library release.",
+      "verification_plan": "Produce independent artifacts and reopen every affected check on build or environment changes.",
+      "covered_checks": [
+        "R-0052-C-f4749e706edfadc5-1",
+        "R-0052-C-988e260f3ddadc27-1",
+        "R-0052-C-9adb343850136b01-1"
+      ]
+    },
+    "R-0053": {
+      "title": "Native UI quality, information density and ergonomic acceptance",
+      "origin": "IIS native visual integration and action-preservation contract",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0043"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs"
+      ],
+      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "implementation_plan": "Compare existing task geometry, density, accessibility, responsive behavior and focus before and after changes.",
+      "verification_plan": "Exercise the real application at representative widths and DPI, review independent screenshots and correct defects.",
+      "covered_checks": [
+        "R-0053-C-2d50f722957c9257-1",
+        "R-0053-C-10e5099364d28880-1",
+        "R-0053-C-6484eddd677a8d49-1",
+        "R-0053-C-e89139df040dc880-1",
+        "R-0053-C-3b748c11ff51540a-1"
+      ]
+    },
+    "R-0054": {
+      "title": "Preserve useful actions and direct access during UI refinement",
+      "origin": "IIS native visual integration and action-preservation contract",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0053"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs"
+      ],
+      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "implementation_plan": "Inventory direct actions, keyboard accelerators and task entry points before changing their placement.",
+      "verification_plan": "Compare counts and interaction effort on the actual build and restore missing or buried actions.",
+      "covered_checks": [
+        "R-0054-C-dae07f5c962e76ee-1",
+        "R-0054-C-00cad4409d00250d-1",
+        "R-0054-C-735ed8414cd1550a-1"
+      ]
+    },
+    "R-0055": {
+      "title": "Universal Mod Workshop host and game profiles",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 1,
+      "phase": 3,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0003",
+        "R-0043"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/profile.rs",
+        "crates/sdk/src/lib.rs",
+        "docs/qualification.md",
+        "docs/third-party.md"
+      ],
+      "current": "The shared profile enum distinguishes twelve targets. Capability-by-version checks, installation discovery and playable coverage remain open.",
+      "implementation_plan": "Expose one extensible game host with isolated version, project, tool and runtime contexts.",
+      "verification_plan": "Switch among installed games, exercise the same SDK call, add a test profile and audit runtime boundaries.",
+      "covered_checks": [
+        "R-0055-C-10d320dfe8a54f5d-1",
+        "R-0055-C-cbe780868eacb551-1",
+        "R-0055-C-2019e81cb1d96e28-1",
+        "R-0055-C-8c2edaab1498e669-1"
+      ]
+    },
+    "R-0056": {
+      "title": "Studio-grade authoring workspace and UX",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0051",
+        "R-0057",
+        "R-0060"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs"
+      ],
+      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "implementation_plan": "Integrate authoring, inspection and live feedback in a cohesive multi-pane native workspace.",
+      "verification_plan": "Complete an authoring and test loop with no lost context at multiple display scales.",
+      "covered_checks": [
+        "R-0056-C-a89f7abb4f5720cd-1",
+        "R-0056-C-ccb83a315121fcba-1",
+        "R-0056-C-47237e5831358b33-1"
+      ]
+    },
+    "R-0057": {
+      "title": "Universal dock manager and native detached windows",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0053"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "docs/qualification.md"
+      ],
+      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "implementation_plan": "Persist named layouts, tab groups, splits, detached windows and per-monitor restoration.",
+      "verification_plan": "Drag, detach, redock and restart multiple panes with changed monitor arrangements and DPI.",
+      "covered_checks": [
+        "R-0057-C-f8849f904ecaeff9-1",
+        "R-0057-C-6b957d45b6331e57-1",
+        "R-0057-C-a36f18afd2c6b2da-1"
+      ]
+    },
+    "R-0058": {
+      "title": "External tools: complete windowed applications and docked operation",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 9,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0057",
+        "R-0061"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "current": "Application discovery, registration, launch and working-copy controls are present. The development pass exercised 32 CLI probes and selected Blender, PhotoCraft and managed update paths. Verify every supported command and return path, authorized update and external docking separately.",
+      "implementation_plan": "Integrate compatible external editors as normal windows and supported docked views with explicit capability records.",
+      "verification_plan": "Exercise CK, CKPE, xEdit, Sims 4 Studio and Blender across DPI, input, dialogs and closure.",
+      "covered_checks": [
+        "R-0058-C-0e3f9b9296f22e43-1",
+        "R-0058-C-38a062ab1dbc8ca4-1",
+        "R-0058-C-eda959f1014b1647-1"
+      ]
+    },
+    "R-0059": {
+      "title": "Actual full running game viewport and play/edit/test modes",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0057",
+        "R-0061",
+        "R-0063"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Connect actual game windows to development modes, controls, focus and layout restoration.",
+      "verification_plan": "Launch, split, detach and reattach each named running game alongside real tools.",
+      "covered_checks": [
+        "R-0059-C-f043996af5c99379-1",
+        "R-0059-C-b99d5a377379bee7-1",
+        "R-0059-C-63890d48ef0b5ebe-1"
+      ]
+    },
+    "R-0060": {
+      "title": "Multi-view editing, scene selection and inspectable runtime state",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0059",
+        "R-0066"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Share stable live selections and editable properties between scenes, inspectors and running processes.",
+      "verification_plan": "Select a real object, validate an allowed change, reject an unsupported change and compare restored state.",
+      "covered_checks": [
+        "R-0060-C-0449cb7c7aa1310c-1",
+        "R-0060-C-2e46f8d927a72464-1",
+        "R-0060-C-563d09c3372155b3-1"
+      ]
+    },
+    "R-0061": {
+      "title": "Owned-game installation discovery, dev sandbox and restore",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 8,
+      "status": "pending",
+      "dependencies": [
+        "R-0044",
+        "R-0055"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/profile.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Detect owned installations and create isolated test profiles with safe save and pack handling.",
+      "verification_plan": "Exercise missing or incompatible installs, crash recovery and restoration with byte checks on originals.",
+      "covered_checks": [
+        "R-0061-C-62022c9236b4ee03-1",
+        "R-0061-C-59321bb2fd8d7b10-1",
+        "R-0061-C-7960683a43a1b921-1"
+      ]
+    },
+    "R-0062": {
+      "title": "Accelerated startup and continuous warm development session",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0061"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/runtime.rs",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Measure the launch path and retain only valid warm caches and reusable development sessions.",
+      "verification_plan": "Compare repeated cold and warm starts, then invalidate on game, dependency and configuration changes.",
+      "covered_checks": [
+        "R-0062-C-97f9570d17d16e85-1",
+        "R-0062-C-fe19efa3a23d1d8d-1",
+        "R-0062-C-274111b594c4478c-1"
+      ]
+    },
+    "R-0063": {
+      "title": "Runtime bridge, typed transport and capability discovery",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0043",
+        "R-0061"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/runtime.rs",
+        "crates/sdk/src/lib.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Negotiate per-process game capabilities and permitted mutations at defined synchronization points.",
+      "verification_plan": "Connect to a real authorized session, exercise lifecycle errors and prove safe state changes.",
+      "covered_checks": [
+        "R-0063-C-7dde357747232e02-1",
+        "R-0063-C-9af9abd7cb08f796-1",
+        "R-0063-C-802f6fb3ec7b8f2b-1"
+      ]
+    },
+    "R-0064": {
+      "title": "Live drag-and-drop asset authoring pipeline",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0048",
+        "R-0065",
+        "R-0066"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "crates/library/src/pipeline.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Map an asset drop to preview, target build, staged registration, live feedback and durable project changes.",
+      "verification_plan": "Try new and replacement assets across supported games, including failures, undo and recovery.",
+      "covered_checks": [
+        "R-0064-C-fe7b3436600b4f4c-1",
+        "R-0064-C-7e41d8b3bd090b37-1",
+        "R-0064-C-1ce837f15dfdd42d-1"
+      ]
+    },
+    "R-0065": {
+      "title": "Reload capability lattice, safe resource registration and fallbacks",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0063"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Classify updates by in-process refresh, registration, reload, staged restart or unavailable operation.",
+      "verification_plan": "Distinguish existing and new content using process identity, occupied resources, collisions and dependency failures.",
+      "covered_checks": [
+        "R-0065-C-56c3824a2e4b92fe-1",
+        "R-0065-C-ffd3669ed0dcdbb4-1",
+        "R-0065-C-7c854d4af7d6f211-1"
+      ]
+    },
+    "R-0066": {
+      "title": "Editor-to-game synchronization, timeline, transactions and undo",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0044",
+        "R-0065"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/runtime.rs",
+        "crates/sdk/src/workflow.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs",
+        "crates/sdk/src/workflow.rs"
+      ],
+      "implementation_plan": "Journal external edits and synchronization with per-class policies, debouncing, undo and conflicts.",
+      "verification_plan": "Edit a file twice, reconcile conflicts, undo and redo in both project and game, then restore after failure.",
+      "covered_checks": [
+        "R-0066-C-c503babe96690efe-1",
+        "R-0066-C-9b99f4ba4ae4310f-1",
+        "R-0066-C-683056223d1a92fc-1"
+      ]
+    },
+    "R-0067": {
+      "title": "Finished mods must never require Mod Workshop",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0046",
+        "R-0064"
+      ],
+      "source_paths": [
+        "crates/sdk/src/release.rs",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "planned_paths": [
+        "crates/sdk/src/release.rs"
+      ],
+      "implementation_plan": "Strip development-only dependencies and package each supported mod for ordinary game installation.",
+      "verification_plan": "Remove the studio and development bridge, inspect package contents and run each sample independently.",
+      "covered_checks": [
+        "R-0067-C-6f6ef6534bace53e-1",
+        "R-0067-C-6bed817389ded1e2-1",
+        "R-0067-C-3e5f77af7a73fcfe-1"
+      ]
+    },
+    "R-0068": {
+      "title": "Bethesda live runtime engine and xEdit integration",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0006",
+        "R-0065",
+        "R-0066"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/records.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/records.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Link Bethesda form identity, overrides and live scene changes with persistent plugin output.",
+      "verification_plan": "Run Skyrim, Fallout 4 and Starfield examples and compare temporary and durable identities after reload.",
+      "covered_checks": [
+        "R-0068-C-c9c486a74208d8da-1",
+        "R-0068-C-1298946a17900af0-1",
+        "R-0068-C-b895efe03416a85a-1"
+      ]
+    },
+    "R-0069": {
+      "title": "Complete native Creation Kit and CKPE parity without launching CK",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0007",
+        "R-0068"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/creation_kit.rs",
+        "crates/workshop-core/src/records.rs",
+        "crates/scene/src/lib.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/creation_kit.rs",
+        "crates/workshop-core/src/records.rs"
+      ],
+      "implementation_plan": "Implement the versioned CK and CKPE capability matrix natively while preserving external editor access.",
+      "verification_plan": "Create real world, quest, navigation and actor content, compare the reference output and launch ordinary editor sessions.",
+      "covered_checks": [
+        "R-0069-C-b55d47347dbbc202-1",
+        "R-0069-C-153b76200b3d0a53-1",
+        "R-0069-C-3aeee65f9bc11e7f-1"
+      ]
+    },
+    "R-0070": {
+      "title": "Bethesda runtime-focused vertical slices and fallback design",
+      "origin": "IIS universal runtime expansion and Bethesda authoring references",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0059",
+        "R-0068"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/runtime.rs",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Complete real Bethesda vertical slices with truthful support and fallback reporting for each build.",
+      "verification_plan": "Capture game behavior, package results and recovery paths independently for every primary game.",
+      "covered_checks": [
+        "R-0070-C-a04188d90ea7b20e-1",
+        "R-0070-C-26cf21d50d4f6b94-1"
+      ]
+    },
+    "R-0071": {
+      "title": "Sims 4 Workshop: project model, packs and native DBPF engine",
+      "origin": "IIS Sims 4 workspace brief and universal runtime research",
+      "release": 3,
+      "phase": 8,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0044",
+        "R-0055"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/workshop-core/src/formats.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/workshop-core/src/formats.rs"
+      ],
+      "current": "Sims4Foundry Alpha 11 and its historical test record are retained as an independent comparison. Native package authoring and real game parity remain open.",
+      "implementation_plan": "Implement DBPF indexing, opaque resource preservation, pack-aware queries and reversible merge workflows.",
+      "verification_plan": "Round-trip authorized fixtures, independently open packages and verify merged and split resource sets.",
+      "covered_checks": [
+        "R-0071-C-c43f8504860d3566-1",
+        "R-0071-C-9b99a661171393cc-1",
+        "R-0071-C-509312bef64262e3-1"
+      ]
+    },
+    "R-0072": {
+      "title": "Sims 4 CAS and character creation studio",
+      "origin": "IIS Sims 4 workspace brief and universal runtime research",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0071",
+        "R-0076"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/library/src/pipeline.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/library/src/pipeline.rs"
+      ],
+      "implementation_plan": "Author CAS assets from permitted masters with frame, age, texture, mesh and pack compatibility.",
+      "verification_plan": "Build clothing, register it in live CAS and test missing resources and compatibility variants.",
+      "covered_checks": [
+        "R-0072-C-a3fcb4d49adf273a-1",
+        "R-0072-C-501642d206cfc9e6-1",
+        "R-0072-C-744049dfe7ca4a68-1"
+      ]
+    },
+    "R-0073": {
+      "title": "Sims 4 Build/Buy, lot, objects, worlds and placement",
+      "origin": "IIS Sims 4 workspace brief and universal runtime research",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0071",
+        "R-0076"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/scene/src/lib.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/sims.rs"
+      ],
+      "implementation_plan": "Create functional Build/Buy objects, catalog entries, placement, rooms and tray exports.",
+      "verification_plan": "Register a new object live, use it in play, export a room and independently validate requirements.",
+      "covered_checks": [
+        "R-0073-C-8f8cfb76c2385197-1",
+        "R-0073-C-dec6a77d8eb036d2-1",
+        "R-0073-C-9a9535a4d51e891a-1"
+      ]
+    },
+    "R-0074": {
+      "title": "Sims 4 visual gameplay authoring and tuning engine",
+      "origin": "IIS Sims 4 workspace brief and universal runtime research",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0071",
+        "R-0076"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/sdk/src/workflow.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/sdk/src/workflow.rs"
+      ],
+      "implementation_plan": "Author gameplay tuning, references and patch-aware schema migrations with selective refresh.",
+      "verification_plan": "Exercise a trait, interaction and career in game, inspect patch diffs and verify safe refresh.",
+      "covered_checks": [
+        "R-0074-C-d4a283742e6134ad-1",
+        "R-0074-C-980dcc9bc7630553-1",
+        "R-0074-C-58278128419f31ff-1"
+      ]
+    },
+    "R-0075": {
+      "title": "Sims 4 script SDK, animations, audio and advanced creation",
+      "origin": "IIS Sims 4 workspace brief and universal runtime research",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0071",
+        "R-0076"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Support game-required script packaging, advanced animation, pose, rig and audio projects.",
+      "verification_plan": "Build and play a scripted project, test repeated reloads and verify unsupported edits fall back safely.",
+      "covered_checks": [
+        "R-0075-C-8d4eb76992890645-1",
+        "R-0075-C-17db956f5d4459fd-1",
+        "R-0075-C-f28b5a0daac2f7a0-1"
+      ]
+    },
+    "R-0076": {
+      "title": "Sims 4 live resource bridge and hot reload technology",
+      "origin": "IIS Sims 4 workspace brief and universal runtime research",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0063",
+        "R-0065",
+        "R-0071"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Implement tested Sims script, tuning, CAS and object registration capabilities with resource lineage.",
+      "verification_plan": "Validate genuinely new content in the same process plus malformed input, cache generation and rollback.",
+      "covered_checks": [
+        "R-0076-C-c9888f21d1a3a7c3-1",
+        "R-0076-C-b7dc6a42839bb210-1",
+        "R-0076-C-f134e6c6da29b362-1",
+        "R-0076-C-bba18ad6a88b16b2-1"
+      ]
+    },
+    "R-0077": {
+      "title": "Sims 4 test lab, safe saves and cross-patch QA",
+      "origin": "IIS Sims 4 workspace brief and universal runtime research",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0072",
+        "R-0073",
+        "R-0074",
+        "R-0075"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/sims.rs"
+      ],
+      "implementation_plan": "Run the Sims authoring suite across patch and pack combinations on protected test saves.",
+      "verification_plan": "Exercise valid and invalid packages with independent save integrity and compatibility reports.",
+      "covered_checks": [
+        "R-0077-C-24c9a8856812db11-1",
+        "R-0077-C-8102023af4e28c1f-1",
+        "R-0077-C-afd1fba823f5111c-1"
+      ]
+    },
+    "R-0078": {
+      "title": "Sims 4 resource and dependency health, project maintenance and publishing",
+      "origin": "IIS Sims 4 workspace brief and universal runtime research",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0071",
+        "R-0077"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/sdk/src/release.rs",
+        "crates/workshop-core/src/doctor.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "crates/sdk/src/release.rs",
+        "crates/workshop-core/src/doctor.rs"
+      ],
+      "implementation_plan": "Generate health, pack, conflict and release reports with reproducible local packaging.",
+      "verification_plan": "Open the final ZIP independently, test external tool behavior and compare manifest requirements to gameplay.",
+      "covered_checks": [
+        "R-0078-C-273e8f1f78d1baf7-1",
+        "R-0078-C-ce6142a27f00cb85-1",
+        "R-0078-C-9347f780fa92c4a1-1"
+      ]
+    },
+    "R-0079": {
+      "title": "Sims 4 complete tool parity and education",
+      "origin": "IIS Sims 4 workspace brief and universal runtime research",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0049",
+        "R-0078"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/sims.rs",
+        "spec/tool-registry.json",
+        "spec/tutorials.json"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/sims.rs"
+      ],
+      "current": "Sims4Foundry Alpha 11 and its historical test record are retained as an independent comparison. Native package authoring and real game parity remain open.",
+      "implementation_plan": "Close the Sims tool, creation workflow and education matrices against installed reference versions.",
+      "verification_plan": "Replay current sourced guides and compare all named capability groups and output quality.",
+      "covered_checks": [
+        "R-0079-C-07c0802d28f32c20-1",
+        "R-0079-C-8d9e0aacda1a4010-1",
+        "R-0079-C-312b9e45a0ed5b07-1"
+      ]
+    },
+    "R-0080": {
+      "title": "Unified CLI, API, agent automation and workshop-wide recipes",
+      "origin": "IIS cross-game runtime execution and delivery contract",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0005",
+        "R-0050",
+        "R-0076"
+      ],
+      "source_paths": [
+        "crates/sdk/src/lib.rs",
+        "crates/sdk/src/broker.rs",
+        "crates/sdk/src/workflow.rs"
+      ],
+      "planned_paths": [
+        "crates/sdk/src/workflow.rs"
+      ],
+      "current": "A native CLI and scoped MCP broker searched, acquired and opened asset records through common SDK functions. Prove operation parity, complete events, explicit authority, failure recovery and independent client installation.",
+      "implementation_plan": "Expose Bethesda and Sims recipes through the same CLI, API and agent contract.",
+      "verification_plan": "Run matching recipes without UI, exercising mismatched versions and interrupted or unauthorized operations.",
+      "covered_checks": [
+        "R-0080-C-2851f62f731c2e89-1",
+        "R-0080-C-d433a8400cba5a69-1",
+        "R-0080-C-4862e622aca7a832-1"
+      ]
+    },
+    "R-0081": {
+      "title": "Shared implementation milestones and dependency-aware concurrency",
+      "origin": "IIS cross-game runtime execution and delivery contract",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0030",
+        "R-0067",
+        "R-0080"
+      ],
+      "source_paths": [
+        "spec/PROJECT-COMPASS.md",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "implementation_plan": "Schedule shared work once and reconcile every original universal studio milestone and dependency.",
+      "verification_plan": "Audit complete scope, real playable slices, preserved features and matched performance.",
+      "covered_checks": [
+        "R-0081-C-40d319bc876374fb-1",
+        "R-0081-C-3ad3f440ad498c45-1",
+        "R-0081-C-658c1364f75e0cea-1"
+      ]
+    },
+    "R-0082": {
+      "title": "Full universal studio convergence, runtime proof and delivery",
+      "origin": "IIS cross-game runtime execution and delivery contract",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0070",
+        "R-0079",
+        "R-0081"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/testgrid.rs",
+        "crates/sdk/src/release.rs"
+      ],
+      "planned_paths": [
+        "crates/sdk/src/release.rs"
+      ],
+      "implementation_plan": "Collect native product, runtime, migration and standalone evidence against one release identity.",
+      "verification_plan": "Replay clean user journeys, inspect every open gap and repeat obsolete evidence before sign-off.",
+      "covered_checks": [
+        "R-0082-C-2a1b309d8ff3e612-1",
+        "R-0082-C-e469427ede0caf81-1",
+        "R-0082-C-0c190414a300820f-1"
+      ]
+    },
+    "R-0083": {
+      "title": "Canonical Mod Workshop repository and zero-loss consolidation",
+      "origin": "Revision 3 consolidation, migration baseline and Asset Library concept",
+      "release": 1,
+      "phase": 1,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0002"
+      ],
+      "source_paths": [
+        "spec/MIGRATION-BASELINE.md",
+        "crates/workshop-core/src/lib.rs"
+      ],
+      "current": "Source inventories and historical migration decisions survive. Compare exact retained fixtures and unresolved branches, pull requests and independently maintained projects.",
+      "implementation_plan": "Map legacy workspaces and preserved histories onto the canonical Rust project with explicit parity owners.",
+      "verification_plan": "Check pinned revisions and recovery coverage and compare all legacy outcomes before authorized retirement.",
+      "covered_checks": [
+        "R-0083-C-d5b05e6f54dde376-1",
+        "R-0083-C-0c570142a2f85589-1",
+        "R-0083-C-1672c0522408fa2f-1"
+      ]
+    },
+    "R-0084": {
+      "title": "Universal non-destructive asset vault (first-class product)",
+      "origin": "Revision 3 consolidation, migration baseline and Asset Library concept",
+      "release": 1,
+      "phase": 3,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0044"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/vault.rs",
+        "crates/library/src/lib.rs",
+        "crates/library/src/export.rs",
+        "crates/library/tests/library.rs",
+        "docs/third-party.md"
+      ],
+      "current": "Managed imports, linked files, content hashes, metadata history, relinking and restoration exist. Exercise the complete multi-root, portability and independent recovery matrix.",
+      "implementation_plan": "Preserve immutable bytes, deduplicate by identity, retain source history and separate working and target assets.",
+      "verification_plan": "Import equal bytes twice, change one version, regenerate another target and verify the original hash after restore.",
+      "covered_checks": [
+        "R-0084-C-9f7d37fb61ec0e37-1",
+        "R-0084-C-46a181867ddd8d3e-1",
+        "R-0084-C-357ec7ba9ed46169-1"
+      ]
+    },
+    "R-0085": {
+      "title": "Quality-aware cross-game asset build pipeline",
+      "origin": "Revision 3 consolidation, migration baseline and Asset Library concept",
+      "release": 2,
+      "phase": 7,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0048",
+        "R-0084"
+      ],
+      "source_paths": [
+        "crates/library/src/pipeline.rs",
+        "crates/library/src/export.rs",
+        "crates/sdk/src/recipes.rs",
+        "crates/sdk/tests/workstation.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs"
+      ],
+      "current": "File inspection, a bounded archive path, selected conversion tools and derivative links are present. The Windows tests produced two Blender mesh derivatives and a WebP image. The full target format and fidelity matrix is open.",
+      "implementation_plan": "Build fidelity-aware target variants from a single master using versioned recipes and cache keys.",
+      "verification_plan": "Compare multiple target formats, measure losses, alter inputs and prove selective deterministic regeneration.",
+      "covered_checks": [
+        "R-0085-C-f5d21aedf6dc63a8-1",
+        "R-0085-C-b9b6d1e299cd52f3-1",
+        "R-0085-C-690fc9aecf307e35-1"
+      ]
+    },
+    "R-0086": {
+      "title": "Gorgeous universal Asset Library and scene integration",
+      "origin": "Revision 3 consolidation, migration baseline and Asset Library concept",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0051",
+        "R-0084"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "crates/library/src/lib.rs",
+        "crates/sdk/src/preview.rs",
+        "docs/qualification.md",
+        "apps/studio/src/panels.rs",
+        "crates/sdk/src/bundles.rs"
+      ],
+      "current": "A Direct3D 12 preview rendered a 21,900-triangle scene and changed after orbit and wireframe requests. Texture and waveform paths were exercised. Verify every media class, interactive controls, comparative visual quality and large-library behavior.",
+      "implementation_plan": "Build native library browsing, search, inspection, version comparison and non-destructive placement.",
+      "verification_plan": "Exercise the full collection, keyboard paths, placement and multiple monitors against real assets.",
+      "covered_checks": [
+        "R-0086-C-7555dfabac47f090-1",
+        "R-0086-C-c4d94ab624b8f19a-1"
+      ]
+    },
+    "R-0087": {
+      "title": "Original game development workspace",
+      "origin": "Revision 3 consolidation, migration baseline and Asset Library concept",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0048",
+        "R-0056"
+      ],
+      "source_paths": [
+        "crates/scene/src/lib.rs",
+        "crates/sdk/src/lib.rs",
+        "apps/studio/src/ui.rs",
+        "docs/qualification.md",
+        "docs/scene-sdk.md"
+      ],
+      "current": "The harbor scene ran through the common Rust simulation on desktop and WebAssembly with WebGPU and WebGL paths exercised. Full visual authoring, renderer transitions, gameplay and deployment remain open.",
+      "implementation_plan": "Share scene, build and workflow services with original game projects and standalone exports.",
+      "verification_plan": "Create and independently play a small original game without studio dependencies.",
+      "covered_checks": [
+        "R-0087-C-8a3c3f65a87a3b31-1",
+        "R-0087-C-3f5d436b3dbc2835-1",
+        "R-0087-C-f554120e3c87de0a-1"
+      ]
+    },
+    "R-0088": {
+      "title": "Gorgeous live wiki and durable knowledge base",
+      "origin": "Revision 3 consolidation, migration baseline and Asset Library concept",
+      "release": 1,
+      "phase": 5,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0108"
+      ],
+      "source_paths": [
+        "docs/wiki/Home.md",
+        "spec/PROJECT-COMPASS.md"
+      ],
+      "current": "Checked-in wiki sources and public historical pages exist. The current local development record has no matching publication or release proof.",
+      "implementation_plan": "Keep checked-in help and publishable wiki navigation aligned to real supported features and evidence.",
+      "verification_plan": "Compare actual remote pages and links to the accepted source revision once publication is authorized.",
+      "covered_checks": [
+        "R-0088-C-23d7868ccabe46d5-1",
+        "R-0088-C-325babc581008972-1"
+      ]
+    },
+    "R-0089": {
+      "title": "Unified implementation progression and evidence after consolidation",
+      "origin": "Revision 3 consolidation, migration baseline and Asset Library concept",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0082",
+        "R-0083",
+        "R-0087",
+        "R-0088"
+      ],
+      "source_paths": [
+        "spec/PROJECT-COMPASS.md",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "implementation_plan": "Converge migrated projects with native library, games and durable documentation checkpoints.",
+      "verification_plan": "Audit every retained clause and collect clean runtime, preservation and performance evidence.",
+      "covered_checks": [
+        "R-0089-C-36243f0e4254770f-1",
+        "R-0089-C-302e7a7884fa1942-1"
+      ]
+    },
+    "R-0090": {
+      "title": "Canonical Noxviola browser technology across the portfolio",
+      "origin": "Revision 4 shared browser decision and Noxviola integration contract",
+      "release": 1,
+      "phase": 1,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0002"
+      ],
+      "source_paths": [
+        "spec/NOXVIOLA-CONSOLIDATION.md",
+        "apps/cli/src/browser.rs",
+        "crates/sdk/src/browser.rs",
+        "scripts/build-browser.ps1"
+      ],
+      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. Docking, site compatibility, privacy isolation and restoration remain open.",
+      "implementation_plan": "Pin the shared Noxviola contract and classify local integration and upstream responsibilities.",
+      "verification_plan": "Verify source, license and last-known compatible path before switching browser revisions.",
+      "covered_checks": [
+        "R-0090-C-0f583500659ecbc5-1",
+        "R-0090-C-46b4d1f9394ae6c6-1"
+      ]
+    },
+    "R-0091": {
+      "title": "Bidirectional browser contribution and consumer customization",
+      "origin": "Revision 4 shared browser decision and Noxviola integration contract",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0090"
+      ],
+      "source_paths": [
+        "spec/NOXVIOLA-CONSOLIDATION.md",
+        "apps/cli/src/browser.rs",
+        "crates/sdk/src/browser.rs"
+      ],
+      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. Docking, site compatibility, privacy isolation and restoration remain open.",
+      "implementation_plan": "Separate reusable upstream browser work from host-specific controls, styles and authorization.",
+      "verification_plan": "Compare consumer inventories and independently test sanitized changes against the shared owner before submission.",
+      "covered_checks": [
+        "R-0091-C-bc549db5cf4880ec-1",
+        "R-0091-C-9d83539b1655f9fe-1"
+      ]
+    },
+    "R-0092": {
+      "title": "Dockable native Noxviola browser inside Workshop",
+      "origin": "Revision 4 shared browser decision and Noxviola integration contract",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0057",
+        "R-0090"
+      ],
+      "source_paths": [
+        "apps/cli/src/browser.rs",
+        "apps/studio/src/ui.rs",
+        "crates/sdk/src/browser.rs",
+        "docs/qualification.md"
+      ],
+      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. Docking, site compatibility, privacy isolation and restoration remain open.",
+      "implementation_plan": "Dock the actual Noxviola renderer in native panels with source-aware navigation and transfer handoff.",
+      "verification_plan": "Open a real source in a docked view, detach and restore, then inspect clean exports.",
+      "covered_checks": [
+        "R-0092-C-08456f1b473dbdea-1",
+        "R-0092-C-037b80eeb73bac7c-1",
+        "R-0092-C-fb56832921a8ad72-1"
+      ]
+    },
+    "R-0093": {
+      "title": "Browser identity, portable state and security",
+      "origin": "Revision 4 shared browser decision and Noxviola integration contract",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0090"
+      ],
+      "source_paths": [
+        "apps/cli/src/browser.rs",
+        "crates/sdk/src/lib.rs",
+        "crates/sdk/src/accounts.rs",
+        "docs/qualification.md",
+        "apps/cli/src/account.rs",
+        "crates/sdk/src/directory.rs",
+        "spec/account-routes.json",
+        "docs/account-sources.md",
+        "crates/sdk/src/lab.rs"
+      ],
+      "current": "The provider directory separates 100 public account destinations and nine library routes from authenticated operations. The optional GitHub CLI bridge recognized an existing account across processes and checked Maki repository state. Fresh setup, multi-site login, account isolation, consent, expiration and revocation remain open.",
+      "implementation_plan": "Use isolated browser identities with scoped session continuity, revocation and explicit handoff controls.",
+      "verification_plan": "Verify two consumers and two identities across restart and removal with no sensitive data in logs or exports.",
+      "covered_checks": [
+        "R-0093-C-795728eaa1acee6f-1",
+        "R-0093-C-ca25e26240dc1db4-1"
+      ]
+    },
+    "R-0094": {
+      "title": "Evidence-backed native browser promotion and cross-repo rollout",
+      "origin": "Revision 4 shared browser decision and Noxviola integration contract",
+      "release": 1,
+      "phase": 5,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0091",
+        "R-0092",
+        "R-0093"
+      ],
+      "source_paths": [
+        "apps/cli/src/browser.rs",
+        "spec/NOXVIOLA-CONSOLIDATION.md",
+        "crates/workshop-core/src/testgrid.rs",
+        "scripts/build-browser.ps1",
+        "crates/sdk/tests/acceptance.rs",
+        "docs/qualification.md"
+      ],
+      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. Docking, site compatibility, privacy isolation and restoration remain open.",
+      "implementation_plan": "Qualify browser integration against the exact shared build, compatibility matrix and rollback path.",
+      "verification_plan": "Record build and CI identity plus native rendering, persistence, transfer and cleanup results.",
+      "covered_checks": [
+        "R-0094-C-80ce1b14e899914d-1",
+        "R-0094-C-623e936cbe33aecd-1"
+      ]
+    },
+    "R-0095": {
+      "title": "Flagship universal Asset Discovery workspace",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0084",
+        "R-0097"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "crates/discovery/src/lib.rs",
+        "docs/source-integrations.md",
+        "apps/studio/src/panels.rs"
+      ],
+      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "implementation_plan": "Connect the discovery grid, list, filters and inspector to normalized provider records and visible source errors.",
+      "verification_plan": "Inspect live native cards, metadata, focus, responsive layout and navigation across multiple sources.",
+      "covered_checks": [
+        "R-0095-C-00a6413784e9b9ca-1",
+        "R-0095-C-0e8b13b38b75eaab-1",
+        "R-0095-C-86f9c61605dd6916-1"
+      ]
+    },
+    "R-0096": {
+      "title": "Exhaustive ongoing source coverage and provider registry",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 3,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0008",
+        "R-0107"
+      ],
+      "source_paths": [
+        "spec/asset-source-registry.json",
+        "apps/cli/src/catalog.rs",
+        "spec/fixtures/fgda-v2026.12.01.json",
+        "docs/source-integrations.md",
+        "crates/discovery/src/manual.rs",
+        "spec/account-routes.json",
+        "docs/account-sources.md"
+      ],
+      "current": "The compiled adapter list, 287 named providers and 463 publisher records are reconciled for offline lookup. Offline provenance covers 16 public sources with 15 supported listing patterns. Resolve outstanding leads and verify each further capability separately.",
+      "implementation_plan": "Reconcile provider identities, aliases, availability, documentation and pinned directory records.",
+      "verification_plan": "Compare every retained source path to the pinned feed and test additions, unavailable sites and partial coverage.",
+      "covered_checks": [
+        "R-0096-C-d8cdebe6cb6abdd3-1",
+        "R-0096-C-6e5d69ab52225d65-1",
+        "R-0096-C-336456fafd95689f-1"
+      ]
+    },
+    "R-0097": {
+      "title": "Canonical shared acquisition engine — no scraper or browser fork",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 3,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0043",
+        "R-0090"
+      ],
+      "source_paths": [
+        "crates/discovery/src/lib.rs",
+        "crates/discovery/src/http.rs",
+        "apps/cli/src/browser.rs",
+        "docs/source-integrations.md",
+        "crates/discovery/tests/live.rs"
+      ],
+      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "implementation_plan": "Use shared transport and account boundaries for documented API connectors and permitted browser handoffs.",
+      "verification_plan": "Test real public queries, error states, transfer handoff and exact shared-owner provenance.",
+      "covered_checks": [
+        "R-0097-C-81b38b01823489d1-1",
+        "R-0097-C-34d604ae18690945-1",
+        "R-0097-C-d1d3da8b979be09f-1"
+      ]
+    },
+    "R-0098": {
+      "title": "Full-fidelity asset identity, offer and rights ledger",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 3,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0084",
+        "R-0107"
+      ],
+      "source_paths": [
+        "crates/library/src/model.rs",
+        "crates/discovery/src/lib.rs",
+        "docs/source-integrations.md",
+        "crates/discovery/src/manual.rs"
+      ],
+      "current": "Assets retain source and technical fields with managed metadata editing. Compare each required field, unknowns, alternate sources, rights and usage history to independent evidence.",
+      "implementation_plan": "Represent listing, creator, offer, file, license and reuse observations separately from content hashes.",
+      "verification_plan": "Compare identical bytes from different stores and verify source, date and per-file rights stay independent.",
+      "covered_checks": [
+        "R-0098-C-63fa8a46c09b6237-1",
+        "R-0098-C-602116417d8c783e-1",
+        "R-0098-C-ec12f12ccbca1e25-1"
+      ]
+    },
+    "R-0099": {
+      "title": "Agent-first acquisition, selection and project integration",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0005",
+        "R-0097",
+        "R-0098"
+      ],
+      "source_paths": [
+        "crates/sdk/src/broker.rs",
+        "crates/sdk/src/lib.rs",
+        "apps/studio/src/ui.rs",
+        "crates/sdk/tests/acceptance.rs",
+        "docs/source-integrations.md"
+      ],
+      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "implementation_plan": "Route human and agent selection, preview and approved acquisition through the same policy checks.",
+      "verification_plan": "Run one real user and agent path, then test stale terms, restricted actions and unsupported sources.",
+      "covered_checks": [
+        "R-0099-C-1541bef9b0a37996-1",
+        "R-0099-C-c4790d7242a6f676-1",
+        "R-0099-C-a0a16f10edfb0607-1"
+      ]
+    },
+    "R-0100": {
+      "title": "Free, owned, paid and subscription purchase control",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0093",
+        "R-0098"
+      ],
+      "source_paths": [
+        "crates/sdk/src/broker.rs",
+        "crates/discovery/src/lib.rs",
+        "crates/sdk/src/accounts.rs",
+        "docs/qualification.md"
+      ],
+      "current": "Acquisition is limited to supported public paths. Authenticated ownership, claims, quotes, paid and subscription flows remain unqualified.",
+      "implementation_plan": "Separate free, owned, claim, subscription and paid routes with explicit quote and approval boundaries.",
+      "verification_plan": "Exercise synthetic decisions and prove any authorized real purchase independently without exposing payment or account data.",
+      "covered_checks": [
+        "R-0100-C-49f5d24cce5388bd-1",
+        "R-0100-C-7ebc19d3fe62c030-1",
+        "R-0100-C-1540b419256e42f0-1"
+      ]
+    },
+    "R-0101": {
+      "title": "Immutable acquisition pipeline into the existing Asset Library",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0084",
+        "R-0097",
+        "R-0098"
+      ],
+      "source_paths": [
+        "crates/discovery/src/transfer.rs",
+        "crates/library/src/archive.rs",
+        "crates/library/src/lib.rs",
+        "docs/source-integrations.md",
+        "crates/discovery/tests/live.rs",
+        "apps/studio/src/queue.rs"
+      ],
+      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "implementation_plan": "Stage, verify, extract and register authorized files with resumable work and safe private storage.",
+      "verification_plan": "Download a permitted original, interrupt and resume, test changed content and confirm byte-exact recovery.",
+      "covered_checks": [
+        "R-0101-C-5de0eaffbd6776eb-1",
+        "R-0101-C-7eb75c6b6d251f90-1",
+        "R-0101-C-b47e9091a65b54af-1"
+      ]
+    },
+    "R-0102": {
+      "title": "Creator and mature-rated content source handling",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0096",
+        "R-0098"
+      ],
+      "source_paths": [
+        "spec/asset-source-registry.json",
+        "apps/cli/src/catalog.rs",
+        "apps/studio/src/ui.rs",
+        "crates/discovery/src/manual.rs",
+        "crates/sdk/src/lab.rs",
+        "crates/sdk/src/provenance.rs",
+        "crates/sdk/src/directory.rs"
+      ],
+      "current": "Three restricted site identities require individual opt-in. Official account entry routes, local intake and private search are separate from public discovery. Verify first-party sessions, user-controlled revocation, isolation across all public surfaces and complete export rules.",
+      "implementation_plan": "Separate mature provider visibility, creator rights, opt-in controls and restricted private content.",
+      "verification_plan": "Verify safe defaults, explicit opt-in and removal with permitted metadata and rights-aware fixtures.",
+      "covered_checks": [
+        "R-0102-C-a3a8e99d2de1c631-1",
+        "R-0102-C-bea8f8353a133299-1"
+      ]
+    },
+    "R-0103": {
+      "title": "Asset preview, compare and creator-ready quality analysis",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0086",
+        "R-0095"
+      ],
+      "source_paths": [
+        "crates/sdk/src/preview.rs",
+        "apps/studio/src/ui.rs",
+        "crates/sdk/src/model.wgsl",
+        "crates/sdk/tests/acceptance.rs",
+        "crates/sdk/src/bundles.rs",
+        "apps/cli/src/preview.rs"
+      ],
+      "current": "A Direct3D 12 preview rendered a 21,900-triangle scene and changed after orbit and wireframe requests. Texture and waveform paths were exercised. Verify every media class, interactive controls, comparative visual quality and large-library behavior.",
+      "implementation_plan": "Add media-specific previews, comparison, quality reporting, accessibility controls and target-aware placement.",
+      "verification_plan": "Play and inspect real assets across each class and compare authorized results in projects.",
+      "covered_checks": [
+        "R-0103-C-d8e087d66eb9e5a1-1",
+        "R-0103-C-2552cd2e76ec598d-1",
+        "R-0103-C-77d4fc315aae43e2-1"
+      ]
+    },
+    "R-0104": {
+      "title": "Full application creation and supported application modification profile",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0048",
+        "R-0056"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "crates/sdk/src/lib.rs",
+        "crates/sdk/src/release.rs"
+      ],
+      "planned_paths": [
+        "crates/sdk/src/release.rs"
+      ],
+      "current": "The current SDK exposes library and project services. Original desktop application authoring and web or mobile packaging remain open.",
+      "implementation_plan": "Reuse the same asset and build graph for original applications and explicitly supported modifications.",
+      "verification_plan": "Produce an independent desktop app and validate representative web, mobile and supported modification workflows.",
+      "covered_checks": [
+        "R-0104-C-6bbaf9bf4b66d9b0-1",
+        "R-0104-C-b5e08222614b31e7-1",
+        "R-0104-C-d912320c48cde504-1"
+      ]
+    },
+    "R-0105": {
+      "title": "Shared scraper efficiency, cache, streaming and full result completeness",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 5,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0095",
+        "R-0097"
+      ],
+      "source_paths": [
+        "crates/discovery/src/lib.rs",
+        "crates/discovery/src/http.rs",
+        "apps/studio/src/ui.rs",
+        "crates/library/tests/paging.rs",
+        "crates/library/tests/throughput.rs"
+      ],
+      "current": "Provider search and result delivery are present. Compare completeness and latency at scale and test overlapping users and cancellation.",
+      "implementation_plan": "Stream and cache complete results with duplicate-request coalescing and virtualized visible rows.",
+      "verification_plan": "Measure cold and warm result timing, verify every matching identity remains reachable and replay failures.",
+      "covered_checks": [
+        "R-0105-C-8084acfdb4e3917b-1",
+        "R-0105-C-388c78107e0ef157-1",
+        "R-0105-C-8d6e400098dcc2ef-1"
+      ]
+    },
+    "R-0106": {
+      "title": "Proven vertical slices, integration and release gates",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0089",
+        "R-0094",
+        "R-0099",
+        "R-0100",
+        "R-0101",
+        "R-0103",
+        "R-0104",
+        "R-0105"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/testgrid.rs",
+        "crates/sdk/src/release.rs"
+      ],
+      "planned_paths": [
+        "crates/sdk/src/release.rs"
+      ],
+      "implementation_plan": "Consolidate all earlier acceptance and acquisition workflows against the actual deliverable.",
+      "verification_plan": "Inspect native build, source, independent game and app exports, transactions and release evidence.",
+      "covered_checks": [
+        "R-0106-C-ec12facb0de20523-1",
+        "R-0106-C-a8dce12e946b6652-1",
+        "R-0106-C-4f11d25ae8d18a32-1"
+      ]
+    },
+    "R-0107": {
+      "title": "Source registry semantics and implementation-grade interface contracts",
+      "origin": "Revision 5 Asset Discovery research, provider registry and prototype",
+      "release": 1,
+      "phase": 2,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0043"
+      ],
+      "source_paths": [
+        "spec/asset-source-registry.json",
+        "apps/cli/src/catalog.rs",
+        "crates/sdk/src/lib.rs",
+        "docs/source-integrations.md",
+        "crates/discovery/tests/live.rs",
+        "crates/discovery/src/manual.rs",
+        "spec/account-routes.json",
+        "crates/sdk/src/directory.rs"
+      ],
+      "current": "The compiled adapter list, 287 named providers and 463 publisher records are reconciled for offline lookup. Offline provenance covers 16 public sources with 15 supported listing patterns. Resolve outstanding leads and verify each further capability separately.",
+      "implementation_plan": "Define stable provider, operation and result semantics without translating leads into runtime support.",
+      "verification_plan": "Validate identities, metadata shape, per-operation coverage and consistent API projections.",
+      "covered_checks": [
+        "R-0107-C-6de92d45ff981223-1",
+        "R-0107-C-c8b84ace5f258b92-1"
+      ]
+    },
+    "R-0108": {
+      "title": "Project Compass, single-source organization and zero-loss continuity",
+      "origin": "Revision 6 Project Compass, Tool Lab research and comparison contracts",
+      "release": 1,
+      "phase": 1,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0002"
+      ],
+      "source_paths": [
+        "spec/PROJECT-COMPASS.md",
+        "spec/EXECUTION-INDEX.json"
+      ],
+      "current": "All historical clauses and IDs are present. The private r008 intake and dependency structure passed. Published projections and unavailable records still need confirmation.",
+      "implementation_plan": "Maintain a single index, source plan and evidence trail with explicit supersession and resume instructions.",
+      "verification_plan": "Trace every existing ID forward and test recovery from an interrupted or invalidated checkpoint.",
+      "covered_checks": [
+        "R-0108-C-79d1340e8b189908-1",
+        "R-0108-C-8f154b83dbd1beeb-1",
+        "R-0108-C-89656bd83ba9eff6-1"
+      ]
+    },
+    "R-0109": {
+      "title": "Canonical Tool Lab and continuous comparative research",
+      "origin": "Revision 6 Project Compass, Tool Lab research and comparison contracts",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0008",
+        "R-0096"
+      ],
+      "source_paths": [
+        "spec/tool-registry.json",
+        "apps/cli/src/tool_lab.rs",
+        "apps/studio/src/ui.rs",
+        "docs/native-comparison.md",
+        "docs/third-party.md"
+      ],
+      "current": "The source registry and CLI can search, inspect and compare records. Execute the missing workflows and qualify exact distributions and results.",
+      "implementation_plan": "Expose one comparison registry with dated source status, matched workflows and evidence requirements.",
+      "verification_plan": "Check identities and aliases, perform a dated source review and compare native, CLI and agent results.",
+      "covered_checks": [
+        "R-0109-C-63c6f79b526c6bb3-1",
+        "R-0109-C-cc8ba624aeb6012e-1",
+        "R-0109-C-708cbd9c2587a96c-1"
+      ]
+    },
+    "R-0110": {
+      "title": "Release Doctor and SkyrimModToolkit parity-plus",
+      "origin": "Revision 6 Project Compass, Tool Lab research and comparison contracts",
+      "release": 3,
+      "phase": 10,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0014",
+        "R-0019"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/doctor.rs",
+        "spec/tool-registry.json"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/doctor.rs"
+      ],
+      "current": "Tool records preserve comparison targets. Installed releases, equal-work measurements, matched outputs and independent project tests are still required.",
+      "implementation_plan": "Compare release checks, Papyrus, dialogue and construction workflows with authorized SkyrimModToolkit fixtures.",
+      "verification_plan": "Run the four modules on the same projects and compare reports, repairs, plan schema and resulting content.",
+      "covered_checks": [
+        "R-0110-C-44981f26fbea43fd-1",
+        "R-0110-C-b4889398f460cbdc-1",
+        "R-0110-C-9c2b10fc8e3116ae-1",
+        "R-0110-C-02f37a27d7e19482-1"
+      ]
+    },
+    "R-0111": {
+      "title": "Runtime inspection, asset preview, save diagnostics and load acceleration challengers",
+      "origin": "Revision 6 Project Compass, Tool Lab research and comparison contracts",
+      "release": 3,
+      "phase": 10,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0019",
+        "R-0062",
+        "R-0065"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/doctor.rs",
+        "crates/workshop-core/src/testgrid.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/doctor.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "current": "Tool records preserve comparison targets. Installed releases, equal-work measurements, matched outputs and independent project tests are still required.",
+      "implementation_plan": "Compare inspection, asset previews, save diagnostics and warm loading with matched real workloads.",
+      "verification_plan": "Capture live selections, save round trips and repeated launch comparisons with original state protected.",
+      "covered_checks": [
+        "R-0111-C-55d9e5dd29977355-1",
+        "R-0111-C-da0ed262172dcbdc-1",
+        "R-0111-C-388f58566a5a1810-1",
+        "R-0111-C-c23298d3d4f6868c-1"
+      ]
+    },
+    "R-0112": {
+      "title": "Contemporary authoring rivals, Sims 4, app and game workflow parity",
+      "origin": "Revision 6 Project Compass, Tool Lab research and comparison contracts",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0070",
+        "R-0079",
+        "R-0087",
+        "R-0104"
+      ],
+      "source_paths": [
+        "spec/tool-registry.json",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "current": "Tool records preserve comparison targets. Installed releases, equal-work measurements, matched outputs and independent project tests are still required.",
+      "implementation_plan": "Compare contemporary editors and creator workflows across Bethesda, Sims, original games and apps.",
+      "verification_plan": "Build equivalent projects, inspect clean outputs and test authorized publication drafts without sending.",
+      "covered_checks": [
+        "R-0112-C-3dbc2414096a6285-1",
+        "R-0112-C-2f106e6805e53f5d-1",
+        "R-0112-C-bc9f48e73793604a-1",
+        "R-0112-C-278c02b2b3a4fe22-1"
+      ]
+    },
+    "R-0113": {
+      "title": "Competitive benchmark receipts and release qualification",
+      "origin": "Revision 6 Project Compass, Tool Lab research and comparison contracts",
+      "release": 3,
+      "phase": 12,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0109",
+        "R-0110",
+        "R-0111",
+        "R-0112"
+      ],
+      "source_paths": [
+        "spec/tool-registry.json",
+        "crates/workshop-core/src/testgrid.rs",
+        "docs/native-comparison.md"
+      ],
+      "current": "Tool records preserve comparison targets. Installed releases, equal-work measurements, matched outputs and independent project tests are still required.",
+      "implementation_plan": "Record comparative outcomes, rights and environment fingerprints with automatic stale-proof detection.",
+      "verification_plan": "Repeat comparable independent runs, change an input and verify affected evidence is reopened.",
+      "covered_checks": [
+        "R-0113-C-f96cca90cbf4af26-1",
+        "R-0113-C-d0217a23d19a79d4-1",
+        "R-0113-C-5a0be493238b20c0-1"
+      ]
+    },
+    "R-0114": {
+      "title": "Useful, beautiful and synchronized engineering documentation",
+      "origin": "Revision 6 Project Compass, Tool Lab research and comparison contracts",
+      "release": 1,
+      "phase": 5,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0088",
+        "R-0109"
+      ],
+      "source_paths": [
+        "docs/wiki/Home.md",
+        "spec/tool-registry.json",
+        "spec/PROJECT-COMPASS.md"
+      ],
+      "current": "Checked-in wiki sources and public historical pages exist. The current local development record has no matching publication or release proof.",
+      "implementation_plan": "Generate consistent navigation, coverage counts, links, source caveats and task-oriented getting-started material.",
+      "verification_plan": "Follow source and published paths as a newcomer, checking commands and evidence against actual results.",
+      "covered_checks": [
+        "R-0114-C-21252914114be7c7-1",
+        "R-0114-C-f0b56b36eeb2d6ee-1"
+      ]
+    },
+    "R-0115": {
+      "title": "Minecraft Workshop: full Java, Bedrock and server authoring",
+      "origin": "Revision 7 block-game research, Enderloom crosswalk and profile matrix",
+      "release": 3,
+      "phase": 10,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0055",
+        "R-0117",
+        "R-0120"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/profile.rs",
+        "crates/workshop-core/src/block_games.rs",
+        "crates/workshop-core/src/pack.rs",
+        "crates/workshop-core/tests/packs.rs",
+        "apps/cli/src/pack.rs",
+        "apps/cli/tests/pack.rs",
+        "docs/pack-authoring.md"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "current": "The native pack commands created two Java data packs and one Bedrock behavior pack from original recipes. Seven core and three subprocess tests passed. Independent ZIP checks verified members, recipes, identity and byte-identical output across two development configurations and one installed release. Real game loads, visual editing, loaders and full release remain open.",
+      "implementation_plan": "Integrate Java, Bedrock, server and loader-aware creation through versioned Enderloom interfaces.",
+      "verification_plan": "Build and run real projects for each target, compare supported conversions and label nonportable behavior.",
+      "covered_checks": [
+        "R-0115-C-897e895811210de0-1",
+        "R-0115-C-6a462cf9255f122b-1",
+        "R-0115-C-eeecbc03b9f0dac7-1"
+      ]
+    },
+    "R-0116": {
+      "title": "Hytale Workshop: asset editor, game mechanics, server and world development",
+      "origin": "Revision 7 block-game research, Enderloom crosswalk and profile matrix",
+      "release": 3,
+      "phase": 10,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0055",
+        "R-0120"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/profile.rs",
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "current": "Game profiles and source facets distinguish Java, Bedrock and Hytale. The historical crosswalk maps 22 of 23 families. Launcher reuse, authoring and gameplay remain open.",
+      "implementation_plan": "Pin Hytale versions and connect asset, model, graph, gameplay, server and world authoring.",
+      "verification_plan": "Deploy and exercise original content on supported builds and verify opt-in and incompatible paths.",
+      "covered_checks": [
+        "R-0116-C-01169b79fe3afbc5-1",
+        "R-0116-C-a46ca804a8b51360-1",
+        "R-0116-C-c58606b641fb2b2b-1"
+      ]
+    },
+    "R-0117": {
+      "title": "Enderloom reuse, shared development infrastructure and ownership",
+      "origin": "Revision 7 block-game research, Enderloom crosswalk and profile matrix",
+      "release": 3,
+      "phase": 8,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0028",
+        "R-0055"
+      ],
+      "source_paths": [
+        "spec/enderloom-provider-crosswalk.json",
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "current": "Game profiles and source facets distinguish Java, Bedrock and Hytale. The historical crosswalk maps 22 of 23 families. Launcher reuse, authoring and gameplay remain open.",
+      "implementation_plan": "Use Enderloom for Minecraft-specific creation, loader, launch, provider, conversion and runtime planning.",
+      "verification_plan": "Exercise one shared implementation across consumers and compare real outputs to upstream.",
+      "covered_checks": [
+        "R-0117-C-04bf23689f4dea9b-1",
+        "R-0117-C-25ad40f9cfeb3b69-1",
+        "R-0117-C-0ab9c8034c2eee6a-1"
+      ]
+    },
+    "R-0118": {
+      "title": "Dockable Blockbench, Blender and external creator tools",
+      "origin": "Revision 7 block-game research, Enderloom crosswalk and profile matrix",
+      "release": 3,
+      "phase": 10,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0058",
+        "R-0117"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "current": "Application discovery, registration, launch and working-copy controls are present. The development pass exercised 32 CLI probes and selected Blender, PhotoCraft and managed update paths. Verify every supported command and return path, authorized update and external docking separately.",
+      "implementation_plan": "Launch and control authorized Blockbench and Blender workflows and capture non-destructive model edits.",
+      "verification_plan": "Edit native project files and test supported Hytale and target bridges with independently reopened output.",
+      "covered_checks": [
+        "R-0118-C-7d78b0505f501ffa-1",
+        "R-0118-C-e23f4d9152b5e563-1",
+        "R-0118-C-50430c5f3faf75aa-1"
+      ]
+    },
+    "R-0119": {
+      "title": "Unified block-game Asset Discovery collections and provider identity",
+      "origin": "Revision 7 block-game research, Enderloom crosswalk and profile matrix",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0095",
+        "R-0096"
+      ],
+      "source_paths": [
+        "spec/enderloom-provider-crosswalk.json",
+        "spec/asset-source-registry.json",
+        "crates/discovery/src/lib.rs",
+        "crates/discovery/src/manual.rs"
+      ],
+      "current": "Game profiles and source facets distinguish Java, Bedrock and Hytale. The historical crosswalk maps 22 of 23 families. Launcher reuse, authoring and gameplay remain open.",
+      "implementation_plan": "Unify source identities with distinct game, edition, content and compatibility facets.",
+      "verification_plan": "Traverse every match and test real per-item rights and acquisition across available block-game providers.",
+      "covered_checks": [
+        "R-0119-C-b2ff662fe7e83b81-1",
+        "R-0119-C-19a7aaa8434aa574-1",
+        "R-0119-C-a34f66f83d14f09b-1"
+      ]
+    },
+    "R-0120": {
+      "title": "Block asset interchange, semantic preservation and reusable masters",
+      "origin": "Revision 7 block-game research, Enderloom crosswalk and profile matrix",
+      "release": 3,
+      "phase": 9,
+      "status": "pending",
+      "dependencies": [
+        "R-0085",
+        "R-0117"
+      ],
+      "source_paths": [
+        "crates/library/src/pipeline.rs",
+        "crates/workshop-core/src/block_games.rs",
+        "crates/workshop-core/src/pack.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs",
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "implementation_plan": "Preserve source identity, model hierarchy, textures, references and metadata across block formats.",
+      "verification_plan": "Compare multiple targets against external editors and recover original bytes after revisions.",
+      "covered_checks": [
+        "R-0120-C-fddcca880608d0ba-1",
+        "R-0120-C-409203867928ce99-1",
+        "R-0120-C-e8c5b0b5b5d7119a-1"
+      ]
+    },
+    "R-0121": {
+      "title": "World, schematic, prefab, terrain and structure workspaces",
+      "origin": "Revision 7 block-game research, Enderloom crosswalk and profile matrix",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0120"
+      ],
+      "source_paths": [
+        "crates/scene/src/lib.rs",
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "implementation_plan": "Support bounded world editing, schematic and prefab transforms and incremental terrain work.",
+      "verification_plan": "Edit and place versioned structures in actual clients and servers and compare unrelated regions.",
+      "covered_checks": [
+        "R-0121-C-21d91b99ffbc298a-1",
+        "R-0121-C-c4781f9186272ab1-1",
+        "R-0121-C-6367332f34629ce4-1"
+      ]
+    },
+    "R-0122": {
+      "title": "Server plugin/model-pack and gameplay conversion",
+      "origin": "Revision 7 block-game research, Enderloom crosswalk and profile matrix",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0013",
+        "R-0120"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/block_games.rs",
+        "crates/library/src/pipeline.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/block_games.rs",
+        "crates/library/src/pipeline.rs"
+      ],
+      "implementation_plan": "Convert permitted server content, mappings, models, packs and gameplay definitions with explicit unsupported reports.",
+      "verification_plan": "Compare animations, skills, furniture and behavior in game and reject invalid package structures.",
+      "covered_checks": [
+        "R-0122-C-dea90c4db659107e-1",
+        "R-0122-C-2793984eb2126870-1",
+        "R-0122-C-3fcf9e81cd70db94-1"
+      ]
+    },
+    "R-0123": {
+      "title": "Live block-game sessions, A/B comparison, acceleration and clean release",
+      "origin": "Revision 7 block-game research, Enderloom crosswalk and profile matrix",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0115",
+        "R-0116",
+        "R-0118",
+        "R-0121",
+        "R-0122"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/block_games.rs",
+        "crates/workshop-core/src/testgrid.rs",
+        "crates/workshop-core/src/runtime.rs",
+        "docs/pack-authoring.md"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/block_games.rs",
+        "crates/workshop-core/src/runtime.rs"
+      ],
+      "implementation_plan": "Integrate live Java, Bedrock and Hytale sessions, side-by-side testing and clean distribution.",
+      "verification_plan": "Run real game comparisons, measure launch changes and independently install each export.",
+      "covered_checks": [
+        "R-0123-C-8bca3bcc3275f20c-1",
+        "R-0123-C-a92569ef966d0743-1",
+        "R-0123-C-4aa881b0e12c53ac-1"
+      ]
+    },
+    "R-0124": {
+      "title": "Block-game Project Compass, Tool Lab and Academy evidence",
+      "origin": "Revision 7 block-game research, Enderloom crosswalk and profile matrix",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0049",
+        "R-0109",
+        "R-0123"
+      ],
+      "source_paths": [
+        "spec/tutorials.json",
+        "spec/tool-registry.json",
+        "spec/PROJECT-COMPASS.md"
+      ],
+      "current": "Game profiles and source facets distinguish Java, Bedrock and Hytale. The historical crosswalk maps 22 of 23 families. Launcher reuse, authoring and gameplay remain open.",
+      "implementation_plan": "Connect source records, comparisons and executable learning workflows to block-game acceptance.",
+      "verification_plan": "Audit all original IDs and run a real sourced recipe for each game against the matching tools.",
+      "covered_checks": [
+        "R-0124-C-b2b56338359515b9-1",
+        "R-0124-C-bd24d185979554bd-1",
+        "R-0124-C-f11176230172785b-1"
+      ]
+    },
+    "R-0125": {
+      "title": "— One useful home, no repository landfill",
+      "origin": "Revision 8 Minecraft Mod Vault consolidation and source-ref inventory",
+      "release": 1,
+      "phase": 1,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0083"
+      ],
+      "source_paths": [
+        "spec/MMV-CONSOLIDATION.md",
+        "spec/mmv-retirement-inventory.json"
+      ],
+      "current": "Source inventories and historical migration decisions survive. Compare exact retained fixtures and unresolved branches, pull requests and independently maintained projects.",
+      "implementation_plan": "Assign every retained MMV capability to one owner, preserving independent projects and original histories.",
+      "verification_plan": "Check each historical path for an owner, transition test and separate retirement decision.",
+      "covered_checks": [
+        "R-0125-C-0d8cbfa059436c53-1",
+        "R-0125-C-0db3bb66941ba17f-1",
+        "R-0125-C-58e98f22c9d6704a-1"
+      ]
+    },
+    "R-0126": {
+      "title": "— Unified artifact identity, archive inventory and OmniManager behavior",
+      "origin": "Revision 8 Minecraft Mod Vault consolidation and source-ref inventory",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0084",
+        "R-0125"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/artifact.rs",
+        "crates/library/src/archive.rs",
+        "crates/workshop-core/src/pack.rs",
+        "crates/workshop-core/tests/packs.rs",
+        "apps/cli/src/pack.rs",
+        "apps/cli/tests/pack.rs",
+        "docs/pack-authoring.md"
+      ],
+      "current": "Existing artifact identity now supports local pack review, manifest and target checks and exact project member comparisons without extraction. World linkage, runtime compatibility, updates and installations remain unverified.",
+      "implementation_plan": "Preserve exact artifact hashes, archive members, source identity and uncapped manager search behavior.",
+      "verification_plan": "Compare Rust with the historical Go oracle on empty, large and ordinary inputs and verify metadata matches.",
+      "covered_checks": [
+        "R-0126-C-c02de2c91f5a972c-1",
+        "R-0126-C-366d6d2418e71daf-1",
+        "R-0126-C-374fb8feb2b650f8-1"
+      ]
+    },
+    "R-0127": {
+      "title": "— Creator Vault, Recommendations and historical evidence in Asset Discovery",
+      "origin": "Revision 8 Minecraft Mod Vault consolidation and source-ref inventory",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0096",
+        "R-0125",
+        "R-0126"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/knowledge.rs",
+        "apps/cli/src/catalog.rs"
+      ],
+      "current": "Native artifact identity, archive inspection, historical queries and private import validation exist. Reproduce complete legacy data and behavior with the owner-controlled collection.",
+      "implementation_plan": "Keep recommendations and creator history traceable while isolating private catalog rows from public data.",
+      "verification_plan": "Validate row counts, aliases and item identities and inspect private export separation.",
+      "covered_checks": [
+        "R-0127-C-d805751fe673a75f-1",
+        "R-0127-C-b42073092c702952-1",
+        "R-0127-C-38954a1013511756-1"
+      ]
+    },
+    "R-0128": {
+      "title": "— Mod Doctor, Compatibility Brain, Repair Lab and Porting Lab",
+      "origin": "Revision 8 Minecraft Mod Vault consolidation and source-ref inventory",
+      "release": 3,
+      "phase": 10,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0019",
+        "R-0126",
+        "R-0127"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/doctor.rs",
+        "crates/workshop-core/src/knowledge.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/doctor.rs"
+      ],
+      "current": "Historical repair information can be queried offline. Applying and qualifying actual repairs on supported projects remains open.",
+      "implementation_plan": "Connect version history, compatibility judgments, repair and port candidates to reversible actions.",
+      "verification_plan": "Compare every historical case against an actual supported runtime and record exceptions.",
+      "covered_checks": [
+        "R-0128-C-8191d21c8a21f3c1-1",
+        "R-0128-C-d1c2c5d3a1675c91-1",
+        "R-0128-C-a54a2c765d75d1e5-1"
+      ]
+    },
+    "R-0129": {
+      "title": "— One shared TestGrid and live-runtime evidence contract",
+      "origin": "Revision 8 Minecraft Mod Vault consolidation and source-ref inventory",
+      "release": 3,
+      "phase": 9,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0046",
+        "R-0125"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/testgrid.rs",
+        "crates/workshop-core/src/artifact.rs",
+        "crates/workshop-core/tests/fixtures/testgrid/README.md",
+        "apps/cli/tests/TEST.md"
+      ],
+      "current": "The finite readiness mechanism and four v1 manifests were recovered from eb2db68. The Windows self-test and live readiness tests passed. Current Linux behavior, full service and game parity remain open.",
+      "implementation_plan": "Unify manifest validation, bounded processes, environment identity and structured evidence in TestGrid.",
+      "verification_plan": "Repeat the former self-test and real client cases against the same Release Doctor test engine.",
+      "covered_checks": [
+        "R-0129-C-c59d6d1da77b7e3b-1",
+        "R-0129-C-8d542ad6f1d9cd7d-1",
+        "R-0129-C-1c597b82f7ac6d3f-1"
+      ]
+    },
+    "R-0130": {
+      "title": "— WorldForge and OmniBridge as shared authoring, not duplicate tools",
+      "origin": "Revision 8 Minecraft Mod Vault consolidation and source-ref inventory",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0121",
+        "R-0122",
+        "R-0128"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/block_games.rs",
+        "crates/scene/src/lib.rs"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/block_games.rs"
+      ],
+      "implementation_plan": "Reuse shared world and conversion services for WorldForge and OmniBridge workflows.",
+      "verification_plan": "Compare old and new outputs, exercise cancellation and demonstrate exact original restoration.",
+      "covered_checks": [
+        "R-0130-C-f47d1a0f6bcf28d5-1",
+        "R-0130-C-cad768d2dec7f050-1",
+        "R-0130-C-e83ed798f63520f8-1"
+      ]
+    },
+    "R-0131": {
+      "title": "— Individual projects, branches, pull requests and research disposition",
+      "origin": "Revision 8 Minecraft Mod Vault consolidation and source-ref inventory",
+      "release": 3,
+      "phase": 10,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0125"
+      ],
+      "source_paths": [
+        "spec/mmv-retirement-inventory.json",
+        "spec/MMV-CONSOLIDATION.md"
+      ],
+      "current": "Source inventories and historical migration decisions survive. Compare exact retained fixtures and unresolved branches, pull requests and independently maintained projects.",
+      "implementation_plan": "Resolve unique source histories, held pull requests and independent deliverables with their owners.",
+      "verification_plan": "Check each ref and release for recoverability, build identity, license and equivalent behavior.",
+      "covered_checks": [
+        "R-0131-C-539f3ab5e8650e9c-1",
+        "R-0131-C-9c6340ebab254291-1",
+        "R-0131-C-3ce588aded16dd9c-1"
+      ]
+    },
+    "R-0132": {
+      "title": "— Retirement gate and professional GitHub organization",
+      "origin": "Revision 8 Minecraft Mod Vault consolidation and source-ref inventory",
+      "release": 3,
+      "phase": 12,
+      "status": "pending",
+      "dependencies": [
+        "R-0123",
+        "R-0127",
+        "R-0128",
+        "R-0129",
+        "R-0130",
+        "R-0131"
+      ],
+      "source_paths": [
+        "spec/MMV-CONSOLIDATION.md",
+        "spec/mmv-retirement-inventory.json",
+        "spec/PROJECT-COMPASS.md"
+      ],
+      "implementation_plan": "Gate any retirement on independently verified parity, documentation, retained histories and explicit approval.",
+      "verification_plan": "Review every leaf, CI and published documentation against the final source and preserve recovery evidence.",
+      "covered_checks": [
+        "R-0132-C-f16cf7d80b23e5a8-1",
+        "R-0132-C-87b34bcadf8e4eb9-1"
+      ]
+    },
+    "R-0133": {
+      "title": "— Universal web game product contract and first vertical slice",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 9,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0083",
+        "R-0084",
+        "R-0086",
+        "R-0129",
+        "R-0137"
+      ],
+      "source_paths": [
+        "docs/wiki/Game-Development.md",
+        "crates/sdk/src/lib.rs",
+        "docs/qualification.md",
+        "crates/scene/tests/inta-baseline.mjs"
+      ],
+      "current": "The INTA draft branch and requirements are pinned. The current validation reached an offline Free Roam session and exercised movement. Reproduce the existing game baseline and make a persistent playable edit using the shared authoring model.",
+      "implementation_plan": "Baseline the pinned INTA Free Roam client before integrating one shared creative edit, play and export path.",
+      "verification_plan": "Reopen a saved map in the real client, play it, export independently and reuse the integration template.",
+      "covered_checks": [
+        "R-0133-C-deb04ed9a5a8f424-1",
+        "R-0133-C-21cfdd705238907f-1",
+        "R-0133-C-56e623169116f8ea-1"
+      ]
+    },
+    "R-0134": {
+      "title": "— Shared simulation, renderer adapters and seamless dimension switching",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 9,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0133"
+      ],
+      "source_paths": [
+        "docs/wiki/Game-Development.md",
+        "crates/scene/src/lib.rs",
+        "docs/qualification.md",
+        "crates/scene/tests/web-smoke.mjs",
+        "docs/scene-sdk.md"
+      ],
+      "current": "The harbor scene ran through the common Rust simulation on desktop and WebAssembly with WebGPU and WebGL paths exercised. Full visual authoring, renderer transitions, gameplay and deployment remain open.",
+      "implementation_plan": "Keep one simulation across renderers, evaluate PixiJS 3D first and retain the established fallback.",
+      "verification_plan": "Switch during real gameplay, compare state, cameras and HUD behavior, and measure on multiple devices.",
+      "covered_checks": [
+        "R-0134-C-b93b716783e577e8-1",
+        "R-0134-C-aa0b177afe735fbe-1",
+        "R-0134-C-b523ffe3596e4201-1"
+      ]
+    },
+    "R-0135": {
+      "title": "— Delightful embedded Creative Mode and precise Advanced Mode",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 10,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0133",
+        "R-0134"
+      ],
+      "source_paths": [
+        "docs/wiki/Game-Development.md",
+        "crates/scene/src/lib.rs",
+        "docs/qualification.md",
+        "docs/scene-sdk.md",
+        "crates/scene/tests/web-smoke.mjs"
+      ],
+      "current": "The harbor scene ran through the common Rust simulation on desktop and WebAssembly with WebGPU and WebGL paths exercised. Full visual authoring, renderer transitions, gameplay and deployment remain open.",
+      "implementation_plan": "Offer quick creative placement and precise advanced editing over the same native project model.",
+      "verification_plan": "Replay GLB and sprite edits from multiple perspectives and measure editor-open and closed overhead.",
+      "covered_checks": [
+        "R-0135-C-488a7be4cb347dea-1",
+        "R-0135-C-ca5f12a8772f2a54-1",
+        "R-0135-C-2fad1ccae02ccdb1-1"
+      ]
+    },
+    "R-0136": {
+      "title": "— World building, terrain, prefabs and gameplay authoring",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 10,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0135"
+      ],
+      "source_paths": [
+        "crates/scene/src/lib.rs",
+        "docs/wiki/Game-Development.md",
+        "docs/qualification.md",
+        "docs/scene-sdk.md",
+        "crates/scene/tests/web-smoke.mjs"
+      ],
+      "current": "The harbor scene ran through the common Rust simulation on desktop and WebAssembly with WebGPU and WebGL paths exercised. Full visual authoring, renderer transitions, gameplay and deployment remain open.",
+      "implementation_plan": "Add terrain, prefabs, animation, route and gameplay graph editing with incremental rebuilds.",
+      "verification_plan": "Play the specified game genres, inspect affected chunks and verify objectives and navigation.",
+      "covered_checks": [
+        "R-0136-C-b88396e1c54e493f-1",
+        "R-0136-C-4b5db30fb359ee16-1",
+        "R-0136-C-848572066409ab65-1"
+      ]
+    },
+    "R-0137": {
+      "title": "— Immutable Asset Factory and multi-representation exports",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 2,
+      "phase": 7,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0083",
+        "R-0084",
+        "R-0085",
+        "R-0095",
+        "R-0098",
+        "R-0101"
+      ],
+      "source_paths": [
+        "crates/library/src/pipeline.rs",
+        "crates/library/src/export.rs",
+        "docs/wiki/Game-Development.md",
+        "crates/sdk/src/recipes.rs",
+        "docs/scene-sdk.md"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs"
+      ],
+      "current": "There are shared project asset and scene export paths. Prove an independent consumer, web integration, runtime-only dependency closure and redistribution checks across targets.",
+      "implementation_plan": "Emit versioned web representations with immutable originals, search provenance and target manifests.",
+      "verification_plan": "Round-trip every listed asset class and compare deterministic rebuilds and source hashes.",
+      "covered_checks": [
+        "R-0137-C-faa1aa55401bda07-1",
+        "R-0137-C-35adf15454f5f51e-1",
+        "R-0137-C-3c0ddf0c40d1ed15-1"
+      ]
+    },
+    "R-0138": {
+      "title": "— Mandatory Rust Anything / Fast Anything / Shrink Anything optimization loop",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 10,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0004",
+        "R-0008",
+        "R-0129",
+        "R-0133"
+      ],
+      "source_paths": [
+        "spec/tool-registry.json",
+        "Cargo.toml",
+        "docs/native-comparison.md",
+        "docs/third-party.md"
+      ],
+      "current": "Tool Lab contains the selected optimization and technology candidates. Run eligible measured work and retain evidence of equivalent results and restored optional features.",
+      "implementation_plan": "Pin and assess Rust Anything, Fast Anything and Shrink Anything at active milestones with rollback and correctness checks.",
+      "verification_plan": "Measure a real hotspot and equivalent outputs, validate browser compatibility and preserve dynamic and optional content.",
+      "covered_checks": [
+        "R-0138-C-e51cc47cf94855bc-1",
+        "R-0138-C-e7bb534ba869bb85-1",
+        "R-0138-C-3a21f28c6ce5e375-1"
+      ]
+    },
+    "R-0139": {
+      "title": "— High-performance web runtime, physics and worker architecture",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0134",
+        "R-0138"
+      ],
+      "source_paths": [
+        "docs/wiki/Game-Development.md",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "implementation_plan": "Qualify deterministic simulation, Rapier and fallback physics, worker exchange and scheduling.",
+      "verification_plan": "Replay equal inputs on worker configurations and compare world state, frame pacing and transfer costs.",
+      "covered_checks": [
+        "R-0139-C-b4c1219199eaddbf-1",
+        "R-0139-C-d30e1a3fcb492432-1",
+        "R-0139-C-f61ebddf9d68862d-1"
+      ]
+    },
+    "R-0140": {
+      "title": "— Rendering, loading, build and runtime quality optimization",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 10,
+      "status": "pending",
+      "dependencies": [
+        "R-0134",
+        "R-0137",
+        "R-0138"
+      ],
+      "source_paths": [
+        "docs/wiki/Game-Development.md",
+        "crates/library/src/pipeline.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs"
+      ],
+      "implementation_plan": "Stream render and audio resources incrementally and isolate editor-only delivery costs.",
+      "verification_plan": "Compare the same cameras and audio scenes, record transfer and decoding costs and inspect gameplay-only startup.",
+      "covered_checks": [
+        "R-0140-C-1ee4c24a4b17d470-1",
+        "R-0140-C-9c9db993692feba1-1",
+        "R-0140-C-8fe688fa03cb215a-1"
+      ]
+    },
+    "R-0141": {
+      "title": "— Performance Center and quality-preserving adaptive modes",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0134",
+        "R-0139",
+        "R-0140"
+      ],
+      "source_paths": [
+        "docs/wiki/Game-Development.md",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "implementation_plan": "Offer measured performance presets with explicit quality choices and save-safe adaptive behavior.",
+      "verification_plan": "Calibrate on different device classes and compare visual quality, interaction speed and save continuity.",
+      "covered_checks": [
+        "R-0141-C-b9c4bfaad0e53c74-1",
+        "R-0141-C-715c3dfdf21adc5b-1",
+        "R-0141-C-5bc0e3ab3508b252-1"
+      ]
+    },
+    "R-0142": {
+      "title": "— Local-first projects, secure Workshop community and collaboration",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0135",
+        "R-0136",
+        "R-0137"
+      ],
+      "source_paths": [
+        "docs/wiki/Game-Development.md",
+        "crates/sdk/src/lib.rs"
+      ],
+      "implementation_plan": "Persist local project history and controlled imports, remix attribution and collaboration state.",
+      "verification_plan": "Recover after failure, test offline edits and merge conflicts and verify permitted sharing and undo.",
+      "covered_checks": [
+        "R-0142-C-fcef2c324cf600c3-1",
+        "R-0142-C-bc236e084c4474ba-1",
+        "R-0142-C-c8f17d6340f66ea9-1"
+      ]
+    },
+    "R-0143": {
+      "title": "— Agent skills, browser testing and AI-assisted creation",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 11,
+      "status": "pending",
+      "dependencies": [
+        "R-0099",
+        "R-0129",
+        "R-0135",
+        "R-0138"
+      ],
+      "source_paths": [
+        "docs/wiki/Game-Development.md",
+        "crates/sdk/src/broker.rs",
+        "crates/workshop-core/src/testgrid.rs"
+      ],
+      "implementation_plan": "Expose reversible agent editing and repeatable browser gameplay tests through scoped tools.",
+      "verification_plan": "Exercise approved changes, restore prior state and compare input replays and traversal outcomes.",
+      "covered_checks": [
+        "R-0143-C-42d992f6eb8b1221-1",
+        "R-0143-C-36ef18f755e2adcb-1",
+        "R-0143-C-1172b11c7fa6b2ac-1"
+      ]
+    },
+    "R-0144": {
+      "title": "— Continuous Tool Lab, Engineering Atlas and release evidence",
+      "origin": "Revision 9 universal web games and Game Development roadmap",
+      "release": 3,
+      "phase": 12,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0108",
+        "R-0109",
+        "R-0113",
+        "R-0129",
+        "R-0136",
+        "R-0141",
+        "R-0142",
+        "R-0143"
+      ],
+      "source_paths": [
+        "spec/tool-registry.json",
+        "crates/workshop-core/src/testgrid.rs",
+        "docs/wiki/Game-Development.md",
+        "docs/native-comparison.md"
+      ],
+      "current": "Tool Lab contains the selected optimization and technology candidates. Run eligible measured work and retain evidence of equivalent results and restored optional features.",
+      "implementation_plan": "Keep web technology candidates, comparative benchmarks, release decisions and reusable findings traceable.",
+      "verification_plan": "Test clean build, review and release gates against matched workloads and confirm no private data in shared findings.",
+      "covered_checks": [
+        "R-0144-C-92f08c486c670897-1",
+        "R-0144-C-97ec6cd2e797c046-1",
+        "R-0144-C-f0e732238427b08f-1"
+      ]
+    },
+    "R-0145": {
+      "title": "— Historical coverage and release order",
+      "origin": "December 2026 development brief §§1, 22–23 and all earlier revisions",
+      "release": 1,
+      "phase": 1,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0002",
+        "R-0108"
+      ],
+      "source_paths": [
+        "spec/PROJECT-COMPASS.md",
+        "spec/EXECUTION-INDEX.json",
+        "spec/DECISIONS.md",
+        "apps/cli/tests/spec_coverage.rs",
+        "docs/qualification.md"
+      ],
+      "current": "All historical clauses and IDs are present. The private r008 intake and dependency structure passed. Published projections and unavailable records still need confirmation.",
+      "implementation_plan": "Append new clauses, map release priorities and sources, and preserve conflicting earlier text with explicit decisions.",
+      "verification_plan": "Compare stable index, checklist and dependency graph and verify both archive and current lineages.",
+      "covered_checks": [
+        "R-0145-C-b4dd2a46e60b5eca-1",
+        "R-0145-C-0c215e79457bbd5b-1",
+        "R-0145-C-7fa5e1844071b363-1"
+      ]
+    },
+    "R-0146": {
+      "title": "— Independent libraries, ownership and physical organization",
+      "origin": "December 2026 development brief §§2, 5, 12 and project storage policy",
+      "release": 1,
+      "phase": 3,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0044",
+        "R-0084"
+      ],
+      "source_paths": [
+        "crates/sdk/src/lib.rs",
+        "crates/library/src/lib.rs",
+        "crates/library/src/fs.rs",
+        "apps/cli/src/library.rs",
+        "crates/library/tests/library.rs"
+      ],
+      "current": "Managed imports, linked files, content hashes, metadata history, relinking and restoration exist. Exercise the complete multi-root, portability and independent recovery matrix.",
+      "implementation_plan": "Provision independent roots and reference linked directories with reversible classification and storage accounting.",
+      "verification_plan": "Relocate a mixed library, inspect links and file identities and recover from missing or changed storage.",
+      "covered_checks": [
+        "R-0146-C-f471e226663ae3e2-1",
+        "R-0146-C-8d0be93225434297-1",
+        "R-0146-C-32ed7c642bca85d6-1"
+      ]
+    },
+    "R-0147": {
+      "title": "— Native GPUI host and implementation selection",
+      "origin": "December 2026 development brief §§3, 17 and the existing ownership contracts",
+      "release": 1,
+      "phase": 3,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0004",
+        "R-0008",
+        "R-0029",
+        "R-0043"
+      ],
+      "source_paths": [
+        "apps/studio/src/main.rs",
+        "apps/studio/src/ui.rs",
+        "crates/sdk/src/lib.rs",
+        "spec/tool-registry.json",
+        "docs/native-comparison.md",
+        "docs/qualification.md",
+        "scripts/dependency-inventory.ps1",
+        "docs/third-party.md",
+        "spec/package-notices.json",
+        "apps/studio/src/qualification.rs"
+      ],
+      "current": "Three released GPUI cores completed the same Windows CPU workload and timed process runs. Fast improved row construction and regressed list updates. Retain the current Kit pairing while full rendering, application, storage and search comparisons remain open.",
+      "implementation_plan": "Build the native GPUI application and compare compatible current toolkit and storage candidates on Windows.",
+      "verification_plan": "Check release and source pins, reproduce the build and compare equivalent native interaction traces.",
+      "covered_checks": [
+        "R-0147-C-87df7d2966454b02-1",
+        "R-0147-C-7ac29454bdb45d76-1",
+        "R-0147-C-9386be9642de6ba9-1"
+      ]
+    },
+    "R-0148": {
+      "title": "— Cohesive black native interface",
+      "origin": "December 2026 development brief §4 and IIS UI contracts",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0053",
+        "R-0054",
+        "R-0147"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "apps/studio/src/main.rs",
+        "docs/qualification.md",
+        "apps/studio/src/desk.rs",
+        "apps/studio/src/panels.rs",
+        "apps/studio/src/qualification.rs"
+      ],
+      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "implementation_plan": "Apply shared design, interaction, typography and density rules to production controls.",
+      "verification_plan": "Inspect native windows under keyboard, pointer and DPI changes and compare retained behavior.",
+      "covered_checks": [
+        "R-0148-C-aeabd0297c046494-1",
+        "R-0148-C-5c65889467bc57ce-1"
+      ]
+    },
+    "R-0149": {
+      "title": "— Search local and online holdings together",
+      "origin": "December 2026 development brief §§5, 9 and the discovery prototype",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0084",
+        "R-0095",
+        "R-0098"
+      ],
+      "source_paths": [
+        "crates/library/src/search.rs",
+        "crates/discovery/src/lib.rs",
+        "crates/sdk/src/lib.rs",
+        "apps/studio/src/ui.rs",
+        "crates/library/tests/paging.rs",
+        "docs/source-integrations.md",
+        "docs/qualification.md",
+        "crates/discovery/src/manual.rs"
+      ],
+      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "implementation_plan": "Merge local state and provider results with complete paging, price and rights facets, saved queries and match evidence.",
+      "verification_plan": "Compare seeded and live results across sources, check uncapped traversal and observe partial failures and duplicates.",
+      "covered_checks": [
+        "R-0149-C-4c6ebcf06179c7ef-1",
+        "R-0149-C-da1e972d0ace2275-1",
+        "R-0149-C-94af848ae7d65798-1"
+      ]
+    },
+    "R-0150": {
+      "title": "— Provider coverage and acquisition boundaries",
+      "origin": "December 2026 development brief §6 and INTA #133 C01",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0096",
+        "R-0097",
+        "R-0102",
+        "R-0107"
+      ],
+      "source_paths": [
+        "apps/cli/src/catalog.rs",
+        "spec/asset-source-registry.json",
+        "spec/fixtures/fgda-v2026.12.01.json",
+        "crates/discovery/tests/live.rs",
+        "docs/source-integrations.md",
+        "crates/discovery/src/manual.rs",
+        "crates/sdk/src/directory.rs",
+        "spec/account-routes.json",
+        "docs/account-sources.md",
+        "crates/sdk/src/lab.rs"
+      ],
+      "current": "The compiled adapter list, 287 named providers and 463 publisher records are reconciled for offline lookup. Offline provenance covers 16 public sources with 15 supported listing patterns. Resolve outstanding leads and verify each further capability separately.",
+      "implementation_plan": "Join exact publisher metadata to historical identities and connect provider capability references to compiled adapters.",
+      "verification_plan": "Check SHA and schema, compare all source paths and aliases and independently replay supported public and authenticated operations.",
+      "covered_checks": [
+        "R-0150-C-780ea10358a99723-1",
+        "R-0150-C-c1e87b5a314f279b-1",
+        "R-0150-C-6d4bb7fc2a26219d-1"
+      ]
+    },
+    "R-0151": {
+      "title": "— Browser workspaces connected to assets",
+      "origin": "December 2026 development brief §7 and the Noxviola contract",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0092",
+        "R-0147"
+      ],
+      "source_paths": [
+        "apps/cli/src/browser.rs",
+        "crates/sdk/src/browser.rs",
+        "apps/studio/src/ui.rs",
+        "docs/qualification.md",
+        "crates/sdk/tests/acceptance.rs",
+        "apps/studio/src/desk.rs"
+      ],
+      "current": "The separate Noxviola preview rendered Example Domain and closed on EOF. Poly Haven’s site failed there while API discovery worked. Docking, site compatibility, privacy isolation and restoration remain open.",
+      "implementation_plan": "Connect the actual shared renderer, tabs and supported listing actions to the native acquisition service.",
+      "verification_plan": "Exercise each supported website, focus and navigation route in a docked window and test renderer-independent discovery.",
+      "covered_checks": [
+        "R-0151-C-18d6a3529b520487-1",
+        "R-0151-C-afea0378c71219fb-1",
+        "R-0151-C-43ae8c4f6a370665-1"
+      ]
+    },
+    "R-0152": {
+      "title": "— Private accounts and interrupted authorization",
+      "origin": "December 2026 development brief §8",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0093",
+        "R-0151"
+      ],
+      "source_paths": [
+        "crates/sdk/src/browser.rs",
+        "crates/sdk/src/lib.rs",
+        "crates/sdk/src/broker.rs",
+        "crates/sdk/src/accounts.rs",
+        "docs/qualification.md",
+        "apps/cli/src/account.rs",
+        "crates/sdk/src/lab.rs",
+        "crates/sdk/src/directory.rs",
+        "spec/account-routes.json",
+        "docs/account-sources.md"
+      ],
+      "current": "The provider directory separates 100 public account destinations and nine library routes from authenticated operations. The optional GitHub CLI bridge recognized an existing account across processes and checked Maki repository state. Fresh setup, multi-site login, account isolation, consent, expiration and revocation remain open.",
+      "implementation_plan": "Implement consent-based account and profile lifecycle with secure OS-backed persistence, notifications and revocation.",
+      "verification_plan": "Verify restarts and account transitions using legitimate interactive login and inspect absence of secret data in outputs.",
+      "covered_checks": [
+        "R-0152-C-e353362681be935c-1",
+        "R-0152-C-68424ec4a2eaabb7-1"
+      ]
+    },
+    "R-0153": {
+      "title": "— Resumable acquisition and import",
+      "origin": "December 2026 development brief §10",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0101",
+        "R-0146",
+        "R-0150"
+      ],
+      "source_paths": [
+        "crates/discovery/src/transfer.rs",
+        "crates/library/src/archive.rs",
+        "crates/sdk/src/lib.rs",
+        "apps/studio/src/ui.rs",
+        "docs/source-integrations.md",
+        "crates/discovery/tests/live.rs",
+        "apps/studio/src/queue.rs",
+        "crates/discovery/src/manual.rs"
+      ],
+      "current": "Eleven scoped public adapters feed local imports. Early live tests covered 24 transfer selections and a separate interrupted HTTP archive transfer. The OpenGameArt mirror added a verified CC0 PNG. Eight CC0 Zenodo loop transfers passed range and integrity checks. Confirm every source operation, complete filters, failure recovery, full transfer controls and shared acquisition boundaries.",
+      "implementation_plan": "Unify URL, package, drop and tool intake with the resumable queue, metadata, verified files and preview jobs.",
+      "verification_plan": "Replay real multi-file and archive cases with interrupted, queued, resumed and failed work.",
+      "covered_checks": [
+        "R-0153-C-762615ea3258c0d4-1",
+        "R-0153-C-f70322dc33b872bf-1",
+        "R-0153-C-a994f4318222e7c1-1"
+      ]
+    },
+    "R-0154": {
+      "title": "— Inspectable, attributed and editable metadata",
+      "origin": "December 2026 development brief §11",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0098",
+        "R-0146"
+      ],
+      "source_paths": [
+        "crates/library/src/model.rs",
+        "crates/library/src/inspect.rs",
+        "crates/library/src/search.rs",
+        "apps/studio/src/ui.rs",
+        "crates/library/src/geometry.rs",
+        "crates/library/src/documents.rs",
+        "crates/library/tests/formats.rs",
+        "apps/studio/src/panels.rs"
+      ],
+      "current": "Assets retain source and technical fields with managed metadata editing. Compare each required field, unknowns, alternate sources, rights and usage history to independent evidence.",
+      "implementation_plan": "Store field-level provenance, technical observations, user annotations and usage links in a configurable inspector.",
+      "verification_plan": "Check mixed-media values against independent references and preserve unknown, user-supplied and inferred fields through edits.",
+      "covered_checks": [
+        "R-0154-C-5bfc35883df0d5a3-1",
+        "R-0154-C-b6e60a8440f11d29-1",
+        "R-0154-C-e3123db5e1b8882d-1"
+      ]
+    },
+    "R-0155": {
+      "title": "— Portable metadata and disaster recovery",
+      "origin": "December 2026 development brief §13",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0146",
+        "R-0154"
+      ],
+      "source_paths": [
+        "crates/library/src/lib.rs",
+        "crates/library/src/catalog.rs",
+        "crates/library/src/export.rs",
+        "crates/library/tests/library.rs"
+      ],
+      "current": "Managed imports, linked files, content hashes, metadata history, relinking and restoration exist. Exercise the complete multi-root, portability and independent recovery matrix.",
+      "implementation_plan": "Use relative versioned manifests as the recovery authority across moves, clean rebuilds and metadata interchange.",
+      "verification_plan": "Recover on a clean root and compare content, credits, collections and project links after relinking and failed repairs.",
+      "covered_checks": [
+        "R-0155-C-86382e3b1a6f31df-1",
+        "R-0155-C-c7e4fc12bfe8550f-1"
+      ]
+    },
+    "R-0156": {
+      "title": "— Browser modes and interactive media previews",
+      "origin": "December 2026 development brief §14",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0086",
+        "R-0103",
+        "R-0148"
+      ],
+      "source_paths": [
+        "crates/sdk/src/preview.rs",
+        "crates/sdk/src/mesh.rs",
+        "apps/studio/src/ui.rs",
+        "crates/sdk/src/model.wgsl",
+        "crates/sdk/tests/acceptance.rs",
+        "docs/qualification.md",
+        "apps/studio/src/panels.rs",
+        "crates/sdk/src/bundles.rs",
+        "apps/cli/src/preview.rs"
+      ],
+      "current": "A Direct3D 12 preview rendered a 21,900-triangle scene and changed after orbit and wireframe requests. Texture and waveform paths were exercised. Verify every media class, interactive controls, comparative visual quality and large-library behavior.",
+      "implementation_plan": "Implement adjustable asset layouts, comparison, asynchronous bounded caches and interactive media controls.",
+      "verification_plan": "Exercise every preview control with real input and compare playback, GPU output and behavior under indexing load.",
+      "covered_checks": [
+        "R-0156-C-328d1805f941d769-1",
+        "R-0156-C-a4f44bc866e0eaa2-1"
+      ]
+    },
+    "R-0157": {
+      "title": "— Persistent multi-pane creative workspaces",
+      "origin": "December 2026 development brief §15",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0057",
+        "R-0148",
+        "R-0151"
+      ],
+      "source_paths": [
+        "apps/studio/src/ui.rs",
+        "apps/studio/src/main.rs",
+        "docs/qualification.md",
+        "apps/studio/src/desk.rs"
+      ],
+      "current": "The Windows GPUI check exercised the gallery, eight tabs and a map simulation. Verify the complete task inventory, accessibility, nested docks, monitor changes, visual quality and restoration on a delivery build.",
+      "implementation_plan": "Persist independent and linked panes, workspace commands, saved layouts and detachable views.",
+      "verification_plan": "Restore a four-pane native workspace across restart and monitor changes with user selections intact.",
+      "covered_checks": [
+        "R-0157-C-34edc27a0273734e-1",
+        "R-0157-C-9625196a25bd73de-1"
+      ]
+    },
+    "R-0158": {
+      "title": "— One agent and developer interface for creative assets",
+      "origin": "December 2026 development brief §16",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0005",
+        "R-0099",
+        "R-0153",
+        "R-0154"
+      ],
+      "source_paths": [
+        "crates/sdk/src/broker.rs",
+        "crates/sdk/src/lib.rs",
+        "apps/cli/src/library.rs",
+        "docs/library-sdk.md",
+        "crates/sdk/tests/acceptance.rs",
+        "crates/sdk/src/accounts.rs",
+        "docs/qualification.md",
+        "apps/cli/tests/TEST.md"
+      ],
+      "current": "A native CLI and scoped MCP broker searched, acquired and opened asset records through common SDK functions. Prove operation parity, complete events, explicit authority, failure recovery and independent client installation.",
+      "implementation_plan": "Provide documented scoped CLI, MCP, local API and SDK operations including discoverable schemas and events.",
+      "verification_plan": "Verify equivalent results, progress, permission refusals and authorized agent acquisition from independent consumers.",
+      "covered_checks": [
+        "R-0158-C-6d69d4f11e239f54-1",
+        "R-0158-C-45c851728373da06-1",
+        "R-0158-C-bb3860685236c15f-1"
+      ]
+    },
+    "R-0159": {
+      "title": "— Control existing creative applications and their updater",
+      "origin": "December 2026 development brief §18 and subsequent creative application CLI and managed updater instruction",
+      "release": 1,
+      "phase": 4,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0005",
+        "R-0044",
+        "R-0084"
+      ],
+      "source_paths": [
+        "crates/sdk/src/tools.rs",
+        "apps/cli/src/app.rs",
+        "crates/sdk/tests/workstation.rs",
+        "docs/qualification.md",
+        "crates/sdk/src/command.rs"
+      ],
+      "current": "Application discovery, registration, launch and working-copy controls are present. The development pass exercised 32 CLI probes and selected Blender, PhotoCraft and managed update paths. Verify every supported command and return path, authorized update and external docking separately.",
+      "implementation_plan": "Discover configured editors, expose supported arguments and managed updates, and preserve originals through return workflows.",
+      "verification_plan": "Inspect actual installed tools, exercise approved launches and CLI operations, verify derivative lineage and recheck an authorized update.",
+      "covered_checks": [
+        "R-0159-C-0c1ef63711d90f1e-1",
+        "R-0159-C-615e326d87eb276e-1",
+        "R-0159-C-a47bef529efc0998-1"
+      ]
+    },
+    "R-0160": {
+      "title": "— Advanced conversion and authoring interoperability",
+      "origin": "December 2026 development brief §18 and Mod Workshop PR #1",
+      "release": 2,
+      "phase": 7,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0048",
+        "R-0085",
+        "R-0159"
+      ],
+      "source_paths": [
+        "crates/library/src/pipeline.rs",
+        "crates/sdk/src/tools.rs",
+        "crates/library/src/inspect.rs",
+        "crates/library/src/export.rs",
+        "crates/sdk/src/recipes.rs",
+        "crates/library/src/geometry.rs",
+        "crates/sdk/tests/workstation.rs"
+      ],
+      "planned_paths": [
+        "crates/library/src/pipeline.rs"
+      ],
+      "current": "File inspection, a bounded archive path, selected conversion tools and derivative links are present. The Windows tests produced two Blender mesh derivatives and a WebP image. The full target format and fidelity matrix is open.",
+      "implementation_plan": "Extend validated conversion, optimization and creative-tool round trips across listed formats.",
+      "verification_plan": "Compare each target output and dependency list against the original and test rollback, cancellation and selective rebuilds.",
+      "covered_checks": [
+        "R-0160-C-c03b962aca1002d5-1",
+        "R-0160-C-ae0be2a604f01e95-1"
+      ]
+    },
+    "R-0161": {
+      "title": "— Native game and map authoring",
+      "origin": "December 2026 development brief §19 and prior universal studio requirements",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0087",
+        "R-0160"
+      ],
+      "source_paths": [
+        "crates/scene/src/lib.rs",
+        "crates/scene/src/edit.rs",
+        "crates/scene/src/play.rs",
+        "apps/cli/src/scene.rs",
+        "apps/studio/src/ui.rs",
+        "docs/qualification.md",
+        "docs/scene-sdk.md"
+      ],
+      "current": "The harbor scene ran through the common Rust simulation on desktop and WebAssembly with WebGPU and WebGL paths exercised. Full visual authoring, renderer transitions, gameplay and deployment remain open.",
+      "implementation_plan": "Extend the shared scene model to native 2D and 3D authoring, reusable prefabs, interactive play, recovery and release.",
+      "verification_plan": "Acquire an asset, place it, play, undo and reopen an independent export with original assets unmodified.",
+      "covered_checks": [
+        "R-0161-C-46c8fcf0bbb0f32d-1",
+        "R-0161-C-5e1b44da8ba18d20-1"
+      ]
+    },
+    "R-0162": {
+      "title": "— INTA Free Roam vehicle and world creation",
+      "origin": "December 2026 development brief §20 and INTA #130, #131 and #132 F01–F02",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0133",
+        "R-0134",
+        "R-0135",
+        "R-0136"
+      ],
+      "source_paths": [
+        "crates/scene/src/lib.rs",
+        "crates/scene/src/web.rs",
+        "docs/wiki/Game-Development.md",
+        "crates/scene/tests/inta-baseline.mjs"
+      ],
+      "current": "The INTA draft branch and requirements are pinned. The current validation reached an offline Free Roam session and exercised movement. Reproduce the existing game baseline and make a persistent playable edit using the shared authoring model.",
+      "implementation_plan": "Expose versioned functional vehicle parts, physics, cameras, audio and world interactions through shared editor functions.",
+      "verification_plan": "Play the same saved configuration in both views, measure against the pinned client and reopen the exported project.",
+      "covered_checks": [
+        "R-0162-C-78e15e1ae5aa2be3-1",
+        "R-0162-C-c2f0a343668d74eb-1"
+      ]
+    },
+    "R-0163": {
+      "title": "— INTA pinball and reusable gameplay components",
+      "origin": "December 2026 development brief §20 and INTA #121 and #133 M07–M09",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0135",
+        "R-0136",
+        "R-0142"
+      ],
+      "source_paths": [
+        "crates/scene/src/lib.rs",
+        "crates/scene/src/play.rs",
+        "crates/scene/src/web.rs",
+        "docs/wiki/Game-Development.md"
+      ],
+      "current": "The INTA draft branch and requirements are pinned. The current validation reached an offline Free Roam session and exercised movement. Reproduce the existing game baseline and make a persistent playable edit using the shared authoring model.",
+      "implementation_plan": "Implement original functional pinball prefabs, table creation, event authoring, linked campaigns and declarative exchange.",
+      "verification_plan": "Play an original connected table offline, test real interactions and verify imports and redistribution constraints.",
+      "covered_checks": [
+        "R-0163-C-8b84769213581448-1",
+        "R-0163-C-796e5f862f1d7814-1"
+      ]
+    },
+    "R-0164": {
+      "title": "— Reusable integration SDK and project exports",
+      "origin": "December 2026 development brief §20 and INTA #132–#133",
+      "release": 3,
+      "phase": 11,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0137",
+        "R-0142",
+        "R-0158"
+      ],
+      "source_paths": [
+        "crates/sdk/src/lib.rs",
+        "crates/library/src/export.rs",
+        "crates/scene/src/lib.rs",
+        "crates/scene/src/web.rs",
+        "docs/qualification.md",
+        "docs/scene-sdk.md"
+      ],
+      "current": "There are shared project asset and scene export paths. Prove an independent consumer, web integration, runtime-only dependency closure and redistribution checks across targets.",
+      "implementation_plan": "Deliver project references and portable runtime-only dependencies through shared Rust and web adapters.",
+      "verification_plan": "Reopen exports without the source library and verify exact file sets, version identity, supported rights and credits.",
+      "covered_checks": [
+        "R-0164-C-b693befba121033c-1",
+        "R-0164-C-2803eada5f6c3cb3-1"
+      ]
+    },
+    "R-0165": {
+      "title": "— Responsiveness, failure recovery and process ownership",
+      "origin": "December 2026 development brief §21 and earlier reliability requirements",
+      "release": 1,
+      "phase": 5,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0031",
+        "R-0105",
+        "R-0147"
+      ],
+      "source_paths": [
+        "apps/studio/src/main.rs",
+        "crates/sdk/src/broker.rs",
+        "crates/sdk/src/lib.rs",
+        "crates/discovery/src/transfer.rs",
+        "crates/sdk/src/worker.rs",
+        "crates/sdk/tests/acceptance.rs",
+        "docs/qualification.md",
+        "apps/studio/src/qualification.rs"
+      ],
+      "current": "The installed desktop, browser host and stdio sessions completed finite runs and exited. Verify cancellation and cleanup under interrupted transfers, failures and resource pressure.",
+      "implementation_plan": "Track owned work and processes, resource pressure and recovery across startup, heavy browsing and shutdown.",
+      "verification_plan": "Inspect before and after resource traces and owned child lifetimes during normal, offline and interrupted operation.",
+      "covered_checks": [
+        "R-0165-C-8e7d2a4d5135fa9a-1",
+        "R-0165-C-72a10ec7ba03a110-1"
+      ]
+    },
+    "R-0166": {
+      "title": "— Format Lab and retained Tool Lab issue scope",
+      "origin": "Mod Workshop issues #2 and #3",
+      "release": 3,
+      "phase": 9,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0045",
+        "R-0109"
+      ],
+      "source_paths": [
+        "crates/workshop-core/src/formats.rs",
+        "spec/tool-registry.json"
+      ],
+      "planned_paths": [
+        "crates/workshop-core/src/formats.rs"
+      ],
+      "current": "The two issue records remain open. Read-only archive and artifact inspection provides a foundation for documented format work on owned data.",
+      "implementation_plan": "Connect the two open issue records to author-supplied format schemas, preserved originals and independent reader checks.",
+      "verification_plan": "Compare documented sample round trips, record scoped review results and keep separate open issue states.",
+      "covered_checks": [
+        "R-0166-C-f7d243bbc806c5de-1",
+        "R-0166-C-cbe327383989586c-1"
+      ]
+    },
+    "R-0167": {
+      "title": "— Release one qualification on the delivered build",
+      "origin": "December 2026 development brief §§22–23",
+      "release": 1,
+      "phase": 5,
+      "status": "in_progress",
+      "dependencies": [
+        "R-0094",
+        "R-0145",
+        "R-0146",
+        "R-0147",
+        "R-0148",
+        "R-0149",
+        "R-0150",
+        "R-0151",
+        "R-0152",
+        "R-0153",
+        "R-0154",
+        "R-0155",
+        "R-0156",
+        "R-0157",
+        "R-0158",
+        "R-0159",
+        "R-0165"
+      ],
+      "source_paths": [
+        "apps/studio/src/main.rs",
+        "apps/studio/src/ui.rs",
+        "apps/cli/src/library.rs",
+        "crates/sdk/src/broker.rs",
+        "docs/library-sdk.md",
+        "scripts/install-local.ps1",
+        "docs/qualification.md",
+        "docs/source-integrations.md",
+        "crates/sdk/tests/acceptance.rs",
+        "crates/sdk/tests/workstation.rs",
+        "apps/studio/src/qualification.rs",
+        "docs/third-party.md",
+        "docs/account-sources.md",
+        "crates/sdk/src/directory.rs"
+      ],
+      "current": "The 13-step Windows qualification record includes CLI and MCP acquisition, provenance, previews, project export, disposable recovery fixtures and ordinary exits. GitHub used an existing account. Browser and desktop state remained separate. Repeat the entire journey with fresh supported sign-in, mixed workspace restoration, shutdown under load and independent installation on one release build.",
+      "implementation_plan": "Package the independent asset product and collect one linked sequence of actual release observations on the same build.",
+      "verification_plan": "Execute all thirteen steps and the installation and update rehearsal with process and data integrity checks.",
+      "covered_checks": [
+        "R-0167-C-bfbcf8c14fb7711c-1",
+        "R-0167-C-a87b3179f3672e7c-1",
+        "R-0167-C-e91736757b46f296-1",
+        "R-0167-C-18dc7984d1c3e21a-1",
+        "R-0167-C-fca3759d1f138f21-1",
+        "R-0167-C-a029838622eddbdc-1",
+        "R-0167-C-e5781944a4ccb7a8-1",
+        "R-0167-C-d09fe2c0ebebd596-1",
+        "R-0167-C-a8ce13312f7bf9f3-1",
+        "R-0167-C-fb7ad9bb95e21323-1",
+        "R-0167-C-5ff28b91c5412b9a-1",
+        "R-0167-C-3b13d3a04ec15ed1-1",
+        "R-0167-C-c8db5ed95157f157-1",
+        "R-0167-C-9e7aa26bda09be86-1"
+      ]
+    }
+  },
+  "observation_guide": "A check without a separate observation is pending. Verified checks concern only the recorded input and scope. Each parent still requires all remaining checks and binding prose. Release checks require one identified delivery build, including the separate installer rehearsal.",
+  "check_observations": {
+    "R-0002-C-b989026dbaf45bcf-1": {
+      "status": "verified",
+      "observed_on": "2026-12-12",
+      "path": "apps/cli/tests/spec_coverage.rs",
+      "finding": "The normalized master, acceptance projection, IDs, dependencies, source paths and verification plans passed the coverage tests for all 167 requirements and 417 checks. The 12 phases include observable product outcomes and release gates."
+    },
+    "R-0002-C-c27f7c98f9c29cf9-1": {
+      "status": "verified",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "The qualification record distinguishes actual Windows observations, failing routes and remaining work. The registry separates source-only evidence, limited component results and application acceptance. No parent was promoted because a file or plan exists."
+    },
+    "R-0043-C-dafc7be003b24da7-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/third-party.md",
+      "finding": "Five configuration inventories and the narrow Windows comparison ran. Complete the language, FFI and release notices review before distribution."
+    },
+    "R-0096-C-d8cdebe6cb6abdd3-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/source-integrations.md",
+      "finding": "287 provider records and 463 upstream records are searchable. Four identities and many operations remain unresolved."
+    },
+    "R-0107-C-6de92d45ff981223-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "apps/cli/tests/spec_coverage.rs",
+      "finding": "The tests cross-check the two offline pages, source identities and historical paths. Not all possible provider contract failures have been tested."
+    },
+    "R-0109-C-cc8ba624aeb6012e-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/native-comparison.md",
+      "finding": "Three released dependencies have measured results, upstream pins and compatibility decisions. The application trace and package-level rights review remain open."
+    },
+    "R-0115-C-6a462cf9255f122b-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/pack-authoring.md",
+      "finding": "The tested ZIP and MCPACK authorship flow covers a finite data subset. No game or server acceptance is claimed."
+    },
+    "R-0126-C-366d6d2418e71daf-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "crates/workshop-core/tests/packs.rs",
+      "finding": "Bedrock header and module UUIDs, minimum engine checks, version mismatches and exact edited content were tested offline. World and installed-instance behavior remains unqualified."
+    },
+    "R-0129-C-c59d6d1da77b7e3b-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "crates/workshop-core/tests/fixtures/testgrid/README.md",
+      "finding": "Finite Windows execution and approval checks passed. Linux remains open."
+    },
+    "R-0145-C-b4dd2a46e60b5eca-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "apps/cli/tests/spec_coverage.rs",
+      "finding": "All original acceptance entries remain stable through the recovered sequence. Resolve missing external records and remaining source review."
+    },
+    "R-0147-C-7ac29454bdb45d76-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/native-comparison.md",
+      "finding": "The CPU component trace and separate Hyperfine starts used the same input. Verify full renderer, user input and application behavior before comparison."
+    },
+    "R-0150-C-780ea10358a99723-1": {
+      "status": "verified",
+      "observed_on": "2026-12-12",
+      "path": "spec/fixtures/fgda-v2026.12.01.json",
+      "finding": "Publisher JSON matched the release SHA-256 and schema on 12 December 2026. The exact paths, categories and slugs joined all 463 entries. The CLI and offline projection tests verified identity and metadata. Per-item rights remain independent."
+    },
+    "R-0150-C-c1e87b5a314f279b-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/source-integrations.md",
+      "finding": "Live public file selections and manual source recognition have separate scopes. Authenticated and paid operations remain unqualified."
+    },
+    "R-0150-C-6d4bb7fc2a26219d-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "apps/cli/tests/spec_coverage.rs",
+      "finding": "Restricted providers are absent from the general source projection and default CLI query. SDK controls isolate per-site receipt intake and search. Check every downstream surface and independent user setting."
+    },
+    "R-0159-C-0c1ef63711d90f1e-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Help and version checks reached 32 installed tools. This does not establish every document operation."
+    },
+    "R-0159-C-615e326d87eb276e-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Real Blender, PhotoCraft and FFmpeg operations were observed. Exercise failure, recovery and all remaining editors."
+    },
+    "R-0159-C-a47bef529efc0998-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "The existing update manager ran for selected applications. Verify update recovery and each supported host."
+    },
+    "R-0167-C-bfbcf8c14fb7711c-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 1 covered real local and online forest search on one development configuration."
+    },
+    "R-0167-C-a87b3179f3672e7c-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 2 covered a free licensed texture and publisher evidence."
+    },
+    "R-0167-C-e91736757b46f296-1": {
+      "status": "pending",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 3 used an existing account. The public route directory records links only. A fresh supported sign-in with the owner remains open."
+    },
+    "R-0167-C-18dc7984d1c3e21a-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 4 used the existing GitHub CLI account across processes. Interactive profile restart remains open."
+    },
+    "R-0167-C-fca3759d1f138f21-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 5 exercised explicit acquisition and local verification."
+    },
+    "R-0167-C-a029838622eddbdc-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 6 recorded portable provenance. Verify the selected release variant independently."
+    },
+    "R-0167-C-e5781944a4ccb7a8-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 7 covered real organized files and selected previews."
+    },
+    "R-0167-C-d09fe2c0ebebd596-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 8 inspected shared records through the CLI and MCP."
+    },
+    "R-0167-C-a8ce13312f7bf9f3-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 9 exercised scoped sound acquisition from a second session."
+    },
+    "R-0167-C-fb7ad9bb95e21323-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 10 covered reference manifests, credits and separate runtime exports."
+    },
+    "R-0167-C-5ff28b91c5412b9a-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 11 covered separate persistence. Mixed profile and pane restoration remains open."
+    },
+    "R-0167-C-3b13d3a04ec15ed1-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 12 covered disposable relocation and recovery fixtures."
+    },
+    "R-0167-C-c8db5ed95157f157-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "docs/qualification.md",
+      "finding": "Step 13 exercised finite runs and ordinary exits. Account for all owned processes and interrupted work in the delivery build."
+    },
+    "R-0167-C-9e7aa26bda09be86-1": {
+      "status": "in_progress",
+      "observed_on": "2026-12-12",
+      "path": "scripts/install-local.ps1",
+      "finding": "The Windows preview installer was exercised on one workstation. A clean machine, managed product upgrade and interrupted update recovery remain open."
+    }
+  }
+}

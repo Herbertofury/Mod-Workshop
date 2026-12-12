@@ -2093,9 +2093,417 @@
       "line": 2154,
       "requirement": "R-0144",
       "text": "Exercise build, PR and release gates through existing TestGrid; demonstrate a validated improvement shared across at least two compatible web games and feed findings to Engineering Atlas when authorized."
+    },
+    "R-0145-C-0c215e79457bbd5b-1": {
+      "existing_id": false,
+      "line": 2165,
+      "requirement": "R-0145",
+      "text": "Demonstrate a trace from an issue and a historical prototype to current behavior, tests and unresolved work. Confirm actual source, publication and board states independently."
+    },
+    "R-0145-C-7fa5e1844071b363-1": {
+      "existing_id": false,
+      "line": 2166,
+      "requirement": "R-0145",
+      "text": "Prove the library can ship independently of the full editor. Preserve advanced processing and all outstanding studio requirements through their own release gates."
+    },
+    "R-0145-C-b4dd2a46e60b5eca-1": {
+      "existing_id": false,
+      "line": 2164,
+      "requirement": "R-0145",
+      "text": "Recover the original requirements, prose and acceptance IDs without loss and validate coverage, paths, phases, source links, dependencies and supersessions against every revision."
+    },
+    "R-0146-C-32ed7c642bca85d6-1": {
+      "existing_id": false,
+      "line": 2174,
+      "requirement": "R-0146",
+      "text": "Show real storage and cache usage, missing and duplicate reports and a reviewed recovery route. Test interrupted storage changes and uncertain matches without destructive action."
+    },
+    "R-0146-C-8d0be93225434297-1": {
+      "existing_id": false,
+      "line": 2173,
+      "requirement": "R-0146",
+      "text": "Apply and reverse custom organization across related files. Compare filesystem identity, physical bytes and virtual views, with no unsolicited edits to linked content."
+    },
+    "R-0146-C-f471e226663ae3e2-1": {
+      "existing_id": false,
+      "line": 2172,
+      "requirement": "R-0146",
+      "text": "Configure and reopen more than one root including linked and managed content. Move a library, reconnect unavailable media and verify all records, references, originals and dependencies."
+    },
+    "R-0147-C-7ac29454bdb45d76-1": {
+      "existing_id": false,
+      "line": 2181,
+      "requirement": "R-0147",
+      "text": "Build eligible candidates at recorded revisions and compare the same files, queries, scroll, window changes, playback and rendering tasks for quality, latency, startup, memory and GPU use."
+    },
+    "R-0147-C-87df7d2966454b02-1": {
+      "existing_id": false,
+      "line": 2180,
+      "requirement": "R-0147",
+      "text": "Produce a repeatable native Windows build with a complete dependency inventory and show the same typed services across the desktop and automation surfaces."
+    },
+    "R-0147-C-9386be9642de6ba9-1": {
+      "existing_id": false,
+      "line": 2182,
+      "requirement": "R-0147",
+      "text": "Record eligibility and decisions for every named candidate and current alternative. Demonstrate fallback, compatibility and rollback before promoting any change."
+    },
+    "R-0148-C-5c65889467bc57ce-1": {
+      "existing_id": false,
+      "line": 2189,
+      "requirement": "R-0148",
+      "text": "Compare the changed tasks to the existing capability inventory and retained references. Repair inaccessible actions, clipping, lag and visual regressions before qualification."
+    },
+    "R-0148-C-aeabd0297c046494-1": {
+      "existing_id": false,
+      "line": 2188,
+      "requirement": "R-0148",
+      "text": "Inspect the actual native release across representative window sizes, DPI, monitors and themes. Exercise keyboard and pointer interactions and confirm text, selection and focus visibility."
+    },
+    "R-0149-C-4c6ebcf06179c7ef-1": {
+      "existing_id": false,
+      "line": 2195,
+      "requirement": "R-0149",
+      "text": "Search multiple live providers alongside local assets, demonstrate a recovered local match and distinguish empty, partial, offline, blocked and cancelled results."
+    },
+    "R-0149-C-94af848ae7d65798-1": {
+      "existing_id": false,
+      "line": 2197,
+      "requirement": "R-0149",
+      "text": "Traverse the complete result set with bounded memory, no arbitrary result loss and no bulk acquisition of listings or files."
+    },
+    "R-0149-C-da1e972d0ace2275-1": {
+      "existing_id": false,
+      "line": 2196,
+      "requirement": "R-0149",
+      "text": "Exercise every filter, saved group and ranking mode on a known corpus with identical files from different sources, ambiguous prices and missing metadata."
+    },
+    "R-0150-C-6d4bb7fc2a26219d-1": {
+      "existing_id": false,
+      "line": 2205,
+      "requirement": "R-0150",
+      "text": "Verify independent content filters, initial safe settings, explicit opt-in, fresh-profile behavior and absence of private or restricted content from public exports."
+    },
+    "R-0150-C-780ea10358a99723-1": {
+      "existing_id": false,
+      "line": 2203,
+      "requirement": "R-0150",
+      "text": "Match every historical upstream path to the pinned publisher release, validate schema and digest, expose item-level metadata and retain independent dates and provenance."
+    },
+    "R-0150-C-c1e87b5a314f279b-1": {
+      "existing_id": false,
+      "line": 2204,
+      "requirement": "R-0150",
+      "text": "Resolve all seed identities and per-operation evidence. Exercise live public retrieval, permitted authenticated paths, owned and paid gates and truthful unavailable states separately."
+    },
+    "R-0151-C-18d6a3529b520487-1": {
+      "existing_id": false,
+      "line": 2211,
+      "requirement": "R-0151",
+      "text": "Use an actual embedded renderer on multiple permitted sites and verify all browser actions, tabs, layout restoration, site-specific handling and cleanup."
+    },
+    "R-0151-C-43ae8c4f6a370665-1": {
+      "existing_id": false,
+      "line": 2213,
+      "requirement": "R-0151",
+      "text": "Simulate an unavailable renderer and prove native provider operations still work with truthful capability reporting."
+    },
+    "R-0151-C-afea0378c71219fb-1": {
+      "existing_id": false,
+      "line": 2212,
+      "requirement": "R-0151",
+      "text": "Identify a supported item on a real page and exercise each applicable contextual operation with exact source and file identity. Explain unavailable actions visibly."
+    },
+    "R-0152-C-68424ec4a2eaabb7-1": {
+      "existing_id": false,
+      "line": 2220,
+      "requirement": "R-0152",
+      "text": "Demonstrate a user-required step, notification, concurrent work, cancellation and resumed permitted action without passing account secrets to agents or artifacts."
+    },
+    "R-0152-C-e353362681be935c-1": {
+      "existing_id": false,
+      "line": 2219,
+      "requirement": "R-0152",
+      "text": "With consent, connect two accounts through supported official interfaces, restart and verify identity separation and persistence, then test expired, switched and signed-out states."
+    },
+    "R-0153-C-762615ea3258c0d4-1": {
+      "existing_id": false,
+      "line": 2226,
+      "requirement": "R-0153",
+      "text": "Trace a real selected package from listing and duplicate check through integrity validation, extraction, organization, thumbnail generation, immediate search and reuse."
+    },
+    "R-0153-C-a994f4318222e7c1-1": {
+      "existing_id": false,
+      "line": 2228,
+      "requirement": "R-0153",
+      "text": "Operate concurrent transfers in the native manager, observe speed, status and notifications, change priority and resume across restart."
+    },
+    "R-0153-C-f70322dc33b872bf-1": {
+      "existing_id": false,
+      "line": 2227,
+      "requirement": "R-0153",
+      "text": "Exercise each supported intake path, archive failure, interrupted transfer, changed upstream content, destination failure and retry while preserving valid files and avoiding unnecessary variants."
+    },
+    "R-0154-C-5bfc35883df0d5a3-1": {
+      "existing_id": false,
+      "line": 2236,
+      "requirement": "R-0154",
+      "text": "Inspect a representative mixed-media corpus with independently known values. Compare each reported technical property and distinguish unsupported measurements from zeros."
+    },
+    "R-0154-C-b6e60a8440f11d29-1": {
+      "existing_id": false,
+      "line": 2237,
+      "requirement": "R-0154",
+      "text": "Correct a personal field, regenerate inferred data, export and restore. Verify immutable source observations, authorship, license evidence, project links and confidence labels."
+    },
+    "R-0154-C-e3123db5e1b8882d-1": {
+      "existing_id": false,
+      "line": 2238,
+      "requirement": "R-0154",
+      "text": "Query, sort and inspect the same identities through GUI, CLI and agent interfaces with equivalent permitted results."
+    },
+    "R-0155-C-86382e3b1a6f31df-1": {
+      "existing_id": false,
+      "line": 2244,
+      "requirement": "R-0155",
+      "text": "Copy an authorized test collection to a different root, rebuild all disposable state on a clean installation and compare assets, source links, credits, collections and project usage."
+    },
+    "R-0155-C-c7e4fc12bfe8550f-1": {
+      "existing_id": false,
+      "line": 2245,
+      "requirement": "R-0155",
+      "text": "Detect missing, changed, duplicate and incompatible records. Demonstrate relinking, version migration, failed repair recovery and byte-identical original preservation."
+    },
+    "R-0156-C-328d1805f941d769-1": {
+      "existing_id": false,
+      "line": 2251,
+      "requirement": "R-0156",
+      "text": "Exercise every view and media control on real permitted files and compare decoded dimensions, geometry, timing and appearance with independent references."
+    },
+    "R-0156-C-a4f44bc866e0eaa2-1": {
+      "existing_id": false,
+      "line": 2252,
+      "requirement": "R-0156",
+      "text": "Browse a large mixed collection during background work, measure frame time, memory and cache behavior, change roots and test recovery from invalid media."
+    },
+    "R-0157-C-34edc27a0273734e-1": {
+      "existing_id": false,
+      "line": 2258,
+      "requirement": "R-0157",
+      "text": "Operate two independent web sources, local files and an interactive preview concurrently. Reorder, split, detach, synchronize, transfer and redock without losing work."
+    },
+    "R-0157-C-9625196a25bd73de-1": {
+      "existing_id": false,
+      "line": 2259,
+      "requirement": "R-0157",
+      "text": "Restore the actual layout, selected items, active sources and shortcuts after restart and monitor changes. Confirm keyboard access and recover interrupted layout changes."
+    },
+    "R-0158-C-45c851728373da06-1": {
+      "existing_id": false,
+      "line": 2266,
+      "requirement": "R-0158",
+      "text": "Exercise progress, cancellation, failure, stale state, duplicate suppression, scope refusal, recovery and clean disconnect. Inspect all returned and exported data for privacy."
+    },
+    "R-0158-C-6d69d4f11e239f54-1": {
+      "existing_id": false,
+      "line": 2265,
+      "requirement": "R-0158",
+      "text": "Discover the tools using the documented schemas, then run an end-to-end acquisition from an independent agent and inspect the same identity through all supported interfaces."
+    },
+    "R-0158-C-bb3860685236c15f-1": {
+      "existing_id": false,
+      "line": 2267,
+      "requirement": "R-0158",
+      "text": "Reuse an existing catalog item from two independent project consumers and verify attribution and usage tracking without redundant physical storage."
+    },
+    "R-0159-C-0c1ef63711d90f1e-1": {
+      "existing_id": false,
+      "line": 2273,
+      "requirement": "R-0159",
+      "text": "Inventory real installed applications, select a version, verify each declared operation and launch the appropriate editor on an isolated working copy. Verify missing and changed executables are reported."
+    },
+    "R-0159-C-615e326d87eb276e-1": {
+      "existing_id": false,
+      "line": 2274,
+      "requirement": "R-0159",
+      "text": "Exercise supported command controls on real creative applications, monitor the job, recover failures and import changed results as descendants of unchanged originals."
+    },
+    "R-0159-C-a47bef529efc0998-1": {
+      "existing_id": false,
+      "line": 2275,
+      "requirement": "R-0159",
+      "text": "Demonstrate supported managed update checks and authorized application of an update with re-probe and recovery. Confirm no unrelated installation, duplicate download or abandoned process."
+    },
+    "R-0160-C-ae0be2a604f01e95-1": {
+      "existing_id": false,
+      "line": 2282,
+      "requirement": "R-0160",
+      "text": "Test batch cancellation, retry, recipe changes, external tool and generator return paths and rollback. Verify source hashes, reproducibility and target-specific use."
+    },
+    "R-0160-C-c03b962aca1002d5-1": {
+      "existing_id": false,
+      "line": 2281,
+      "requirement": "R-0160",
+      "text": "Convert real authorized assets in each declared lane and independently compare geometry, animation, sound, materials and dependencies against the original."
+    },
+    "R-0161-C-46c8fcf0bbb0f32d-1": {
+      "existing_id": false,
+      "line": 2288,
+      "requirement": "R-0161",
+      "text": "Discover and acquire an authorized asset, drag it into a real scene and play immediately. Test undo, redo, crash recovery, reload and runtime-only packaging."
+    },
+    "R-0161-C-5e1b44da8ba18d20-1": {
+      "existing_id": false,
+      "line": 2289,
+      "requirement": "R-0161",
+      "text": "Demonstrate the full editing matrix in both original 2D and 3D projects and independently verify play behavior, fidelity and exported dependencies."
+    },
+    "R-0162-C-78e15e1ae5aa2be3-1": {
+      "existing_id": false,
+      "line": 2295,
+      "requirement": "R-0162",
+      "text": "Import an authorized vehicle fixture, configure functional parts and audio, test drive in both perspectives, export and edit the same package in a second compatible project."
+    },
+    "R-0162-C-c2f0a343668d74eb-1": {
+      "existing_id": false,
+      "line": 2296,
+      "requirement": "R-0162",
+      "text": "Edit an interior and world interaction, switch perspectives during play and compare collisions, camera, controls, saved state and measured performance with the pinned baseline."
+    },
+    "R-0163-C-796e5f862f1d7814-1": {
+      "existing_id": false,
+      "line": 2303,
+      "requirement": "R-0163",
+      "text": "Round-trip the map offline, reject invalid content without executing submitted code and verify sharing includes only approved files, source references and credits."
+    },
+    "R-0163-C-8b84769213581448-1": {
+      "existing_id": false,
+      "line": 2302,
+      "requirement": "R-0163",
+      "text": "Build and play an original table using functional components and a connected campaign. Compare scoring, collisions, events, accessible controls and performance on representative targets."
+    },
+    "R-0164-C-2803eada5f6c3cb3-1": {
+      "existing_id": false,
+      "line": 2310,
+      "requirement": "R-0164",
+      "text": "Compare exported file hashes and credits to the expected dependency closure. Reject missing dependencies, unapproved distribution and leakage of unrelated or sensitive data."
+    },
+    "R-0164-C-b693befba121033c-1": {
+      "existing_id": false,
+      "line": 2309,
+      "requirement": "R-0164",
+      "text": "Integrate the same asset in an external project and at least two compatible web game contexts. Exercise embedded editing, loading, independent export and clean reopening without the personal library."
+    },
+    "R-0165-C-72a10ec7ba03a110-1": {
+      "existing_id": false,
+      "line": 2317,
+      "requirement": "R-0165",
+      "text": "Record processes before launch, during real work and after normal close, cancellation and failure. Verify owned children exit and explicitly retained services and unrelated processes remain controllable."
+    },
+    "R-0165-C-8e7d2a4d5135fa9a-1": {
+      "existing_id": false,
+      "line": 2316,
+      "requirement": "R-0165",
+      "text": "Compare representative repeated workloads with equal output quality. Test source loss, storage disconnection, interrupted work, restored settings and idle resource behavior."
+    },
+    "R-0166-C-cbe327383989586c-1": {
+      "existing_id": false,
+      "line": 2324,
+      "requirement": "R-0166",
+      "text": "Record separate issue dispositions, source and rights reviews and independently tested outcomes for permitted workflows before reporting either item complete."
+    },
+    "R-0166-C-f7d243bbc806c5de-1": {
+      "existing_id": false,
+      "line": 2323,
+      "requirement": "R-0166",
+      "text": "Traverse an owned format sample from original bytes to annotated fields and back, compare with an independent documented reader and recover the unchanged original."
+    },
+    "R-0167-C-18dc7984d1c3e21a-1": {
+      "existing_id": false,
+      "line": 2333,
+      "requirement": "R-0167",
+      "text": "Restart the application and verify the same legitimate identity remains connected."
+    },
+    "R-0167-C-3b13d3a04ec15ed1-1": {
+      "existing_id": false,
+      "line": 2341,
+      "requirement": "R-0167",
+      "text": "Relocate a test library and reconstruct its metadata and collections independently."
+    },
+    "R-0167-C-5ff28b91c5412b9a-1": {
+      "existing_id": false,
+      "line": 2340,
+      "requirement": "R-0167",
+      "text": "Restore open panes, settings, browser tabs and identities across restart."
+    },
+    "R-0167-C-9e7aa26bda09be86-1": {
+      "existing_id": false,
+      "line": 2343,
+      "requirement": "R-0167",
+      "text": "Install and launch the package on a clean supported system, exercise the managed update path and recover safely from an interrupted update."
+    },
+    "R-0167-C-a029838622eddbdc-1": {
+      "existing_id": false,
+      "line": 2335,
+      "requirement": "R-0167",
+      "text": "Verify its source name, creator, provider, listing, licensing and technical properties against independent evidence."
+    },
+    "R-0167-C-a87b3179f3672e7c-1": {
+      "existing_id": false,
+      "line": 2331,
+      "requirement": "R-0167",
+      "text": "Identify a genuinely free matching item using current rights and price evidence."
+    },
+    "R-0167-C-a8ce13312f7bf9f3-1": {
+      "existing_id": false,
+      "line": 2338,
+      "requirement": "R-0167",
+      "text": "Have an independently connected agent select and acquire a second approved matching item."
+    },
+    "R-0167-C-bfbcf8c14fb7711c-1": {
+      "existing_id": false,
+      "line": 2330,
+      "requirement": "R-0167",
+      "text": "Start a concurrent query against multiple real asset providers and observe each source result or failure."
+    },
+    "R-0167-C-c8db5ed95157f157-1": {
+      "existing_id": false,
+      "line": 2342,
+      "requirement": "R-0167",
+      "text": "Close the delivered product and verify process cleanup against the initial inventory."
+    },
+    "R-0167-C-d09fe2c0ebebd596-1": {
+      "existing_id": false,
+      "line": 2337,
+      "requirement": "R-0167",
+      "text": "Retrieve the same stable identity through both CLI and MCP."
+    },
+    "R-0167-C-e5781944a4ccb7a8-1": {
+      "existing_id": false,
+      "line": 2336,
+      "requirement": "R-0167",
+      "text": "Inspect its organized location, generated preview and searchable record."
+    },
+    "R-0167-C-e91736757b46f296-1": {
+      "existing_id": false,
+      "line": 2332,
+      "requirement": "R-0167",
+      "text": "Complete a supported first-party login with the user handling required interaction."
+    },
+    "R-0167-C-fb7ad9bb95e21323-1": {
+      "existing_id": false,
+      "line": 2339,
+      "requirement": "R-0167",
+      "text": "Reference both assets from another project without unnecessary copies and inspect its credits and dependency manifest."
+    },
+    "R-0167-C-fca3759d1f138f21-1": {
+      "existing_id": false,
+      "line": 2334,
+      "requirement": "R-0167",
+      "text": "Fetch the selected original variant into the configured independent library."
     }
   },
-  "master_sha256": "5d1d5a38349449adc1984db1eb2d0affb772cb630340975f98a00a056f09a1a1",
+  "master_sha256": "4561779627b0ad872fbcd2cbb2fa86b5ba5fee20aef147ae48f8b380ce23aa2d",
   "requirements": {
     "R-0001": {
       "checks": [
@@ -3309,6 +3717,212 @@
       ],
       "line": 2150,
       "title": "— Continuous Tool Lab, Engineering Atlas and release evidence"
+    },
+    "R-0145": {
+      "checks": [
+        "R-0145-C-b4dd2a46e60b5eca-1",
+        "R-0145-C-0c215e79457bbd5b-1",
+        "R-0145-C-7fa5e1844071b363-1"
+      ],
+      "line": 2160,
+      "title": "— Historical coverage and release order"
+    },
+    "R-0146": {
+      "checks": [
+        "R-0146-C-f471e226663ae3e2-1",
+        "R-0146-C-8d0be93225434297-1",
+        "R-0146-C-32ed7c642bca85d6-1"
+      ],
+      "line": 2168,
+      "title": "— Independent libraries, ownership and physical organization"
+    },
+    "R-0147": {
+      "checks": [
+        "R-0147-C-87df7d2966454b02-1",
+        "R-0147-C-7ac29454bdb45d76-1",
+        "R-0147-C-9386be9642de6ba9-1"
+      ],
+      "line": 2176,
+      "title": "— Native GPUI host and implementation selection"
+    },
+    "R-0148": {
+      "checks": [
+        "R-0148-C-aeabd0297c046494-1",
+        "R-0148-C-5c65889467bc57ce-1"
+      ],
+      "line": 2184,
+      "title": "— Cohesive black native interface"
+    },
+    "R-0149": {
+      "checks": [
+        "R-0149-C-4c6ebcf06179c7ef-1",
+        "R-0149-C-da1e972d0ace2275-1",
+        "R-0149-C-94af848ae7d65798-1"
+      ],
+      "line": 2191,
+      "title": "— Search local and online holdings together"
+    },
+    "R-0150": {
+      "checks": [
+        "R-0150-C-780ea10358a99723-1",
+        "R-0150-C-c1e87b5a314f279b-1",
+        "R-0150-C-6d4bb7fc2a26219d-1"
+      ],
+      "line": 2199,
+      "title": "— Provider coverage and acquisition boundaries"
+    },
+    "R-0151": {
+      "checks": [
+        "R-0151-C-18d6a3529b520487-1",
+        "R-0151-C-afea0378c71219fb-1",
+        "R-0151-C-43ae8c4f6a370665-1"
+      ],
+      "line": 2207,
+      "title": "— Browser workspaces connected to assets"
+    },
+    "R-0152": {
+      "checks": [
+        "R-0152-C-e353362681be935c-1",
+        "R-0152-C-68424ec4a2eaabb7-1"
+      ],
+      "line": 2215,
+      "title": "— Private accounts and interrupted authorization"
+    },
+    "R-0153": {
+      "checks": [
+        "R-0153-C-762615ea3258c0d4-1",
+        "R-0153-C-f70322dc33b872bf-1",
+        "R-0153-C-a994f4318222e7c1-1"
+      ],
+      "line": 2222,
+      "title": "— Resumable acquisition and import"
+    },
+    "R-0154": {
+      "checks": [
+        "R-0154-C-5bfc35883df0d5a3-1",
+        "R-0154-C-b6e60a8440f11d29-1",
+        "R-0154-C-e3123db5e1b8882d-1"
+      ],
+      "line": 2230,
+      "title": "— Inspectable, attributed and editable metadata"
+    },
+    "R-0155": {
+      "checks": [
+        "R-0155-C-86382e3b1a6f31df-1",
+        "R-0155-C-c7e4fc12bfe8550f-1"
+      ],
+      "line": 2240,
+      "title": "— Portable metadata and disaster recovery"
+    },
+    "R-0156": {
+      "checks": [
+        "R-0156-C-328d1805f941d769-1",
+        "R-0156-C-a4f44bc866e0eaa2-1"
+      ],
+      "line": 2247,
+      "title": "— Browser modes and interactive media previews"
+    },
+    "R-0157": {
+      "checks": [
+        "R-0157-C-34edc27a0273734e-1",
+        "R-0157-C-9625196a25bd73de-1"
+      ],
+      "line": 2254,
+      "title": "— Persistent multi-pane creative workspaces"
+    },
+    "R-0158": {
+      "checks": [
+        "R-0158-C-6d69d4f11e239f54-1",
+        "R-0158-C-45c851728373da06-1",
+        "R-0158-C-bb3860685236c15f-1"
+      ],
+      "line": 2261,
+      "title": "— One agent and developer interface for creative assets"
+    },
+    "R-0159": {
+      "checks": [
+        "R-0159-C-0c1ef63711d90f1e-1",
+        "R-0159-C-615e326d87eb276e-1",
+        "R-0159-C-a47bef529efc0998-1"
+      ],
+      "line": 2269,
+      "title": "— Control existing creative applications and their updater"
+    },
+    "R-0160": {
+      "checks": [
+        "R-0160-C-c03b962aca1002d5-1",
+        "R-0160-C-ae0be2a604f01e95-1"
+      ],
+      "line": 2277,
+      "title": "— Advanced conversion and authoring interoperability"
+    },
+    "R-0161": {
+      "checks": [
+        "R-0161-C-46c8fcf0bbb0f32d-1",
+        "R-0161-C-5e1b44da8ba18d20-1"
+      ],
+      "line": 2284,
+      "title": "— Native game and map authoring"
+    },
+    "R-0162": {
+      "checks": [
+        "R-0162-C-78e15e1ae5aa2be3-1",
+        "R-0162-C-c2f0a343668d74eb-1"
+      ],
+      "line": 2291,
+      "title": "— INTA Free Roam vehicle and world creation"
+    },
+    "R-0163": {
+      "checks": [
+        "R-0163-C-8b84769213581448-1",
+        "R-0163-C-796e5f862f1d7814-1"
+      ],
+      "line": 2298,
+      "title": "— INTA pinball and reusable gameplay components"
+    },
+    "R-0164": {
+      "checks": [
+        "R-0164-C-b693befba121033c-1",
+        "R-0164-C-2803eada5f6c3cb3-1"
+      ],
+      "line": 2305,
+      "title": "— Reusable integration SDK and project exports"
+    },
+    "R-0165": {
+      "checks": [
+        "R-0165-C-8e7d2a4d5135fa9a-1",
+        "R-0165-C-72a10ec7ba03a110-1"
+      ],
+      "line": 2312,
+      "title": "— Responsiveness, failure recovery and process ownership"
+    },
+    "R-0166": {
+      "checks": [
+        "R-0166-C-f7d243bbc806c5de-1",
+        "R-0166-C-cbe327383989586c-1"
+      ],
+      "line": 2319,
+      "title": "— Format Lab and retained Tool Lab issue scope"
+    },
+    "R-0167": {
+      "checks": [
+        "R-0167-C-bfbcf8c14fb7711c-1",
+        "R-0167-C-a87b3179f3672e7c-1",
+        "R-0167-C-e91736757b46f296-1",
+        "R-0167-C-18dc7984d1c3e21a-1",
+        "R-0167-C-fca3759d1f138f21-1",
+        "R-0167-C-a029838622eddbdc-1",
+        "R-0167-C-e5781944a4ccb7a8-1",
+        "R-0167-C-d09fe2c0ebebd596-1",
+        "R-0167-C-a8ce13312f7bf9f3-1",
+        "R-0167-C-fb7ad9bb95e21323-1",
+        "R-0167-C-5ff28b91c5412b9a-1",
+        "R-0167-C-3b13d3a04ec15ed1-1",
+        "R-0167-C-c8db5ed95157f157-1",
+        "R-0167-C-9e7aa26bda09be86-1"
+      ],
+      "line": 2326,
+      "title": "— Release one qualification on the delivered build"
     }
   },
   "version": 1
